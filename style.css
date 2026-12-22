@@ -1,3 +1,4 @@
+@font-face {font-family:Space;src:url(space.ttf) format("truetype");font-display:swap;font-weight:500}
 * {box-sizing:border-box}
 html {overflow-x:clip}
 body {
@@ -25,14 +26,9 @@ header a[aria-current] {background:#13213c;color:#fff7e9}
 .trail {width:100%; height:100%;overflow:visible}
 #route {fill:none;stroke:#fff9df;stroke-width:2;stroke-dasharray:4 6;stroke-linecap:round;filter:drop-shadow(0 1px 1px #10203c)}
 #walker {filter:drop-shadow(0 1px 1px white)}
-.leg {transform-origin:-3px -11px;animation:step .42s infinite alternate}
 .scarf {transform-origin:0 -22px;animation:wind .48s ease-in-out infinite alternate}
 .summit path:last-child {transform-origin:3px 6px;animation:wind .7s ease-in-out infinite alternate-reverse}
 @keyframes wind {to {transform:skewY(-16deg) scaleX(.84)}}
-@keyframes step {to {transform:rotate(-56deg)}}
-.other.leg {animation-name:stride}
-@keyframes stride {to {transform:rotate(56deg)}}
-.rest .leg {animation:none}
 .paused * {animation-play-state:paused!important}
 .stop {position:absolute;pointer-events:auto;transform:translate(-50%,-50%);width:44px;height:44px}
 .start {left:31.64%;top:86.8%}
@@ -50,30 +46,31 @@ article {position:absolute;left:8%;top:16%;width:40%;max-width:565px}
 h1 {font:normal clamp(46px,5.75vw,88px)/1.05 Georgia,serif;letter-spacing:-.055em;margin:0 0 .35em}
 p {font:clamp(17px,1.35vw,21px)/1.45 Georgia,serif;max-width:26em;margin:.65em 0;text-wrap:pretty}
 article a {text-decoration-thickness:1px;text-underline-offset:3px}
-.project {display:inline-block;font:500 15px Arial,sans-serif;padding:6px 0}
 article a:hover {color:#a03f15}
 footer {position:absolute;bottom:0;left:0;right:0;justify-content:center;color:#fff7ea;gap:clamp(20px,3vw,52px);height:9%;font-size:15px;background:linear-gradient(transparent,#02113188)}
 footer a {padding:12px 4px;transition:color .2s,transform .2s}
 footer a:hover {color:#ffb887;transform:translateY(-3px)}
 .entrance,.escape,.orbit .mountain,.outside article,.outside footer {display:none}
-.orbit {color:#fff8eb;background:#030303;overflow-x:clip}
+.orbit {color:#fff8eb;background:black;overflow-x:clip;font-family:Space,monospace;font-weight:500}
 .outside {min-height:max(560px,100svh)}
 .outside .entrance {display:block;text-align:center}
 .destination,.entrance a,#fall {position:absolute;left:50%;transform:translateX(-50%)}
-.destination {top:max(94px,15%);font:clamp(23px,2.3vw,42px) Georgia,serif;white-space:nowrap;letter-spacing:.04em}
-.entrance a {bottom:4%;color:#d9c8b4;font-size:14px;text-underline-offset:4px;padding:8px}
+.destination,.entrance a,#fall,.escape {text-transform:uppercase;letter-spacing:.18em}
+.destination {top:max(90px,14%);font-size:clamp(22px,3vw,54px);white-space:nowrap;letter-spacing:.23em;text-indent:.23em;text-shadow:0 0 24px #ffdb9c55}
+.entrance a {bottom:4%;color:#dddae0;font-size:13px;text-decoration:none;padding:12px;white-space:nowrap}
+.entrance a:hover {color:#ffc982}
 #fall {top:29%;height:56%;width:min(90vw,75vh);display:flex;justify-content:center;align-items:end}
-#fall span {background:#ffdfab;color:#241300;padding:14px 34px;border-radius:40px;box-shadow:0 0 30px #ffae4544;transition:box-shadow .3s,transform .3s}
-#fall:hover span {box-shadow:0 0 44px #ffae4599;transform:translateY(3px)}
-.falling .destination,.falling #fall {opacity:0;pointer-events:none;transition:opacity .35s}
-.orbit .escape {display:block;width:fit-content;font-size:14px;margin-top:24px}
+#fall span {display:flex;align-items:center;gap:14px;background:linear-gradient(#241a12eb,#0b0808ed);color:#ffe6bf;border:1px solid #edc595bf;padding:15px 28px 15px 34px;font-size:15px;border-radius:5px;box-shadow:0 0 28px #ffae452c,inset 0 0 18px #ffae451a;transition:box-shadow .3s,transform .3s}
+#fall:hover span,#fall:focus-visible span {box-shadow:0 0 38px #ffae4555,inset 0 0 16px #ffae453b;transform:translateY(3px)}
+.falling .destination,.falling #fall,.returning article,.returning footer {opacity:0;pointer-events:none;transition:opacity .32s}
+.orbit .escape {display:block;width:fit-content;font-size:13px;margin-top:30px;padding:10px 0;text-underline-offset:6px}
 .orbit:not(.paused):not(.outside) article {animation:arrival .65s ease-out}
 @keyframes arrival {from {opacity:0;filter:blur(8px)}}
 h1:focus {outline:none}
 .orbit nav,.orbit #motion {background:#17130c80;border-color:#fff4}
 .orbit header a[aria-current] {color:#171329;background:#fff5df}
 .orbit article {top:49%;transform:translateY(-50%);width:38%}
-.orbit h1 {font:400 clamp(40px,5vw,82px)/1.12 Arial,sans-serif;letter-spacing:-.065em}
+.orbit h1 {font:500 clamp(36px,4.5vw,78px)/1.12 Space,monospace;letter-spacing:-.05em}
 .orbit em {font-style:normal;color:#ffdcaa}
 .orbit p {font:clamp(16px,1.25vw,20px)/1.6 Arial,sans-serif;color:#e6e1d9;margin:1em 0}
 .orbit article a {color:#ffd095}

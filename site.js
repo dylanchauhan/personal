@@ -27,149 +27,63 @@ const particles = Array.from({length: 480}, () => ({
 }));
 let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let scene, elapsed = paused ? 9 : 0, last, frame;
-const art = new Image();
-art.src = 'orbit.jpg';
+let journey = null;
 const fall = document.querySelector('#fall');
-let fallingAt = null;
-let target = 0, tilt = 0;
-window.addEventListener('pointermove', e => target = (e.clientY/innerHeight-.5)*.22);
-document.addEventListener('pointerleave', () => target = 0);
-fall.onclick = () => {
-  if (paused) location.hash = 'about';
-  else if (fallingAt === null) {
-    fallingAt = elapsed;
-    body.classList.add('falling');
+function travel(destination) {
+  if (paused) {
+    location.hash = destination;
+    return;
   }
-};
-
-function astronaut(x,y,size,spin) {
-  ctx.save();
-  ctx.translate(x,y);
-  ctx.rotate(spin);
-  ctx.scale(size,size);
-  ctx.lineJoin = ctx.lineCap = 'round';
-  function limb(points) {
-    ctx.beginPath();
-    for (const [x,y] of points) ctx.lineTo(x,y);
-    ctx.strokeStyle = '#45404a';
-    ctx.lineWidth = 10;
-    ctx.stroke();
-    ctx.strokeStyle = '#fff3dd';
-    ctx.lineWidth = 7;
-    ctx.stroke();
-  }
-  limb([[-5,5],[-12,14],[-11,22]]);
-  limb([[5,6],[8,15],[17,17]]);
-  limb([[-7,-4],[-17,0],[-22,-5]]);
-  limb([[7,-4],[16,-9],[17,-17+2*Math.sin(elapsed*3)]]);
-  ctx.fillStyle='#c5bdba';
-  ctx.fillRect(-13,-9,25,17);
-  ctx.fillStyle='#fff6e0';
-  ctx.fillRect(-9,-9,18,20);
-  ctx.fillStyle='#e76f34';
-  ctx.fillRect(-9,5,18,3);
-  ctx.fillStyle='#46414a';
-  ctx.fillRect(-5,-4,10,7);
-  ctx.fillStyle='#fff6e0';
-  ctx.beginPath();
-  ctx.arc(0,-17,13,0,Math.PI*2);
-  ctx.fill();
-  const visor=ctx.createLinearGradient(0,-24,0,-10);
-  ['#ffc055','#6e361a','#211d2a'].forEach((c,i)=>visor.addColorStop(i/2,c));
-  ctx.fillStyle=visor;
-  ctx.beginPath();
-  ctx.ellipse(2,-17,10,8,-.15,0,Math.PI*2);
-  ctx.fill();
-  ctx.fillStyle='#fff3db';
-  ctx.fillRect(4,-23,4,2);
-  ctx.restore();
+  if (journey) return;
+  const returning = destination === '#orbit';
+  journey = {destination, returning, start: elapsed, duration: returning ? 2.4 : 3.8};
+  body.classList.add(returning ? 'returning' : 'falling');
+}
+fall.onclick = () => travel('#about');
+for (const link of [links[1],document.querySelector('.escape')]) {
+  link.onclick = e => {
+    if (location.hash !== '#about' || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    travel('#orbit');
+  };
 }
 
-function blackHole(cx,cy,w,zoom) {
-  if (!art.naturalWidth) return;
-  ctx.save();
-  ctx.translate(cx,cy);
-  ctx.rotate(-.14+tilt+.055*Math.sin(elapsed*.46)+zoom*.65);
-  ctx.scale(w/1024,w/1024);
-  ctx.fillStyle='#000';
-  ctx.beginPath();
-  ctx.arc(0,0,111,0,Math.PI*2);
-  ctx.fill();
-  ctx.globalCompositeOperation='screen';
-  ctx.globalAlpha=.9;
-  ctx.drawImage(art,-512,-288,1024,576);
-  ctx.globalCompositeOperation='lighter';
-  ctx.rotate(-.033);
-  // Fast inner arcs surround the shadow. Slower streams cross its foreground.
-  for (const {x,y,speed} of particles) {
-    const ring = y<.24;
-    const r = ring ? 111+x*39 : 155+x*300;
-    const a = y*76 + elapsed*(1+speed*.6)*(150/r)**1.5;
-    const ry = ring ? r : 22+x*44;
-    const px = Math.cos(a)*r, py = Math.sin(a)*ry;
-    if (!ring && py<0 && Math.abs(px)<157) continue;
-    ctx.globalAlpha=(1-x)*(.5+.45*Math.sin(a*3+x*21))*(ring ? .42 : .75);
-    ctx.strokeStyle=x<.4?'#ffdb95':'#ff9945';
-    ctx.lineWidth=.5+speed*.75;
-    ctx.beginPath();
-    ctx.ellipse(0,0,r,ry,0,a,a+.03+speed*.14);
-    ctx.stroke();
-    if (speed>1.16) {
-      ctx.fillStyle='#fff4cd';
-      ctx.fillRect(px,py,2,2);
-    }
-  }
-  for(let i=0;i<3;i++){
-    const a=elapsed*1.3+i*2.1;
-    const x=Math.cos(a)*122, y=Math.sin(a)*122;
-    const glow=ctx.createRadialGradient(x,y,0,x,y,68);
-    glow.addColorStop(0,'#ffbd69');
-    glow.addColorStop(1,'#ff822000');
-    ctx.globalAlpha=.25+.15*Math.sin(a*3);
-    ctx.fillStyle=glow;
-    ctx.fillRect(x-68,y-68,136,136);
-  }
-  ctx.restore();
-}
+const legs = [document.querySelector('#rear-leg'), document.querySelector('#front-leg')];
+const jacket = document.querySelector('#jacket');
+const arm = document.querySelector('#arm');
+const sleeve = document.querySelector('#sleeve');
+const pole = document.querySelector('#pole');
 
-function space(w,h) {
-  const inside = location.hash === '#about';
-  const mobile = matchMedia('(max-width:800px),(max-aspect-ratio:6/5)').matches;
-  const cx = inside && !mobile ? w*.76 : w/2;
-  const cy = inside && mobile ? document.querySelector('article').offsetTop*.56+15 : h*.49;
-  const size = inside ? (mobile ? Math.min(w*1.25,620) : w*.76) : Math.min(w*1.55,h*1.17);
-  const t = fallingAt === null ? 0 : Math.min(1,(elapsed-fallingAt)/2.65);
-  if (!paused) tilt += (target-tilt)*.065;
-  const zoom = Math.min(1,Math.max(0,(t-.23)*1.85));
-  if (zoom<1) blackHole(cx,cy,size*(1+zoom**4*17),zoom);
-  if (!inside && t<.5) {
-    const remaining = 1-(t*2)**2;
-    const radius = Math.min(w*.32,size*.28)*remaining;
-    const angle = 2.56+.12*Math.sin(elapsed*.83)-t*4.6;
-    astronaut(cx+radius*Math.cos(angle),cy+radius*Math.sin(angle)*.8,
-      Math.min(1.45,w/480)*remaining,-.47+.14*Math.sin(elapsed)+t*9);
-  }
-  if (t>.42) {
-    const u = (t-.42)/.58;
-    ctx.save();
-    ctx.translate(cx,cy);
-    ctx.globalAlpha=Math.sin(Math.PI*u);
-    for(const {x,y,speed} of particles) {
-      const a=x*6.283+u*.8;
-      const d=((y+u*speed*1.6)%1)**2;
-      const r=(.014+d)*Math.max(w,h);
-      ctx.strokeStyle=speed>1?'#fcaf55':'#fff3ce';
-      ctx.lineWidth=.4+d*2;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);
-      ctx.lineTo(Math.cos(a+.03)*r*1.32,Math.sin(a+.03)*r*1.32);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-  if (t===1) location.hash='about';
+function climb(box) {
+  const size = Math.min(1.9, Math.max(1.08, box.width / 960));
+  const sx = box.width / (1024*size), sy = box.height / (576*size);
+  const steps = Math.round(checkpoint*Math.hypot(.9*sx,.43*sy)/12);
+  const stride = checkpoint / steps;
+  const progress = Math.min(1,elapsed/9);
+  const distance = progress * checkpoint;
+  const {x,y} = path.getPointAtLength(distance);
+  walker.setAttribute('transform', `translate(${x} ${y}) scale(${1/sx} ${1/sy})`);
+  const cycle = progress*steps;
+  const bob = 1.3*Math.cos(2*Math.PI*cycle);
+  const swing = Math.cos(Math.PI*cycle);
+  jacket.setAttribute('transform',`translate(0 ${bob})`);
+  // Each planted foot stays at the same distance along the trail for half a cycle.
+  legs.forEach((leg,i) => {
+    const phase = (cycle+i)%2;
+    const lift = Math.max(0,phase-1);
+    const advance = lift*lift*(3-2*lift);
+    const point = path.getPointAtLength(distance+stride*(.5-phase+2*advance));
+    const fx = (point.x-x)*sx-2;
+    const fy = (point.y-y)*sy-1-4*Math.sin(lift*Math.PI);
+    const hip = -12+bob;
+    const knee = Math.sqrt(Math.max(0, 46-((fy-hip)**2+(fx+3)**2)/4));
+    leg.setAttribute('d',`M-3 ${hip} L${(fx-3)/2+knee} ${(fy+hip)/2-2*lift} L${fx} ${fy} h2`);
+  });
+  const hand = 6+4*swing;
+  arm.setAttribute('d',`M-3 ${bob-20} l${-4+4*swing} 5 3 3`);
+  sleeve.setAttribute('d',`M-2 ${bob-20} Q0 ${bob-12} ${hand} ${bob-18}`);
+  pole.setAttribute('d',`M${hand+1} ${bob-21} L${hand+3*swing} ${-4-2*swing}`);
 }
-
 function birds(box) {
   ctx.save();
   ctx.translate(box.left,box.top-canvas.getBoundingClientRect().top);
@@ -191,34 +105,34 @@ function birds(box) {
 }
 
 function resize() {
-  canvas.width = body.clientWidth;
-  canvas.height = canvas.clientHeight;
+  const ratio = Math.min(devicePixelRatio || 1, 2, 2304/body.clientWidth);
+  canvas.width = Math.round(body.clientWidth*ratio);
+  canvas.height = Math.round(canvas.clientHeight*ratio);
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  ctx.imageSmoothingQuality='high';
   draw();
 }
 
 function draw() {
-  const {width, height} = canvas;
+  const width = canvas.clientWidth, height = canvas.clientHeight;
   ctx.clearRect(0, 0, width, height);
-  if (scene === 'alpine') {
-    const progress = Math.min(1, elapsed / 9);
-    // Stop at the end of the first three curves, the Berkeley waypoint.
-    const {x,y} = path.getPointAtLength(progress * checkpoint);
-    const box = path.ownerSVGElement.getBoundingClientRect();
-    birds(box);
-    const size = Math.min(1.7, Math.max(1, box.width / 1024));
-    walker.setAttribute('transform', `translate(${x} ${y}) scale(${1024*size/box.width} ${576*size/box.height})`);
-    walker.classList.toggle('rest', progress === 1);
+  if (scene === 'orbit') {
+    const t = journey ? Math.min(1,(elapsed-journey.start)/journey.duration) : 0;
+    drawOrbit(width,height,t);
+    if (t===1) location.hash=journey.destination;
+    return;
   }
+  const box = path.ownerSVGElement.getBoundingClientRect();
+  birds(box);
+  climb(box);
   for (const {x,y,speed} of particles) {
-    const snow = scene === 'alpine';
-    const px = (x*width+elapsed*speed*(snow?12:1.5)+15*Math.sin(elapsed*.6+y*6)+width)%width;
-    const py = snow ? (y * height + elapsed * speed * 32) % height : y * height;
-    if (snow && py < height * .45 || !snow && width<600 && speed>1) continue;
+    const px = (x*width+elapsed*speed*12+15*Math.sin(elapsed*.6+y*6)+width)%width;
+    const py = (y * height + elapsed * speed * 32) % height;
+    if (py < height * .45) continue;
     ctx.fillStyle = `rgba(255,250,225,${.52+.43*Math.sin(elapsed*speed*2+x*90)})`;
-    const size = speed*(snow ? 2.1 : 1.4);
+    const size = speed*2.1;
     ctx.fillRect(Math.round(px), Math.round(py), size,size);
   }
-  if (scene==='orbit') space(width,height);
 }
 
 const firstSection = path.cloneNode();
@@ -254,20 +168,21 @@ function update() {
 }
 motion.onclick = () => {
   paused = !paused;
-  if (fallingAt!==null) {
-    fallingAt=null;
-    location.hash='about';
+  if (journey) {
+    location.hash=journey.destination;
     return;
   }
   update();
 };
 window.onhashchange = () => {
-  fallingAt=null;
-  elapsed = paused ? 9 : 0;
+  const returning = journey?.returning;
+  if (!journey) elapsed = paused ? 9 : 0;
+  journey=null;
   update();
   window.scrollTo(0,0);
   if (location.hash==='#about') document.querySelector('h1').focus({preventScroll:true});
+  else if (returning) fall.focus({preventScroll:true});
 };
 window.onresize = resize;
-art.onload = draw;
+for (const image of Object.values(plates)) image.onload = draw;
 update();

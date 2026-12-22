@@ -6,6 +6,7 @@
   <title>Dylan Chauhan</title>
   <meta name="description" content="Dylan Chauhan — physics and computer science at UC Berkeley. Machine learning research, scientific discovery, space and deep tech startups.">
   <link rel="stylesheet" href="style.css">
+  <script src="orbit.js" defer></script>
   <script src="site.js" defer></script>
 </head>
 <body class="alpine">
@@ -25,14 +26,22 @@
       <svg class="trail" viewBox="0 0 1024 576" preserveAspectRatio="none" aria-hidden="true">
         <path id="route" d="M324 500 Q388 477 443 453 T530 397 Q545 377 609 363 T692 288 Q709 253 746 234 T770 167 L808 55"/>
         <g id="walker">
-          <g stroke="#091733" stroke-width="3.5" stroke-linecap="round" fill="none">
-            <path d="M0-22 -3-11m2-8 5 5 6-4M11-21 8-2" />
-            <path class="leg" d="M-3-11 -9-1"/><path class="leg other" d="M-3-11 3-1"/>
+          <g stroke="#101e38" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path id="rear-leg" stroke="#38476a"/>
+            <path id="front-leg"/>
+            <path id="pole" stroke-width="1.4"/>
+            <path id="arm" stroke="#a6371e"/>
           </g>
-          <rect x="-10" y="-21" width="7" height="10" rx="2" fill="#e95626" stroke="#17213a" stroke-width="1.5"/>
-          <circle cy="-26" r="5" fill="#101d35"/>
-          <path fill="#fb5523" d="M-6-26v-5h2v-2h7v2h2v3h2v2z"/>
-          <path class="scarf" fill="#fb5523" d="M3-23v3h-9l-12-3v-3l13 3z"/>
+          <g id="jacket">
+            <path fill="#e55226" stroke="#812914" d="M-5-23Q2-26 3-18L1-11H-8Z"/>
+            <rect x="-12" y="-23" width="8" height="12" rx="2" fill="#26385b" stroke="#091733"/>
+            <path fill="#ffaf56" d="M-12-19h8v2h-8z"/>
+            <circle cy="-27" r="5" fill="#101d35"/>
+            <path fill="#ffdeac" d="M1-29h5v4H1z"/>
+            <path fill="#fb5523" d="M-6-27v-5h2v-2h7v2h2v3h2v2z"/>
+            <path class="scarf" fill="#fb5523" d="M3-24v3h-9l-12-3v-3l13 3z"/>
+          </g>
+          <path id="sleeve" fill="none" stroke="#ff7c38" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/>
         </g>
       </svg>
       <button class="stop start" aria-label="Start of the trail" data-note="At Berkeley, I set myself a goal: meet one new person every day."></button>
@@ -46,17 +55,16 @@
     <div class="entrance">
       <div class="destination">Dylan Chauhan</div>
       <button id="fall" aria-label="Fall into the black hole to meet Dylan">
-        <span>Fall in ↓</span>
+        <span>Fall in <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 7 6 6 6-6m-12 6 6 6 6-6"/></svg></span>
       </button>
       <a href="#about">Skip to bio</a>
     </div>
     <article>
       <h1 tabindex="-1">Dylan <em>Chauhan</em></h1>
-      <p>I’m a physics and computer science undergrad at <a href="https://www.berkeley.edu/">UC Berkeley</a>.</p>
+      <p>I’m a physics and computer science undergrad at UC Berkeley.</p>
       <p>I’m into ML research, space, and building things with cool people. I’m especially curious about how deep tech startups can use AI to make scientific discoveries.</p>
       <p>Outside of that, I lift heavy and listen to house music.</p>
-      <a class="project" href="https://dylanchauhan.github.io/starship/">My Starship Flight 15 simulation ↗</a>
-      <a class="escape" href="#orbit">↶ Back to orbit</a>
+      <a class="escape" href="#orbit">Back to orbit ↑</a>
     </article>
   </main>
   <footer>
