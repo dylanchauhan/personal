@@ -20,7 +20,7 @@ function travel(destination) {
   }
   if (journey) return;
   const returning = destination === '#orbit';
-  journey = {destination, returning, start: elapsed, duration: returning ? 3.4 : 6.8};
+  journey = {destination, returning, start: elapsed, duration: returning ? 3.4 : 6.4};
   body.classList.add(returning ? 'returning' : 'falling');
   document.querySelector(returning ? 'article' : '.entrance').inert=true;
   document.querySelector('footer').inert=true;

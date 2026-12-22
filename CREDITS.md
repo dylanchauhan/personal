@@ -2,7 +2,7 @@
 
 The approach uses adapted stills supplied by the site owner from *Interstellar* (2014), Paramount Pictures / Warner Bros. Pictures. [Scene reference](https://www.youtube.com/watch?v=VAFDcOsSXm0). The horizon, foreground mask and flight sequence are web composites, not the film's original 3D production assets.
 
-Optical references: [NASA Goddard's plunge and near-miss visualizations](https://svs.gsfc.nasa.gov/14576) by Jeremy Schnittman and Brian Powell. The renderer is an artistic approximation; no NASA video frames are used.
+Optical references: [NASA Goddard's plunge and near-miss visualizations](https://svs.gsfc.nasa.gov/14576) by Jeremy Schnittman and Brian Powell. The distant view follows the film stills; the fall follows those simulations. The renderer is an artistic approximation; no NASA video frames are used.
 
 Space Grotesk is distributed under the [SIL Open Font License](OFL.txt).
 
