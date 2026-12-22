@@ -1,4 +1,5 @@
 * {box-sizing:border-box}
+html {overflow-x:clip}
 body {
   margin:0; background:#ffefd8; color:#10203c;
   font:16px Arial,sans-serif; min-height:max(100svh,640px);
@@ -19,17 +20,20 @@ header a:hover,#motion:hover {background:#9a8c7930}
 header a[aria-current] {background:#13213c;color:#fff7e9}
 #motion {width:46px;height:46px;justify-content:center}
 #motion svg {stroke-width:3}
-.mountain,.hole,canvas {position:absolute; inset:0;width:100%; height:100%; pointer-events:none}
+.mountain,canvas {position:absolute; inset:0;width:100%; height:100%; pointer-events:none}
 .mountain {background:url(alpine.jpg) center/100% 100% no-repeat;top:70px;height:calc(100% - 70px)}
 .trail {width:100%; height:100%;overflow:visible}
 #route {fill:none;stroke:#fff9df;stroke-width:2;stroke-dasharray:4 6;stroke-linecap:round;filter:drop-shadow(0 1px 1px #10203c)}
 #walker {filter:drop-shadow(0 1px 1px white)}
 .leg {transform-origin:-3px -11px;animation:step .42s infinite alternate}
-.other {animation-direction:alternate-reverse}
+.scarf {transform-origin:0 -22px;animation:wind .48s ease-in-out infinite alternate}
+.summit path:last-child {transform-origin:3px 6px;animation:wind .7s ease-in-out infinite alternate-reverse}
+@keyframes wind {to {transform:skewY(-16deg) scaleX(.84)}}
 @keyframes step {to {transform:rotate(-56deg)}}
 .other.leg {animation-name:stride}
 @keyframes stride {to {transform:rotate(56deg)}}
-.paused *, .rest .leg {animation-play-state:paused!important}
+.rest .leg {animation:none}
+.paused * {animation-play-state:paused!important}
 .stop {position:absolute;pointer-events:auto;transform:translate(-50%,-50%);width:44px;height:44px}
 .start {left:31.64%;top:86.8%}
 .start:before {content:"";display:block;margin:auto;width:9px;height:9px;border:3px solid white;background:#152442;border-radius:50%;box-shadow:0 0 0 5px #ffffff40}
@@ -40,51 +44,63 @@ header a[aria-current] {background:#13213c;color:#fff7e9}
 .stop:hover {filter:drop-shadow(0 0 5px white)}
 #note {border:none;border-radius:12px;background:#fff7ec;color:#13213c;padding:22px;max-width:min(310px,86vw);font:18px/1.5 Georgia,serif;box-shadow:0 8px 40px #0003}
 #note::backdrop {background:#101f3c44}
-article {position:absolute;left:9%;top:20%;width:40%;max-width:565px}
+article {position:absolute;left:8%;top:16%;width:40%;max-width:565px}
+.alpine article:before {content:"";position:absolute;inset:-5% -10% -20% -20%;background:radial-gradient(ellipse at 40% 55%,#ffefd8 32%,#ffefd8bc 51%,transparent 72%);z-index:-1}
+.alpine article {isolation:isolate}
 h1 {font:normal clamp(46px,5.75vw,88px)/1.05 Georgia,serif;letter-spacing:-.055em;margin:0 0 .35em}
-p {font:clamp(17px,1.42vw,22px)/1.52 Georgia,serif;max-width:23em;margin:.65em 0}
-p a {text-decoration-thickness:1px;text-underline-offset:3px}
-p a:hover {color:#a03f15}
+p {font:clamp(17px,1.35vw,21px)/1.45 Georgia,serif;max-width:26em;margin:.65em 0;text-wrap:pretty}
+article a {text-decoration-thickness:1px;text-underline-offset:3px}
+.project {display:inline-block;font:500 15px Arial,sans-serif;padding:6px 0}
+article a:hover {color:#a03f15}
 footer {position:absolute;bottom:0;left:0;right:0;justify-content:center;color:#fff7ea;gap:clamp(20px,3vw,52px);height:9%;font-size:15px;background:linear-gradient(transparent,#02113188)}
-footer a {padding:10px 0}
-footer a:hover {color:#ffb887}
-.hole,.orbit .mountain,.bay .mountain {display:none}
-.orbit,.bay {color:#fff8eb;background:black;min-height:max(100svh,700px)}
-.orbit .hole {display:block;top:19%;height:59%;background:url(orbit.jpg) center/contain no-repeat;animation:float 12s ease-in-out infinite alternate;mask-image:radial-gradient(ellipse,#000 40%,transparent 74%)}
-@keyframes float {to {transform:scale(1.06) rotate(-4deg)}}
-:is(.orbit,.bay) nav,:is(.orbit,.bay) #motion {background:#09082088;border-color:#fff5}
-:is(.orbit,.bay) header a[aria-current] {color:#171329;background:#fff5df}
-.orbit article {inset:15% 0 10%;text-align:center;width:100%;max-width:none;display:flex;flex-direction:column;align-items:center;pointer-events:none}
-.orbit article a {pointer-events:auto}
-.orbit h1 {margin-bottom:auto;letter-spacing:.04em;font:normal clamp(30px,4vw,70px) Arial,sans-serif}
-.orbit em,.bay em {font-style:normal}
-.orbit p,.bay p {font:17px/1.55 Arial,sans-serif}
-.orbit p {max-width:580px;margin:0 20px 8px}
-.orbit p a:hover,.bay p a:hover {color:#ffce93}
-.bay {background:#211931 url(bay.jpg) center/cover}
-.bay article {top:49%;left:auto;right:10%;transform:translateY(-50%);background:#181631ed;border:1px solid #fff5;border-radius:15px;box-shadow:0 20px 60px #12092770;padding:36px;max-width:440px}
-.bay h1 {font:normal 34px monospace;letter-spacing:-.06em;color:#ffcfab}
-.bay p:last-child {margin-bottom:0}
-.bay header {background:linear-gradient(#17112e99,transparent)}
+footer a {padding:12px 4px;transition:color .2s,transform .2s}
+footer a:hover {color:#ffb887;transform:translateY(-3px)}
+.entrance,.escape,.orbit .mountain,.outside article,.outside footer {display:none}
+.orbit {color:#fff8eb;background:#030303;overflow-x:clip}
+.outside {min-height:max(560px,100svh)}
+.outside .entrance {display:block;text-align:center}
+.destination,.entrance a,#fall {position:absolute;left:50%;transform:translateX(-50%)}
+.destination {top:max(94px,15%);font:clamp(23px,2.3vw,42px) Georgia,serif;white-space:nowrap;letter-spacing:.04em}
+.entrance a {bottom:4%;color:#d9c8b4;font-size:14px;text-underline-offset:4px;padding:8px}
+#fall {top:29%;height:56%;width:min(90vw,75vh);display:flex;justify-content:center;align-items:end}
+#fall span {background:#ffdfab;color:#241300;padding:14px 34px;border-radius:40px;box-shadow:0 0 30px #ffae4544;transition:box-shadow .3s,transform .3s}
+#fall:hover span {box-shadow:0 0 44px #ffae4599;transform:translateY(3px)}
+.falling .destination,.falling #fall {opacity:0;pointer-events:none;transition:opacity .35s}
+.orbit .escape {display:block;width:fit-content;font-size:14px;margin-top:24px}
+.orbit:not(.paused):not(.outside) article {animation:arrival .65s ease-out}
+@keyframes arrival {from {opacity:0;filter:blur(8px)}}
+h1:focus {outline:none}
+.orbit nav,.orbit #motion {background:#17130c80;border-color:#fff4}
+.orbit header a[aria-current] {color:#171329;background:#fff5df}
+.orbit article {top:49%;transform:translateY(-50%);width:38%}
+.orbit h1 {font:400 clamp(40px,5vw,82px)/1.12 Arial,sans-serif;letter-spacing:-.065em}
+.orbit em {font-style:normal;color:#ffdcaa}
+.orbit p {font:clamp(16px,1.25vw,20px)/1.6 Arial,sans-serif;color:#e6e1d9;margin:1em 0}
+.orbit article a {color:#ffd095}
+.orbit article a:hover {color:white}
+.orbit footer {background:none;justify-content:flex-start;left:8%;bottom:4%}
+@media(min-aspect-ratio: 19/10) {
+  article {top:110px}
+  .alpine {min-height:max(100svh,49vw)}
+}
 @media(max-width:800px),(max-aspect-ratio:6/5) {
   body {min-height:max(100svh,730px);display:flex;flex-direction:column}
   header {padding:18px 5%;font-size:13px}
   header a {padding:8px 12px}
   time {display:none}
   .mountain {top:auto;mask-image:linear-gradient(transparent,#000 7%)}
-  article {position:relative;left:auto;top:auto;width:88%;margin:4vh auto 0}
+  article {position:relative;left:auto;top:auto;width:88%;margin:1.5vh auto 0;max-width:600px}
   h1 {font-size:clamp(38px,10vw,66px)}
   p {font-size:clamp(17px,2.7vw,20px)}
-  .alpine main {padding-bottom:max(410px,56svh);overflow:clip}
-  .mountain {height:max(380px,51svh);bottom:28px}
+  .alpine main {padding-bottom:max(345px,46svh);overflow:clip;position:relative;flex:1}
+  .mountain {height:max(325px,44svh);bottom:28px}
   .alpine footer {background:linear-gradient(transparent,#021131 52%)}
   .now {font-size:11px}
   footer {height:60px;font-size:14px;gap:5vw;background:linear-gradient(transparent,#021131 45%)}
-  .orbit .hole {height:48%;top:21%}
-  .orbit article {position:absolute;margin:0;top:18%;bottom:12%}
-  .orbit p {font-size:16px}
-  .bay {background-position:25% center}
-  .bay article {position:absolute;top:auto;bottom:12%;right:50%;transform:translateX(50%);padding:23px}
+  .orbit article {top:auto;width:88%;transform:none;text-align:center;margin:clamp(155px,27svh,335px) auto 92px}
+  .orbit .escape {margin:18px auto 0}
+  .orbit p {margin:.7em auto;font-size:16px}
+  .orbit footer {left:0;bottom:1%;justify-content:center}
 }
 @media(max-width:540px) {
   .alpine {overflow-x:clip}
@@ -93,7 +109,5 @@ footer a:hover {color:#ffb887}
   .location {display:none}
   footer a {flex-direction:column;gap:4px;font-size:12px}
   footer {gap:9vw}
-  .orbit h1 {font-size:28px}
-  .bay h1 {font-size:27px}
-  .bay p {font-size:16px}
+  .orbit h1 {font-size:clamp(32px,10vw,44px)}
 }
