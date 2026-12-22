@@ -1,217 +1,202 @@
-const plates = {};
-// Key the ship and feather the plasma once at load time.
-function preparePlate(name,image) {
-  if (name==='deepfield') return image;
-  const layer=document.createElement('canvas');
-  layer.width=image.naturalWidth;
-  layer.height=image.naturalHeight;
-  const c=layer.getContext('2d');
-  c.drawImage(image,0,0);
-  if (name==='lens') {
-    const edge=c.createLinearGradient(0,0,layer.width,0);
-    for(const x of [0,.15,.85,1]) edge.addColorStop(x,x===0||x===1?'transparent':'black');
-    c.globalCompositeOperation='destination-in';
-    c.fillStyle=edge;
-    c.fillRect(0,0,layer.width,layer.height);
-  } else {
-    const pixels=c.getImageData(0,0,layer.width,layer.height);
-    const data=pixels.data;
-    for(let i=0;i<data.length;i+=4) {
-      const value=Math.max(data[i],data[i+1],data[i+2]);
-      data[i+3]=255*smooth(3,22,value);
+// All distances in the shader are relative to the width of the disk.
+// This is an optical approximation, not a general relativity integrator.
+const vertex = `#version 300 es
+out vec2 uv;
+void main() {
+  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  uv = vec2(p.x, 1.0-p.y);
+  gl_Position = vec4(p*2.0-1.0,0,1);
+}`;
+
+const fragment = `#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 color;
+uniform sampler2D sky, gas, grain;
+uniform vec2 size, center;
+uniform float clock, width, angle, dive, fade;
+
+void main() {
+  vec2 screen = uv*size;
+  vec2 p = (screen-center)/width;
+  float cosA=cos(angle), sinA=sin(angle);
+  p=mat2(cosA,-sinA,sinA,cosA)*p;
+  float r=max(length(p),0.0001);
+  float critical=.133;
+  float gap = abs(r-critical);
+  // Deflect the star field toward the photon sphere, with additional
+  // inverted images close to the shadow as the camera falls.
+  float deflection = .011/(r*r+.004) + dive*.058/(gap+.012);
+  vec2 skyUV = (screen-size*.5)/max(size.x,size.y*1.77778);
+  skyUV -= (screen-center)*deflection/size.x;
+  skyUV = skyUV*vec2(.92,1.635)+.5+vec2(.026*sin(clock*.056),.01*cos(clock*.12));
+  vec3 stars = textureLod(sky,skyUV,0.).rgb;
+  vec3 col = stars * smoothstep(.129,.139,r) * .94;
+  // Subpixel stars visible on a native UHD monitor.
+  vec2 cell=skyUV*vec2(920.,540.);
+  vec2 seed=textureLod(grain,(floor(cell)+.5)/512.,0.).rg;
+  vec2 delta=fract(cell)-(.24+.52*seed);
+  col+=vec3(.74,.85,1.)*smoothstep(.966,1.,seed.x)*max(0.,1.-dot(delta,delta)*51.)*smoothstep(.14,.18,r);
+
+  if (abs(p.x)<.51 && abs(p.y)<.29) {
+    float band = p.y-.042;
+    float plane = 1.-smoothstep(.007,.036+abs(p.x)*.14,abs(band));
+    float radial = mix(r,length(vec2(p.x*.38,band*2.7)),plane);
+    float phase = atan(p.y+.00001,p.x)/6.283185;
+    float speed=clock*.064/(.36+radial*3.);
+    vec2 flow=vec2(mix(phase,p.x*.56,plane)+speed, radial*3.);
+    vec2 turbulence=textureLod(grain,flow*vec2(.17,.74),0.).rg-.5;
+    float filament=textureLod(grain,vec2(flow.x*.038,radial*1.9+turbulence.x*.001),0.).r;
+    float detail=(filament-.5)*.23 + turbulence.x*.1;
+    vec2 offset=normalize(p+vec2(.0001))*(detail*.003);
+    offset=mix(offset,vec2(.005*turbulence.y,.002*detail),plane);
+    // The approaching disk brightens and shifts toward white.
+    vec2 st=(p+offset)*vec2(1.,1.777778)+.5;
+    vec3 plasma=textureLod(gas,st,0.).rgb;
+    float edge=(1.-smoothstep(.335,.454,abs(p.x)))*(1.-smoothstep(.213,.254,abs(p.y)));
+    float doppler=1.-.46*p.x+.095*sin(phase*6.283+clock*1.5);
+    plasma*=edge*doppler*(1.+detail+.42*dive);
+    plasma*=mix(vec3(1.05,.96,.88),vec3(1.05,1.08,1.15),dive);
+    float ring = abs(length(p-vec2(0,.003))-.133);
+    float sharp = max(.00023,.62/width);
+    plasma+=vec3(1.,.84,.58)*(.48*exp(-ring/sharp)+.12*exp(-ring*240.));
+    if(dive>.001) {
+      float wrap = -log(max(.0002,gap));
+      vec2 image=vec2(phase+clock*.014,wrap*.29);
+      plasma+=textureLod(gas,image,0.).rgb*dive*exp(-gap*39.)*.8;
     }
-    c.putImageData(pixels,0,0);
+    col+=plasma;
   }
-  return layer;
-}
-for (const name of ['deepfield','lens','endurance']) {
-  const image = new Image();
-  image.addEventListener('load',()=>plates[name]=preparePlate(name,image));
-  image.src = `${name}.jpg`;
-  plates[name] = image;
-}
-const tau = Math.PI*2;
-let targetTilt = 0, tilt = 0;
-window.addEventListener('pointermove', e => targetTilt = (e.clientY/innerHeight-.5)*.16);
-document.addEventListener('pointerleave', () => targetTilt = 0);
+  color=vec4(col*fade,1.);
+}`;
 
-function smooth(a,b,v) {
-  const x = Math.max(0,Math.min(1,(v-a)/(b-a)));
-  return x*x*(3-2*x);
+const spaceCanvas=document.querySelector('#space');
+const craft=document.createElement('img');
+craft.src='ship.webp';
+craft.alt='';
+craft.className='craft';
+spaceCanvas.after(craft);
+const plates={};
+for (const name of ['deepfield','lens']) {
+  const image=new Image();
+  image.src=`${name}.jpg`;
+  plates[name]=image;
 }
-
-function stars(w,h) {
-  ctx.save();
-  const image = plates.deepfield;
-  const width = Math.max(w,h*16/9)*1.08;
-  const drift = Math.sin(elapsed*.05);
-  if (image.naturalWidth) {
-    ctx.globalAlpha=.83;
-    ctx.drawImage(image,(w-width)/2+width*.026*drift,(h-width*9/16)/2,width,width*9/16);
+let gpu;
+function initGPU() {
+  const gl=spaceCanvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false});
+  if (!gl) return null;
+  const program=gl.createProgram();
+  for(const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
+    const shader=gl.createShader(type);
+    gl.shaderSource(shader,source);
+    gl.compileShader(shader);
+    gl.attachShader(program,shader);
   }
-  ctx.fillStyle='#fff7e3';
-  for (const {x,y,speed} of particles) {
-    ctx.globalAlpha=.28+.25*Math.sin(elapsed*speed+x*80);
-    ctx.fillRect((w*x+drift*speed*43+w)%w,h*y,speed,speed);
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)) {
+    console.error(gl.getProgramInfoLog(program));
+    return null;
   }
-  ctx.restore();
-}
-
-function horizon(cx,cy,width,angle) {
-  if (!plates.lens.width) return;
-  ctx.save();
-  ctx.translate(cx,cy);
-  ctx.rotate(angle);
-  ctx.scale(width/1024,width/1024);
-  // Keep stars behind the shadow. Fade the diffuse outer ends of the disk.
-  ctx.fillStyle='black';
-  ctx.beginPath();
-  ctx.arc(0,3,136,0,tau);
-  ctx.fill();
-  ctx.globalCompositeOperation='screen';
-  ctx.drawImage(plates.lens,-512,-288,1024,576);
-  ctx.globalCompositeOperation='lighter';
-  for (const {x,y,speed} of particles) {
-    const ring = y<.36;
-    const r = ring ? 144+x*68 : 167+x*315;
-    const a = y*83+elapsed*(1.15+speed*.55)*(150/r)**1.5;
-    const ry = ring ? r : 12+x*30;
-    if (!ring && Math.sin(a)<0 && Math.abs(Math.cos(a)*r)<182) continue;
-    ctx.globalAlpha=(1-x)*(.18+.14*Math.sin(a*3+x*21));
-    ctx.strokeStyle=x<.4?'#fff4dd':'#ffac69';
-    ctx.lineWidth=.45+speed*.6;
-    ctx.beginPath();
-    ctx.ellipse(0,ring?2:43,r,ry,0,a,a+.025+speed*.13);
-    ctx.stroke();
+  gl.useProgram(program);
+  const uniform=name=>gl.getUniformLocation(program,name);
+  function texture(index,name,image) {
+    gl.activeTexture(gl.TEXTURE0+index);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.uniform1i(uniform(name),index);
+    if(image) gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+    else {
+      const data=new Uint8Array(512*512*2);
+      for(let i=0;i<data.length;i++) data[i]=Math.random()*256;
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,512,512,0,gl.RG,gl.UNSIGNED_BYTE,data);
+    }
   }
-  for (let i=0;i<3;i++) {
-    const a=elapsed*.84+i*tau/3;
-    const x=Math.cos(a)*171, y=Math.sin(a)*171;
-    const glow=ctx.createRadialGradient(x,y,0,x,y,80);
-    glow.addColorStop(0,'#ffdfa9');
-    glow.addColorStop(1,'#ffad6500');
-    ctx.globalAlpha=.26+.16*Math.sin(a*3);
-    ctx.fillStyle=glow;
-    ctx.fillRect(x-80,y-80,160,160);
-  }
-  ctx.restore();
-}
-
-function flight(cx,cy,radius,plunge,angle) {
-  // Kepler's equation: the ship lingers near apoapsis and accelerates inward.
-  const e=.29;
-  const mean=3.48+elapsed*.32+plunge**2*7;
-  let anomaly=mean;
-  for(let i=0;i<4;i++) {
-    anomaly-=(anomaly-e*Math.sin(anomaly)-mean)/(1-e*Math.cos(anomaly));
-  }
-  const depth=Math.sin(anomaly);
-  const x=radius*(Math.cos(anomaly)-e)*(1-plunge);
-  const y=radius*depth*.61*(1-plunge);
-  const size=Math.max(76,Math.min(172,radius*.47))*(1+.3*depth)*(1-plunge**3);
-  return {
-    x:cx+x*Math.cos(angle)-y*Math.sin(angle),
-    y:cy+x*Math.sin(angle)+y*Math.cos(angle),
-    size, depth, spin:elapsed*.63+plunge*5
+  texture(0,'sky',plates.deepfield);
+  texture(1,'gas',plates.lens);
+  texture(2,'grain');
+  const uniforms=['size','center','clock','width','angle','dive','fade'].map(uniform);
+  return (w,h,x,y,width,angle,dive,fade)=>{
+    gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
+    gl.uniform2f(uniforms[0],w,h);
+    gl.uniform2f(uniforms[1],x,y);
+    gl.uniform1f(uniforms[2],elapsed);
+    gl.uniform1f(uniforms[3],width);
+    gl.uniform1f(uniforms[4],angle);
+    gl.uniform1f(uniforms[5],dive);
+    gl.uniform1f(uniforms[6],fade);
+    gl.drawArrays(gl.TRIANGLES,0,3);
   };
 }
+spaceCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;});
+spaceCanvas.addEventListener('webglcontextrestored',()=>{gpu=undefined;draw();});
 
-function ship(p) {
-  if (!plates.endurance.width || p.size<1) return;
-  ctx.save();
-  ctx.translate(p.x,p.y);
-  ctx.scale(1-.25*Math.abs(p.depth),1);
-  ctx.rotate(p.spin);
-  ctx.scale(p.size/512,p.size/512);
-  ctx.drawImage(plates.endurance,-256,-256,512,512);
-  ctx.globalCompositeOperation='lighter';
-  for (const [x,y] of [[-171,-85],[13,-205],[174,-67],[164,79],[13,182],[-174,45]]) {
-    const flare=ctx.createRadialGradient(x,y,1,x,y,34);
-    flare.addColorStop(0,'#b0ecff');
-    flare.addColorStop(.23,'#437df6aa');
-    flare.addColorStop(1,'#253baa00');
-    ctx.globalAlpha=.68+.22*Math.sin(elapsed*4+y);
-    ctx.fillStyle=flare;
-    ctx.fillRect(x-34,y-34,68,68);
-  }
-  ctx.restore();
+function smooth(a,b,v) {
+  const t=Math.max(0,Math.min(1,(v-a)/(b-a)));
+  return t*t*(3-2*t);
 }
 
-// Curved filaments wrap around a moving vanishing point. Reverse the flow on exit.
-function tunnel(w,h,t,reverse) {
-  if (t<=0 || t>=1) return;
-  const fade=smooth(0,.22,t)*(1-smooth(.65,1,t));
-  const span=Math.hypot(w,h);
-  const time=reverse?1-t:t;
-  ctx.save();
-  ctx.fillStyle=`rgba(1,3,8,${fade})`;
-  ctx.fillRect(0,0,w,h);
-  ctx.translate(w*(.5+.09*Math.sin(time*tau)*fade),h*(.5+.08*Math.sin(time*9)*fade));
-  ctx.globalCompositeOperation='lighter';
-  // A pocket of rippling light folds across the tunnel during the crossing.
-  for (let layer=0;layer<42;layer++) {
-    const z=(layer/42+time*1.35)%1;
-    const r=span*(.014+.54*z*z);
-    ctx.beginPath();
-    for (let j=0;j<=96;j++) {
-      const a=tau*j/96;
-      const wave=Math.sin(3*a+9*z-7*time)+.45*Math.cos(5*a-6*z);
-      const d=r*(1+.12*wave);
-      ctx.lineTo(d*Math.cos(a),d*Math.sin(a)*.84);
-    }
-    ctx.strokeStyle='#a5d8ff';
-    ctx.globalAlpha=.19*fade*Math.sin(z*Math.PI);
-    ctx.lineWidth=1+z*4;
-    ctx.stroke();
-  }
-  for (const {x,y,speed} of particles) {
-    const phase=(y+time*(1.8+speed))%1;
-    const a=x*tau+time*1.5;
-    ctx.globalAlpha=fade*Math.sin(phase*Math.PI)*.8;
-    ctx.strokeStyle=y<.42?'#82c6ff':'#ffda9d';
-    ctx.lineWidth=.5+phase*speed*2;
-    ctx.beginPath();
-    for(let i=0;i<=8;i++){
-      const z=phase+i*.018*speed;
-      const r=span*(.003+z**3*.78);
-      const theta=a+z*z*.73+Math.sin(a*5+time*14)*z*.23;
-      ctx.lineTo(r*Math.cos(theta),r*Math.sin(theta));
-    }
-    ctx.stroke();
-  }
-  const glow=ctx.createRadialGradient(0,0,0,0,0,span*.4);
-  glow.addColorStop(0,'#fffbf4');
-  glow.addColorStop(.1,'#b7d9ff94');
-  glow.addColorStop(1,'#436fff00');
-  ctx.globalAlpha=fade;
-  ctx.fillStyle=glow;
-  ctx.fillRect(-span,-span,2*span,2*span);
-  ctx.restore();
+function orbitShip(w,h,x,y,width,angle,approach) {
+  // Keep the projected ellipse beyond even the outermost luminous dust.
+  // Solve Kepler's equation so angular velocity peaks at the near pass.
+  const narrow=w<1.42*h;
+  const e=narrow?.035:.09;
+  const mean=3.34+elapsed*.235+approach**2*3.2;
+  let a=mean;
+  for(let i=0;i<3;i++) a-=(a-e*Math.sin(a)-mean)/(1-e*Math.cos(a));
+  const depth=Math.sin(a);
+  const diameter=Math.min(285,Math.max(50,width*.146))*(1+.14*depth);
+  const major=Math.min(w*.405,width*.62);
+  const minor=Math.min(h*.252,width*.32);
+  const dx=major*(Math.cos(a)-e), dy=minor*depth;
+  const bank=angle*.76;
+  const px=x+dx*Math.cos(bank)-dy*Math.sin(bank);
+  const py=y+dy*Math.cos(bank)+dx*Math.sin(bank);
+  craft.style.opacity=1-smooth(.02,.4,approach);
+  craft.style.transform=`translate3d(${px}px,${py}px,0) scale(${diameter/256}) scaleX(${.88+.11*Math.cos(a)}) rotate(${elapsed*.49}rad)`;
 }
 
 function drawOrbit(w,h,t) {
-  stars(w,h);
-  if (!paused) tilt+=(targetTilt-tilt)*.07;
+  if(!plates.lens.naturalWidth || !plates.deepfield.naturalWidth) return;
+  if(gpu===undefined) {
+    gpu=initGPU();
+    spaceCanvas.classList.toggle('fallback',!gpu);
+  }
   const mobile=matchMedia('(max-width:800px),(max-aspect-ratio:6/5)').matches;
   const returning=journey?.returning;
   const inside=location.hash==='#about';
-  const transition=returning ? smooth(.22,.7,t) : 1-smooth(.67,.95,t);
-  const outside=journey ? transition : Number(!inside);
-  const profileY=mobile ? (document.querySelector('article').offsetTop ||
-    document.querySelector('header').offsetHeight+Math.min(335,Math.max(155,h*.27)))*.55+14 : h*.49;
-  const profileSize=mobile ? Math.min(w*1.14,530) : w*.74;
-  const cx=w*(mobile ? .5 : .76-.26*outside);
-  const cy=profileY*(1-outside)+h*.49*outside;
-  const width=profileSize*(1-outside)+Math.min(w*1.4,h*1.12)*outside;
-  const zoom=returning ? smooth(0,.34,t)*(1-smooth(.44,.98,t))
-                       : smooth(.24,.62,t)*(1-smooth(.64,.98,t));
-  const angle=-.22+tilt+.055*Math.sin(elapsed*.46)+zoom*(returning?-1:1);
-  const plunge=returning ? 1-smooth(.48,1,t) : smooth(.04,.52,t);
-  const craft=flight(cx,cy,Math.min(w*.315,width*.34),plunge,angle);
-  const visible=outside>.8 && plunge<1;
-  const behind=craft.depth<0 && !journey;
-  if (visible && behind) ship(craft);
-  horizon(cx,cy,width*(1+zoom**4*9),angle);
-  if (visible && !behind) ship(craft);
-  tunnel(w,h,returning ? t/.84 : (t-.42)/.58,returning);
+  const outside=journey ? (returning?smooth(.14,.82,t):1-smooth(.74,.94,t)) : Number(!inside);
+  const profileY=mobile ? (82+Math.min(335,Math.max(155,innerHeight*.27)))*.55+14 : h*.49;
+  const full=Math.min(w*.75,h*.99);
+  const profileWidth=mobile ? Math.min(w*1.14,530) : w*.74;
+  let width=profileWidth*(1-outside)+full*outside;
+  let x=w*(mobile ? .5 : .76-.26*outside);
+  let y=profileY*(1-outside)+h*.505*outside;
+  let angle=-.21+.038*Math.sin(elapsed*.34);
+  let fade=1,dive=0;
+  if (returning) {
+    // Tangential near miss: the bright rim sweeps across the camera.
+    dive=Math.sin(Math.PI*t)**2;
+    x+=w*.52*dive;
+    y-=h*.26*dive;
+    angle-=1.48*dive;
+    width*=1+3.8*dive;
+  } else if(journey) {
+    // Spiral toward a point above the foreground disk, eclipse, reveal the bio.
+    dive=smooth(.04,.82,t)*(1-smooth(.81,.94,t));
+    const roll=dive*1.16;
+    angle+=roll;
+    width*=1+1.85*dive+11*dive**5;
+    x+=Math.sin(dive*Math.PI)*.18*w;
+    y+=Math.sin(dive*Math.PI)*.12*h;
+    fade=1-smooth(.68,.8,t)+smooth(.9,1,t);
+  }
+  if(gpu) gpu(w,h,x,y,width,angle,dive,fade);
+  else {
+    spaceCanvas.style.transform=`translate(${x-w/2}px,${y-h/2}px) rotate(${angle}rad) scale(${width/w})`;
+    spaceCanvas.style.opacity=fade;
+  }
+  craft.hidden=outside<.99;
+  if(!craft.hidden) orbitShip(w,h,x,y,full,angle,returning?1-t:t);
 }

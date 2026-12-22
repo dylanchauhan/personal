@@ -18,11 +18,11 @@ for (const stop of document.querySelectorAll('.stop')) {
   };
 }
 
-const canvas = document.querySelector('canvas');
+const canvas = document.querySelector('#weather');
 const ctx = canvas.getContext('2d');
 const path = document.querySelector('#route');
 const walker = document.querySelector('#walker');
-const particles = Array.from({length: 480}, () => ({
+const particles = Array.from({length: 230}, () => ({
   x: Math.random(), y: Math.random(), speed: 0.4 + Math.random()
 }));
 let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,7 +36,7 @@ function travel(destination) {
   }
   if (journey) return;
   const returning = destination === '#orbit';
-  journey = {destination, returning, start: elapsed, duration: returning ? 2.4 : 3.8};
+  journey = {destination, returning, start: elapsed, duration: returning ? 3.4 : 4.6};
   body.classList.add(returning ? 'returning' : 'falling');
 }
 fall.onclick = () => travel('#about');
@@ -88,40 +88,57 @@ function birds(box) {
   ctx.save();
   ctx.translate(box.left,box.top-canvas.getBoundingClientRect().top);
   ctx.scale(box.width/1024,box.height/576);
-  const t = elapsed*.22;
-  for(let i=0;i<6;i++) {
-    const x=563+74*Math.sin(t)+i*14;
-    const y=97+32*Math.cos(t)+Math.abs(i-2)*9+5*Math.sin(i+t*4);
-    const wing=2+3*Math.sin(elapsed*5+i);
-    ctx.strokeStyle='#28304baf';
-    ctx.lineWidth=1.6;
+  for(let i=0;i<5;i++) {
+    const t=elapsed*(.16+i*.007)+i*.32;
+    const x=570+135*Math.sin(t)+i*13;
+    const y=73+19*Math.cos(t)+Math.sin(i*42)*13;
+    const flap=Math.sin(elapsed*(6+i*.21)+i)*Math.max(0,Math.cos(t*4))*6;
+    const size=.55+.24*Math.sin(t+1)+i*.045;
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(.29*Math.sin(t*2));
+    ctx.scale(size,size);
+    ctx.fillStyle=`rgba(23,34,47,${.48+size*.36})`;
     ctx.beginPath();
-    ctx.moveTo(x-5,y-wing);
-    ctx.lineTo(x,y);
-    ctx.lineTo(x+5,y-wing);
-    ctx.stroke();
+    ctx.ellipse(0,.5,1.45,2.7,0,0,Math.PI*2);
+    ctx.fill();
+    for(const sign of [-1,1]) {
+      ctx.scale(sign,1);
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      ctx.quadraticCurveTo(4,-4+flap*.3,8,-3+flap*.6);
+      ctx.lineTo(15,-5+flap);
+      ctx.lineTo(12,-2+flap);
+      ctx.lineTo(14,-2+flap);
+      ctx.quadraticCurveTo(9,flap*.4,5,0);
+      ctx.lineTo(0,2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
   ctx.restore();
 }
 
+let width,height;
 function resize() {
-  const ratio = Math.min(devicePixelRatio || 1, 2, 2304/body.clientWidth);
-  canvas.width = Math.round(body.clientWidth*ratio);
-  canvas.height = Math.round(canvas.clientHeight*ratio);
-  ctx.setTransform(ratio,0,0,ratio,0,0);
-  ctx.imageSmoothingQuality='high';
+  const layer=scene==='orbit' ? spaceCanvas : canvas;
+  width=layer.clientWidth;
+  height=layer.clientHeight;
+  const ratio=Math.min(devicePixelRatio||1,3840/Math.max(width,height),Math.sqrt(8294400/(width*height)));
+  layer.width=Math.round(width*ratio);
+  layer.height=Math.round(height*ratio);
+  if(scene==='alpine') ctx.setTransform(ratio,0,0,ratio,0,0);
   draw();
 }
 
 function draw() {
-  const width = canvas.clientWidth, height = canvas.clientHeight;
-  ctx.clearRect(0, 0, width, height);
   if (scene === 'orbit') {
     const t = journey ? Math.min(1,(elapsed-journey.start)/journey.duration) : 0;
     drawOrbit(width,height,t);
     if (t===1) location.hash=journey.destination;
     return;
   }
+  ctx.clearRect(0, 0, width, height);
   const box = path.ownerSVGElement.getBoundingClientRect();
   birds(box);
   climb(box);
@@ -130,8 +147,10 @@ function draw() {
     const py = (y * height + elapsed * speed * 32) % height;
     if (py < height * .45) continue;
     ctx.fillStyle = `rgba(255,250,225,${.52+.43*Math.sin(elapsed*speed*2+x*90)})`;
-    const size = speed*2.1;
-    ctx.fillRect(Math.round(px), Math.round(py), size,size);
+    const size = speed*1.25;
+    ctx.beginPath();
+    ctx.arc(px,py,size,0,Math.PI*2);
+    ctx.fill();
   }
 }
 
@@ -140,11 +159,9 @@ firstSection.setAttribute('d', path.getAttribute('d').split(' T692')[0]);
 const checkpoint = firstSection.getTotalLength();
 
 function animate(now) {
-  if (now - last >= 32) {
-    elapsed += Math.min(100, now - last) / 1000;
-    last = now;
-    draw();
-  }
+  elapsed += Math.max(0,Math.min(100, now-last))/1000;
+  last=now;
+  draw();
   frame = requestAnimationFrame(animate);
 }
 
