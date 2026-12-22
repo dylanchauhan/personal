@@ -2,72 +2,35 @@
 * {box-sizing:border-box}
 html {overflow-x:clip}
 body {
-  margin:0; background:#ffefd8; color:#10203c;
+  margin:0;
   font:16px Arial,sans-serif; min-height:max(100svh,640px);
   position:relative; isolation:isolate;
 }
 a,button {color:inherit}
 button {font:inherit; cursor:pointer; border:0; background:none; padding:0}
-svg:not(.trail) {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
-header,nav,header a,.location,footer,footer a,#motion {display:flex;align-items:center;gap:8px}
-header {position:relative; z-index:2; padding:28px 5%;font-size:14px}
+svg {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+header,.location,footer,footer a,#motion {display:flex;align-items:center;gap:8px}
+header {position:relative; z-index:2; padding:28px 5%;font-size:14px;transition:opacity .4s}
+.falling header,.returning header {opacity:0}
+:is(.falling,.returning) header:is(:hover,:focus-within) {opacity:1}
 .location {margin-right:auto;font-weight:500}
 time {font:13px monospace; border-left:1px solid #82828b75; padding-left:12px; margin-left:4px}
-nav,#motion {background:#fff5; border:1px solid #13213c35; border-radius:30px}
-nav {padding:4px;gap:1px}
-header a,footer a {text-decoration:none}
-header a {padding:9px 16px; border-radius:24px}
-header a:hover,#motion:hover {background:#9a8c7930}
-header a[aria-current] {background:#13213c;color:#fff7e9}
-#motion {width:46px;height:46px;justify-content:center}
+#motion {width:46px;height:46px;justify-content:center;border:1px solid #ffe2be66;border-radius:50%;background:#21191166}
+#motion:hover {background:#ffdda02d}
+#space {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.entrance,.outside article,.outside footer {display:none}
 #motion svg {stroke-width:3}
-.mountain,canvas {position:absolute; inset:0;width:100%; height:100%; pointer-events:none}
-.alpine {background:#faebd3}
-.alpine :is(#space,.about,.craft),.orbit :is(#weather,.degree) {display:none}
 .craft {position:absolute;top:-128px;left:-128px;width:256px;height:256px;pointer-events:none;will-change:transform}
 .orbit {overflow:clip}
 #space.fallback {background:url(lens.jpg) center/100% auto no-repeat}
-.mountain {background:url(summit.webp) center/100% 100% no-repeat}
-.mountain:before,.mountain:after {content:"";position:absolute;pointer-events:none;background:url(mist.webp) center/100% 100% no-repeat}
-.mountain:before {width:62%;height:25%;top:49%;left:-8%;animation:drift 38s ease-in-out infinite alternate}
-.mountain:after {width:50%;height:19%;top:66%;right:2%;animation:drift 22s ease-in-out infinite alternate-reverse}
-@keyframes drift {from {transform:translate(-16%,10%);opacity:.4} to {transform:translate(32%,-12%);opacity:.85}}
-.paused .mountain:before,.paused .mountain:after {animation-play-state:paused}
-.mountain .trail,.mountain .stop {z-index:1}
-.mountain .trail {position:relative}
-.degree {font-size:clamp(18px,1.6vw,28px);line-height:1.43;letter-spacing:-.02em}
-.alpine nav,.alpine #motion {background:#fff8ebc2}
-.alpine .summit {left:85.84%;top:14.24%}
-.alpine footer {background:linear-gradient(transparent,#041328c9)}
-.trail {width:100%; height:100%;overflow:visible}
-#route {fill:none;stroke:#fff9df;stroke-width:1.6;stroke-dasharray:3 5;stroke-linecap:round;filter:drop-shadow(0 1px 1px #10203c)}
-#walker {filter:drop-shadow(0 1px 1px white)}
-.scarf {transform-origin:0 -22px;animation:wind .48s ease-in-out infinite alternate}
-.summit path:last-child {transform-origin:3px 6px;animation:wind .7s ease-in-out infinite alternate-reverse}
-@keyframes wind {to {transform:skewY(-16deg) scaleX(.84)}}
-.paused * {animation-play-state:paused!important}
-.stop {position:absolute;pointer-events:auto;transform:translate(-50%,-50%);width:44px;height:44px}
-.start {left:31.64%;top:86.8%}
-.start:before {content:"";display:block;margin:auto;width:9px;height:9px;border:3px solid white;background:#152442;border-radius:50%;box-shadow:0 0 0 5px #ffffff40}
-.now {left:59.47%;top:63%;transform:translate(-50%,9px);width:auto;height:auto;padding:7px 11px;background:#101f3c;color:white;border:1px solid #ffffff70;border-radius:6px;font:13px monospace;white-space:nowrap}
-.now {display:flex;align-items:center;gap:7px;padding:5px 12px 5px 7px;border-radius:24px;font:500 14px Space,Arial,sans-serif;box-shadow:0 3px 15px #0818314f}
-.now svg {width:28px;height:28px}
-.summit {transform:translate(-25%,-80%)}
-.summit svg {width:25px;height:26px}
-.stop:hover {filter:drop-shadow(0 0 5px white)}
-#note {border:none;border-radius:12px;background:#fff7ec;color:#13213c;padding:22px;max-width:min(310px,86vw);font:18px/1.5 Georgia,serif;box-shadow:0 8px 40px #0003}
-#note::backdrop {background:#101f3c44}
 article {position:absolute;left:8%;top:16%;width:40%;max-width:565px}
-.alpine article:before {content:"";position:absolute;inset:-5% -10% -20% -20%;background:radial-gradient(ellipse at 40% 55%,#ffefd8 32%,#ffefd8bc 51%,transparent 72%);z-index:-1}
-.alpine article {isolation:isolate}
 h1 {font:normal clamp(46px,5.75vw,88px)/1.05 Georgia,serif;letter-spacing:-.055em;margin:0 0 .35em}
 p {font:clamp(17px,1.35vw,21px)/1.45 Georgia,serif;max-width:26em;margin:.65em 0;text-wrap:pretty}
 article a {text-decoration-thickness:1px;text-underline-offset:3px}
 article a:hover {color:#a03f15}
 footer {position:absolute;bottom:0;left:0;right:0;justify-content:center;color:#fff7ea;gap:clamp(20px,3vw,52px);height:9%;font-size:15px;background:linear-gradient(transparent,#02113188)}
-footer a {padding:12px 4px;transition:color .2s,transform .2s}
+footer a {padding:12px 4px;text-decoration:none;transition:color .2s,transform .2s}
 footer a:hover {color:#ffb887;transform:translateY(-3px)}
-.entrance,.escape,.orbit .mountain,.outside article,.outside footer {display:none}
 .orbit {color:#fff8eb;background:black;overflow-x:clip;font-family:Space,monospace;font-weight:500}
 .outside {min-height:max(560px,100svh)}
 .outside .entrance {display:block;text-align:center}
@@ -75,7 +38,7 @@ footer a:hover {color:#ffb887;transform:translateY(-3px)}
 .destination,#fall,.escape {text-transform:uppercase;letter-spacing:.18em}
 .destination {top:max(82px,12%);font-size:clamp(22px,3vw,58px);white-space:nowrap;letter-spacing:.23em;text-indent:.23em;text-shadow:0 0 24px #ffdb9c55}
 #fall {top:29%;height:61%;width:min(90vw,75vh);display:flex;justify-content:center;align-items:end}
-#fall span {display:flex;align-items:center;gap:16px;background:linear-gradient(125deg,#221e18ed,#090a0ee6);color:#ffebd2;border:1px solid #ffe3bb92;padding:15px 28px 15px 34px;font-size:clamp(14px,1.05vw,22px);letter-spacing:.24em;border-radius:100px;box-shadow:0 0 36px #ffae451f,inset 0 1px 7px #ffe4c023;transition:box-shadow .3s,transform .3s}
+#fall span {display:flex;align-items:center;gap:16px;background:linear-gradient(#190f0c,#080609) padding-box,linear-gradient(155deg,#a34924,#fff7d7 27%,#ffd593 40%,#a04e2b 63%,#ffda95 88%,#fff) border-box;color:#ffe7be;border:1px solid transparent;padding:15px 28px 15px 34px;font-size:clamp(14px,1.05vw,22px);letter-spacing:.24em;border-radius:100px;box-shadow:0 0 6px #ff994870,0 0 36px #ff90283d,inset 0 0 15px #f290422b;text-shadow:0 0 10px #ffa4538a;transition:box-shadow .3s,transform .3s}
 #fall span:before,#fall span:after {content:"";position:absolute;width:min(12vw,150px);height:1px;background:linear-gradient(90deg,transparent,#ffdeab88);right:calc(100% + 16px)}
 #fall span {position:relative}
 #fall span:after {left:calc(100% + 16px);transform:rotate(180deg)}
@@ -85,8 +48,6 @@ footer a:hover {color:#ffb887;transform:translateY(-3px)}
 .orbit:not(.paused):not(.outside) article {animation:arrival .65s ease-out}
 @keyframes arrival {from {opacity:0;filter:blur(8px)}}
 h1:focus {outline:none}
-.orbit nav,.orbit #motion {background:#17130c80;border-color:#fff4}
-.orbit header a[aria-current] {color:#171329;background:#fff5df}
 .orbit article {top:49%;transform:translateY(-50%);width:38%}
 .orbit h1 {font:500 clamp(36px,4.5vw,78px)/1.12 Space,monospace;letter-spacing:-.05em}
 .orbit em {font-style:normal;color:#ffdcaa}
@@ -94,24 +55,13 @@ h1:focus {outline:none}
 .orbit article a {color:#ffd095}
 .orbit article a:hover {color:white}
 .orbit footer {background:none;justify-content:flex-start;left:8%;bottom:4%}
-@media(min-aspect-ratio: 19/10) {
-  article {top:110px}
-  .alpine {min-height:max(100svh,49vw)}
-}
 @media(max-width:800px),(max-aspect-ratio:6/5) {
   body {min-height:max(100svh,730px);display:flex;flex-direction:column}
   header {padding:18px 5%;font-size:13px}
-  header a {padding:8px 12px}
   time {display:none}
-  .mountain {top:auto;mask-image:linear-gradient(transparent,#000 12%)}
   article {position:relative;left:auto;top:auto;width:88%;margin:1.5vh auto 0;max-width:600px}
   h1 {font-size:clamp(38px,10vw,66px)}
   p {font-size:clamp(17px,2.7vw,20px)}
-  .alpine main {padding-bottom:max(395px,62svh);overflow:clip;position:relative;flex:1}
-  .mountain {height:calc(100% - 175px);bottom:28px;min-height:max(366px,59svh)}
-  .alpine article:before {display:none}
-  .alpine footer {background:linear-gradient(transparent,#021131 52%)}
-  .now {font-size:11px}
   footer {height:60px;font-size:14px;gap:5vw;background:linear-gradient(transparent,#021131 45%)}
   .orbit article {top:auto;width:88%;transform:none;text-align:center;margin:clamp(155px,27svh,335px) auto 92px}
   .orbit .escape {margin:18px auto 0}
@@ -119,10 +69,7 @@ h1:focus {outline:none}
   .orbit footer {left:0;bottom:1%;justify-content:center}
 }
 @media(max-width:540px) {
-  .alpine {overflow-x:clip}
-  .mountain {width:151%;left:-38%;background-image:url(summit-phone.webp)}
-  header {justify-content:center}
-  .location {display:none}
+  header {justify-content:space-between}
   footer a {flex-direction:column;gap:4px;font-size:12px}
   footer {gap:9vw}
   .orbit h1 {font-size:clamp(32px,10vw,44px)}
