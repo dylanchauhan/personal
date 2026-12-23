@@ -1,5 +1,7 @@
 const body = document.body;
 const fall = document.querySelector('#fall');
+const veil = document.querySelector('#veil');
+const portrait = document.querySelector('#portrait');
 const clock = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit'
 });
@@ -12,6 +14,7 @@ setInterval(tick, 10000);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let elapsed = 0, last, frame;
 let journey = null;
+let reveal = false;
 function travel(destination) {
   if (reduced) {
     location.hash = destination;
@@ -19,7 +22,7 @@ function travel(destination) {
   }
   if (journey) return;
   const returning = destination === '#orbit';
-  journey = {destination, returning, start: elapsed, duration: returning ? 3.4 : 4.6};
+  journey = {destination, returning, start: elapsed, duration: returning ? 3.4 : 4.6, revealing: false};
   body.classList.add(returning ? 'returning' : 'falling');
   document.querySelector(returning ? 'article' : '.entrance').inert = true;
 }
@@ -27,22 +30,39 @@ function enter() {
   if (location.hash === '#about' || journey) return;
   travel('#about');
 }
-fall.onclick = enter;
-spaceCanvas.addEventListener('click', event => {
-  if (!holeTarget) return;
-  const dx = event.clientX - holeTarget.x;
-  const dy = event.clientY - holeTarget.y;
-  if (dx * dx + dy * dy <= holeTarget.r * holeTarget.r) enter();
-});
-spaceCanvas.addEventListener('pointermove', event => {
-  if (!holeTarget || location.hash === '#about' || journey) {
-    spaceCanvas.style.cursor = 'default';
+function finishJourney() {
+  if (!journey || journey.revealing) return;
+  const destination = journey.destination;
+  if (destination !== '#about') {
+    location.hash = destination;
     return;
   }
-  const dx = event.clientX - holeTarget.x;
-  const dy = event.clientY - holeTarget.y;
-  spaceCanvas.style.cursor = dx * dx + dy * dy <= holeTarget.r * holeTarget.r ? 'pointer' : 'default';
+  journey.revealing = true;
+  body.classList.add('veiled');
+  const show = () => {
+    reveal = true;
+    location.hash = '#about';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      body.classList.remove('veiled');
+      setTimeout(() => {
+        reveal = false;
+        body.classList.remove('arriving');
+      }, 420);
+    }));
+  };
+  const ready = portrait.decode ? portrait.decode().catch(() => {}) : Promise.resolve();
+  setTimeout(() => ready.then(show), 320);
+}
+fall.onclick = enter;
+spaceCanvas.addEventListener('click', event => {
+  if (holeContains(event.clientX, event.clientY)) enter();
 });
+spaceCanvas.addEventListener('pointermove', event => {
+  const over = holeContains(event.clientX, event.clientY) && location.hash !== '#about' && !journey;
+  spaceCanvas.style.cursor = over ? 'pointer' : 'default';
+  body.classList.toggle('hole-hover', over);
+});
+spaceCanvas.addEventListener('pointerleave', () => body.classList.remove('hole-hover'));
 document.querySelector('.escape').onclick = event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey) return;
   event.preventDefault();
@@ -61,7 +81,8 @@ function resize() {
 function draw() {
   const t = journey ? Math.min(1, (elapsed - journey.start) / journey.duration) : 0;
   drawOrbit(width, height, t);
-  if (t === 1) location.hash = journey.destination;
+  if (journey && !journey.returning && t > .9) body.classList.add('veiled');
+  if (journey && t === 1) finishJourney();
 }
 function animate(now) {
   elapsed += Math.max(0, Math.min(100, now - last)) / 1000;
@@ -72,9 +93,12 @@ function animate(now) {
 function update() {
   cancelAnimationFrame(frame);
   journey = null;
+  const veiled = body.classList.contains('veiled');
   body.className = 'orbit';
   body.classList.toggle('outside', location.hash !== '#about');
   body.classList.toggle('paused', reduced);
+  body.classList.toggle('veiled', veiled);
+  body.classList.toggle('arriving', reveal && location.hash === '#about');
   for (const node of document.querySelectorAll('[inert]')) node.inert = false;
   last = performance.now();
   resize();
@@ -88,4 +112,5 @@ window.onhashchange = () => {
 window.onresize = resize;
 for (const image of Object.values(plates)) image.onload = draw;
 craft.onload = draw;
+if (portrait.decode) portrait.decode().catch(() => {});
 update();

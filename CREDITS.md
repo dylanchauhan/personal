@@ -2,6 +2,8 @@
 
 Optical references: [NASA Goddard's plunge and near-miss visualizations](https://svs.gsfc.nasa.gov/14576) by Jeremy Schnittman and Brian Powell. The renderer is an artistic approximation; no NASA video frames are used.
 
+The orbiting ship is an original render of a ring spacecraft, not a film frame.
+
 Space Grotesk is distributed under the [SIL Open Font License](OFL.txt).
 
 # Archived Alpine artwork

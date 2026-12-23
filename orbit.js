@@ -40,28 +40,32 @@ void main() {
   vec2 delta=fract(cell)-(.28+.44*seed);
   col+=vec3(.78,.84,.92)*smoothstep(.985,1.,seed.x)*max(0.,1.-dot(delta,delta)*64.)*smoothstep(.14,.18,r)*.55;
 
-  if (abs(p.x)<.51 && abs(p.y)<.29) {
+  if (abs(p.x)<.54 && abs(p.y)<.32) {
     float band = p.y-.042;
     float plane = 1.-smoothstep(.007,.036+abs(p.x)*.14,abs(band));
     float radial = mix(r,length(vec2(p.x*.38,band*2.7)),plane);
     float phase = atan(p.y+.00001,p.x)/6.283185;
-    float speed=clock*.064/(.36+radial*3.);
+    float speed=clock*.2/(.28+radial*2.3);
     vec2 flow=vec2(mix(phase,p.x*.56,plane)+speed, radial*3.);
-    vec2 turbulence=textureLod(grain,flow*vec2(.17,.74),0.).rg-.5;
-    float filament=textureLod(grain,vec2(flow.x*.038,radial*1.9+turbulence.x*.001),0.).r;
-    float detail=(filament-.5)*.23 + turbulence.x*.1;
-    vec2 offset=normalize(p+vec2(.0001))*(detail*.003);
-    offset=mix(offset,vec2(.005*turbulence.y,.002*detail),plane);
+    vec2 turbulence=textureLod(grain,flow*vec2(.18,.82),0.).rg-.5;
+    float filament=textureLod(grain,vec2(flow.x*.042,radial*2.15+turbulence.x*.006),0.).r;
+    float filament2=textureLod(grain,vec2(flow.x*.1+clock*.028, radial*4.8),0.).r;
+    float streaks=textureLod(grain,vec2(flow.x*.2, radial*8.6),0.).r;
+    float lanes=.5+.5*sin((radial*26.+filament*4.2+flow.x*1.8)*6.283185);
+    float detail=(filament-.5)*.9+(filament2-.5)*.58+(streaks-.5)*.4+turbulence.x*.24+(lanes-.5)*.42;
+    vec2 offset=normalize(p+vec2(.0001))*(detail*.0045);
+    offset=mix(offset,vec2(.009*turbulence.y,.003*detail),plane);
     // The approaching disk brightens and shifts toward white.
     vec2 st=(p+offset)*vec2(1.,1.777778)+.5;
     vec3 plasma=textureLod(gas,st,0.).rgb;
-    float edge=(1.-smoothstep(.335,.454,abs(p.x)))*(1.-smoothstep(.213,.254,abs(p.y)));
-    float doppler=1.-.46*p.x+.095*sin(phase*6.283+clock*1.5);
-    plasma*=edge*doppler*(1.+detail+.42*dive);
+    float edge=(1.-smoothstep(.335,.46,abs(p.x)))*(1.-smoothstep(.213,.262,abs(p.y)));
+    float doppler=1.-.46*p.x+.11*sin(phase*6.283+clock*1.7);
+    plasma*=edge*doppler*(.9+detail*1.45+.42*dive);
     plasma*=mix(vec3(1.05,.96,.88),vec3(1.05,1.08,1.15),dive);
     float ring = abs(length(p-vec2(0,.003))-.133);
     float sharp = max(.00023,.62/width);
-    plasma+=vec3(1.,.84,.58)*(.48*exp(-ring/sharp)+.12*exp(-ring*240.));
+    float ringFlow=.86+.22*sin(phase*32.+clock*2.2)+.16*(filament-.5);
+    plasma+=vec3(1.,.84,.58)*ringFlow*(.52*exp(-ring/sharp)+.14*exp(-ring*240.));
     if(dive>.001) {
       float wrap = -log(max(.0002,gap));
       vec2 image=vec2(phase+clock*.014,wrap*.29);
@@ -193,14 +197,27 @@ function drawOrbit(w,h,t) {
     width*=1+1.85*dive+11*dive**5;
     x+=Math.sin(dive*Math.PI)*.18*w;
     y+=Math.sin(dive*Math.PI)*.12*h;
-    fade=1-smooth(.68,.8,t)+smooth(.9,1,t);
+    fade=1-smooth(.62,.86,t);
   }
   if(gpu) gpu(w,h,x,y,width,angle,dive,fade);
   else {
     spaceCanvas.style.transform=`translate(${x-w/2}px,${y-h/2}px) rotate(${angle}rad) scale(${width/w})`;
     spaceCanvas.style.opacity=fade;
   }
-  holeTarget = outside>.99 && !journey ? {x, y, r: full*.42} : null;
+  holeTarget = outside>.99 && !journey ? {x, y, width: full, angle} : null;
   craft.hidden=outside<.99;
   if(!craft.hidden) orbitShip(w,h,x,y,full,angle,returning?1-t:t);
+}
+
+function holeContains(clientX, clientY) {
+  if (!holeTarget) return false;
+  const dx = clientX - holeTarget.x;
+  const dy = clientY - holeTarget.y;
+  const c = Math.cos(-holeTarget.angle), s = Math.sin(-holeTarget.angle);
+  const px = (dx*c - dy*s) / holeTarget.width;
+  const py = (dx*s + dy*c) / holeTarget.width;
+  const r = Math.hypot(px, py);
+  if (r <= .16) return true;
+  // Match the visible shadow plus the surrounding accretion glow.
+  return (px*px)/(.42*.42) + (py*py)/(.23*.23) <= 1;
 }
