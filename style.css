@@ -62,6 +62,8 @@ h1:focus {outline:none}
 .links a {color:#ffd095;text-decoration:none;letter-spacing:.08em;text-transform:uppercase;font-size:14px}
 .links a:hover {color:white}
 .orbit:not(.outside) article {width:42%}
+.copyright {position:fixed;right:18px;bottom:12px;z-index:4;margin:0;font-size:11px;letter-spacing:.12em;color:#ffe7be99;pointer-events:none}
+.falling .copyright {opacity:0}
 @media(max-width:800px),(max-aspect-ratio:6/5) {
   body {min-height:max(100svh,730px);display:flex;flex-direction:column}
   header {padding:18px 5%;font-size:13px}
