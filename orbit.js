@@ -61,7 +61,7 @@ void main() {
     plasma*=mix(vec3(1.05,.96,.88),vec3(1.05,1.08,1.15),dive);
     float ring = abs(length(p-vec2(0,.003))-.133);
     float sharp = max(.00023,.62/width);
-    plasma+=vec3(1.,.84,.58)*(.28*exp(-ring/sharp)+.08*exp(-ring*240.));
+    plasma+=vec3(1.,.84,.58)*(.48*exp(-ring/sharp)+.12*exp(-ring*240.));
     if(dive>.001) {
       float wrap = -log(max(.0002,gap));
       vec2 image=vec2(phase+clock*.014,wrap*.29);
@@ -69,16 +69,6 @@ void main() {
     }
     col+=plasma;
   }
-  // Photon ring: a thin bright rim with moving filaments just outside the shadow.
-  float horizon = abs(r-.133);
-  float ang = atan(p.y, p.x);
-  float filament = textureLod(grain, vec2(fract(ang/6.283185 + clock*.035), r*16.), 0.).r;
-  float ripple = .5+.5*sin(ang*8. - clock*2.1);
-  float core = exp(-horizon/max(.00032,.78/width));
-  float bloom = exp(-horizon*78.);
-  float rim = smoothstep(.124,.133,r)*(1.-smoothstep(.138,.168,r));
-  col += vec3(1.,.9,.68)*core*(.46+.2*ripple+.16*filament);
-  col += vec3(.98,.66,.34)*bloom*rim*(.2+.08*sin(ang*3.4+clock*1.15)+.1*filament);
   color=vec4(col*fade,1.);
 }`;
 
@@ -155,7 +145,7 @@ function orbitShip(w,h,x,y,width,angle,approach) {
   // Solve Kepler's equation so angular velocity peaks at the near pass.
   const narrow=w<1.42*h;
   const e=narrow?.035:.09;
-  const mean=3.34+elapsed*.486+approach**2*3.2;
+  const mean=3.34+elapsed*.36+approach**2*3.2;
   let a=mean;
   for(let i=0;i<3;i++) a-=(a-e*Math.sin(a)-mean)/(1-e*Math.cos(a));
   const depth=Math.sin(a);
