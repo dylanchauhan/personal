@@ -2,15 +2,6 @@ const body = document.body;
 const fall = document.querySelector('#fall');
 const veil = document.querySelector('#veil');
 const portrait = document.querySelector('#portrait');
-const clock = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit'
-});
-function tick() {
-  document.querySelector('time').textContent = clock.format(new Date());
-}
-tick();
-setInterval(tick, 10000);
-
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let elapsed = 0, last, frame;
 let journey = null;

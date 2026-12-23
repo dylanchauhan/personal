@@ -69,7 +69,7 @@ h1:focus {outline:none}
   align-items:center;
   justify-content:center;
   width:fit-content;
-  margin-top:calc(min(46vw, 720px) * -0.01);
+  margin-top:calc(min(46vw, 720px) * 0.04);
   padding:9px 18px;
   border:1px solid #ffe3bb92;
   border-radius:100px;
@@ -106,10 +106,10 @@ h1:focus {outline:none}
 .orbit:not(.outside):not(.returning) .craft {opacity:0}
 #veil {position:fixed; inset:0; background:#000; opacity:0; pointer-events:none; z-index:9; transition:opacity .22s ease}
 .veiled #veil {opacity:1}
-.veiled article,.veiled .craft-stage,.veiled .place,.veiled time,.veiled .copyright,.veiled .entrance {opacity:0}
-.arriving article,.arriving .craft-stage,.arriving .place,.arriving time,.arriving .copyright {animation:profile-in .28s ease-out}
+.veiled article,.veiled .craft-stage,.veiled .place,.veiled .credit,.veiled .copyright,.veiled .entrance {opacity:0}
+.arriving article,.arriving .craft-stage,.arriving .place,.arriving .credit,.arriving .copyright {animation:profile-in .28s ease-out}
 @keyframes profile-in {from {opacity:0}}
-.place,.copyright,time {
+.place,.copyright,.credit {
   position:fixed;
   z-index:4;
   margin:0;
@@ -118,13 +118,10 @@ h1:focus {outline:none}
   font:500 16px/1 Space,monospace;
   bottom:10px;
 }
-time {left:16px}
-.place {left:50%; transform:translateX(-50%)}
+.place {left:16px}
+.credit {left:50%; transform:translateX(-50%); white-space:nowrap}
 .copyright {right:10px; letter-spacing:0}
-.orbit:not(.outside) .place,
-.orbit:not(.outside) .copyright,
-.orbit:not(.outside) time {font-family:"Times New Roman", Times, serif; font-weight:400}
-.falling .place,.falling .copyright,.falling time,.returning .place,.returning .copyright,.returning time {opacity:0}
+.falling .place,.falling .copyright,.falling .credit,.returning .place,.returning .copyright,.returning .credit {opacity:0}
 @media(max-width:800px),(max-aspect-ratio:6/5) {
   body {min-height:max(100svh,730px)}
   .orbit:not(.outside) main {display:flex; flex-direction:column}
@@ -152,10 +149,11 @@ time {left:16px}
     width:min(68vw,340px);
     height:min(68vw,340px);
   }
-  .escape {margin-top:calc(min(68vw, 340px) * 0.08)}
+  .escape {margin-top:calc(min(68vw, 340px) * 0.13)}
   .orbit:not(.outside) article {margin-top:0}
   #fall {top:auto; bottom:8%; height:auto; width:auto}
 }
 @media(max-width:540px) {
   .destination {font-size:clamp(30px,9.12vw,41px); letter-spacing:.15em; text-indent:.15em}
+  .place,.copyright,.credit {font-size:11px}
 }

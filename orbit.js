@@ -117,10 +117,14 @@ function initGPU() {
       for(let i=0;i<data.length;i++) data[i]=Math.random()*256;
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,512,512,0,gl.RG,gl.UNSIGNED_BYTE,data);
     }
+    if(gl.getError()!==gl.NO_ERROR) uploadFailed=true;
   }
+  let uploadFailed=false;
+  while(gl.getError()!==gl.NO_ERROR);
   texture(0,'sky',plates.deepfield);
   texture(1,'gas',plates.lens);
   texture(2,'grain');
+  if(uploadFailed) return undefined;
   const uniforms=['size','center','clock','width','angle','dive','fade'].map(uniform);
   return (w,h,x,y,width,angle,dive,fade)=>{
     gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
@@ -163,10 +167,12 @@ function orbitShip(w,h,x,y,width,angle,approach) {
 }
 
 function drawOrbit(w,h,t) {
-  if(!plates.lens.naturalWidth || !plates.deepfield.naturalWidth) return;
+  // naturalWidth is set before the JPEG finishes decoding. Uploading then
+  // fails with INVALID_VALUE and leaves the accretion texture black.
+  if(!plates.lens.complete || !plates.lens.naturalWidth || !plates.deepfield.complete || !plates.deepfield.naturalWidth) return;
   if(gpu===undefined) {
     gpu=initGPU();
-    spaceCanvas.classList.toggle('fallback',!gpu);
+    spaceCanvas.classList.toggle('fallback',gpu===null);
   }
   const mobile=matchMedia('(max-width:800px),(max-aspect-ratio:6/5)').matches;
   const returning=journey?.returning;
