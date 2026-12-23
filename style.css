@@ -22,14 +22,15 @@ svg {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; 
 .outside .entrance {display:block; text-align:center}
 .destination,#fall {position:absolute; left:50%; transform:translateX(-50%)}
 .destination,#fall {text-transform:uppercase; letter-spacing:.18em}
-.destination {top:max(82px,12%); font-size:clamp(22px,3vw,58px); white-space:nowrap; letter-spacing:.23em; text-indent:.23em; text-shadow:0 0 24px #ffdb9c55}
+.destination {top:max(82px,12%); font-size:clamp(25px,3.42vw,66px); white-space:nowrap; letter-spacing:.23em; text-indent:.23em; text-shadow:0 0 24px #ffdb9c55}
 #fall {top:auto; bottom:8%; height:auto; width:auto; display:flex; justify-content:center; align-items:end}
 #fall span {display:flex; align-items:center; gap:16px; background:linear-gradient(125deg,#221e18ed,#090a0ee6); color:#ffebd2; border:1px solid #ffe3bb92; padding:15px 28px 15px 34px; font-size:clamp(14px,1.05vw,22px); letter-spacing:.24em; white-space:nowrap; border-radius:100px; box-shadow:0 0 36px #ffae451f,inset 0 1px 7px #ffe4c023; transition:box-shadow .3s,transform .3s}
-#fall span:before,#fall span:after {content:""; position:absolute; width:min(12vw,150px); height:1px; background:linear-gradient(90deg,transparent,#ffdeab88); right:calc(100% + 16px)}
+#fall span:before,#fall span:after {content:""; position:absolute; width:min(12vw,150px); height:1px; background:linear-gradient(90deg,transparent,#ffdeab88); right:calc(100% + 16px); opacity:0; transition:opacity .16s ease}
 #fall span {position:relative}
 #fall span:after {left:calc(100% + 16px); transform:rotate(180deg)}
 #fall:hover span,#fall:focus-visible span {box-shadow:0 0 40px #ffae454a,inset 0 0 20px #ffae453b; transform:translateY(3px)}
-.hole-hover #fall span {color:#fffdf6; border-color:#fff8e6; background:linear-gradient(125deg,#7a5c38f7,#342616f4); box-shadow:0 0 16px #ffe7b0,0 0 48px #ffc56a,0 0 96px #ff9d33dd,inset 0 0 30px #ffe9c0dd; transform:translateY(2px)}
+.hole-hover #fall span {color:#fff4e4; border-color:#ffe6c0; background:linear-gradient(125deg,#2e2820f0,#141210f0); box-shadow:0 0 34px #ffb24a42,0 0 16px #ffd27a40,inset 0 0 12px #ffe2a84a}
+.hole-hover #fall span:before,.hole-hover #fall span:after {opacity:1}
 .falling .destination,.falling #fall,.returning article,.returning .craft-stage {opacity:0; pointer-events:none; transition:opacity .32s}
 article {
   position:absolute;
@@ -68,7 +69,7 @@ h1:focus {outline:none}
   align-items:center;
   justify-content:center;
   width:fit-content;
-  margin-top:calc(min(46vw, 720px) * 0.06);
+  margin-top:calc(min(46vw, 720px) * -0.01);
   padding:9px 18px;
   border:1px solid #ffe3bb92;
   border-radius:100px;
@@ -117,8 +118,8 @@ h1:focus {outline:none}
   font:500 16px/1 Space,monospace;
   bottom:10px;
 }
-.place {left:16px}
-time {left:50%; transform:translateX(-50%)}
+time {left:16px}
+.place {left:50%; transform:translateX(-50%)}
 .copyright {right:10px; letter-spacing:0}
 .orbit:not(.outside) .place,
 .orbit:not(.outside) .copyright,
@@ -151,10 +152,10 @@ time {left:50%; transform:translateX(-50%)}
     width:min(68vw,340px);
     height:min(68vw,340px);
   }
-  .escape {margin-top:calc(min(68vw, 340px) * 0.15)}
+  .escape {margin-top:calc(min(68vw, 340px) * 0.08)}
   .orbit:not(.outside) article {margin-top:0}
   #fall {top:auto; bottom:8%; height:auto; width:auto}
 }
 @media(max-width:540px) {
-  .destination {font-size:clamp(26px,8vw,36px)}
+  .destination {font-size:clamp(30px,9.12vw,41px); letter-spacing:.15em; text-indent:.15em}
 }
