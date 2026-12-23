@@ -52,27 +52,27 @@ void main() {
     float plane = 1.-smoothstep(.007,.036+abs(p.x)*.14,abs(band));
     float radial = mix(r,length(vec2(p.x*.38,band*2.7)),plane);
     float phase = atan(p.y+.00001,p.x)/6.283185;
-    float speed=clock*.112/(.332+radial*2.75);
+    float speed=clock*.103/(.336+radial*2.80);
     vec2 flow=vec2(mix(phase,p.x*.56,plane)+speed, radial*3.);
-    vec2 turbulence=textureLod(grain,flow*vec2(.174,.768),0.).rg-.5;
-    float filament=textureLod(grain,vec2(flow.x*.0394,radial*1.99+turbulence.x*.0028),0.).r;
-    float filament2=textureLod(grain,vec2(flow.x*.036+clock*.01, radial*2.9),0.).r;
-    float streaks=textureLod(grain,vec2(flow.x*.071, radial*3.06),0.).r;
-    float lanes=.5+.5*sin((radial*18.+filament*2.4+flow.x*1.2)*6.283185);
-    float detail=(filament-.5)*.468+(filament2-.5)*.206+(streaks-.5)*.142+turbulence.x*.15+(lanes-.5)*.149;
-    vec2 offset=normalize(p+vec2(.0001))*(detail*.0035);
-    offset=mix(offset,vec2(.0064*turbulence.y,.0024*detail),plane);
+    vec2 turbulence=textureLod(grain,flow*vec2(.172,.764),0.).rg-.5;
+    float filament=textureLod(grain,vec2(flow.x*.0392,radial*1.975+turbulence.x*.0024),0.).r;
+    float filament2=textureLod(grain,vec2(flow.x*.044+clock*.009, radial*2.73),0.).r;
+    float streaks=textureLod(grain,vec2(flow.x*.062, radial*2.8),0.).r;
+    float lanes=.5+.5*sin((radial*16.4+filament*2.1+flow.x*1.05)*6.283185);
+    float detail=(filament-.5)*.424+(filament2-.5)*.168+(streaks-.5)*.071+turbulence.x*.14+(lanes-.5)*.075;
+    vec2 offset=normalize(p+vec2(.0001))*(detail*.0034);
+    offset=mix(offset,vec2(.0062*turbulence.y,.0023*detail),plane);
     // The approaching disk brightens and shifts toward white.
     vec2 st=(p+offset)*vec2(1.,1.777778)+.5;
     plasma=textureLod(gas,st,0.).rgb;
     float edge=(1.-smoothstep(.335,.456,abs(p.x)))*(1.-smoothstep(.213,.257,abs(p.y)));
-    float doppler=1.-.46*p.x+.1*sin(phase*6.283+clock*1.57);
-    plasma*=edge*doppler*(.964+detail*1.16+.42*dive);
+    float doppler=1.-.46*p.x+.099*sin(phase*6.283+clock*1.56);
+    plasma*=edge*doppler*(.972+detail*1.13+.42*dive);
     plasma*=mix(vec3(1.05,.96,.88),vec3(1.05,1.08,1.15),dive);
     float ring = abs(length(p-vec2(0,.003))-.133);
     float sharp = max(.00023,.62/width);
-    float ringFlow=.95+.078*sin(phase*11.4+clock*.78)+.057*(filament-.5);
-    plasma+=vec3(1.,.84,.58)*ringFlow*(.494*exp(-ring/sharp)+.127*exp(-ring*240.));
+    float ringFlow=.96+.064*sin(phase*14.7+clock*1.24)+.029*(filament-.5);
+    plasma+=vec3(1.,.84,.58)*ringFlow*(.492*exp(-ring/sharp)+.126*exp(-ring*240.));
     if(dive>.001) {
       float wrap = -log(max(.0002,gap));
       vec2 image=vec2(phase+clock*.014,wrap*.29);
@@ -81,10 +81,11 @@ void main() {
     col+=plasma;
   }
   if (diskOnly>.5) {
+    // The near disk sits in front, but the craft stays faintly visible through the glow.
     float glow=max(plasma.r,max(plasma.g,plasma.b));
-    float alpha=smoothstep(.012,.09,glow);
+    float alpha=smoothstep(.006,.045,glow)*.62;
     if (shipPass>.5) alpha*=texture(ship, uv).a;
-    color=vec4(plasma*fade, alpha);
+    color=vec4(col*fade, alpha);
   } else color=vec4(col*fade,1.);
 }`;
 
