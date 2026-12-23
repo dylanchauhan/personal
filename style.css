@@ -63,14 +63,24 @@ h1:focus {outline:none}
 .links a svg {width:22px; height:22px}
 .links a:hover {color:#fff}
 .escape {
-  display:block;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
   width:fit-content;
-  color:#ffdcaa;
-  font:18px "Times New Roman", Times, serif;
-  letter-spacing:.08em;
-  text-underline-offset:4px;
+  margin-top:calc(min(46vw, 720px) * -0.09);
+  padding:9px 18px;
+  border:1px solid #ffe3bb92;
+  border-radius:100px;
+  background:linear-gradient(125deg,#221e18ed,#090a0ee6);
+  color:#ffebd2;
+  font:500 12px Space,monospace;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  text-decoration:none;
+  box-shadow:0 0 22px #ffae451f,inset 0 1px 5px #ffe4c023;
+  transition:box-shadow .3s,transform .3s;
 }
-.escape:hover {color:#fff}
+.escape:hover,.escape:focus-visible {color:#ffebd2; box-shadow:0 0 28px #ffae454a,inset 0 0 14px #ffae453b; transform:translateY(2px)}
 .craft-stage {
   position:absolute;
   right:3%;
@@ -80,7 +90,7 @@ h1:focus {outline:none}
   display:flex;
   flex-direction:column;
   align-items:center;
-  gap:22px;
+  gap:0;
 }
 #portrait {
   width:min(46vw,720px);
@@ -100,11 +110,11 @@ h1:focus {outline:none}
   margin:0;
   pointer-events:none;
   color:#ffe7be99;
-  font:500 10px/1 Space,monospace;
+  font:500 13px/1 Space,monospace;
 }
 .place {left:12px; bottom:8px; display:flex; align-items:baseline; gap:8px}
 time {font:inherit; line-height:1; vertical-align:baseline}
-.copyright {right:8px; bottom:6px; font-size:7px; letter-spacing:0}
+.copyright {right:8px; bottom:6px; font-size:9px; letter-spacing:0}
 .orbit:not(.outside) .place,
 .orbit:not(.outside) .copyright,
 .orbit:not(.outside) time {font-family:"Times New Roman", Times, serif; font-weight:400}
@@ -136,6 +146,7 @@ time {font:inherit; line-height:1; vertical-align:baseline}
     width:min(78vw,420px);
     height:min(78vw,420px);
   }
+  .escape {margin-top:6px}
   .orbit:not(.outside) article {margin-top:0}
   #fall {top:auto; bottom:8%; height:auto}
 }
