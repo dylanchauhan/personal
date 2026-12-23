@@ -7,27 +7,20 @@
   <meta name="description" content="Dylan Chauhan — physics and computer science at UC Berkeley. Machine learning research, scientific discovery, space and deep tech startups.">
   <link rel="stylesheet" href="style.css">
   <link rel="author" href="CREDITS.md" title="Visual credits">
+  <script src="orbit.js" defer></script>
   <script src="site.js" defer></script>
 </head>
 <body class="orbit outside">
-  <header>
-    <div class="location">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-      Berkeley, CA <time></time>
-    </div>
-    <button id="motion" aria-label="Pause animations"><svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12"/></svg></button>
-  </header>
   <main>
-    <video id="flight" muted playsinline loop autoplay poster="orbit.jpg" aria-hidden="true"></video>
-    <video id="craft" muted playsinline loop autoplay aria-hidden="true"></video>
+    <canvas id="space" aria-hidden="true"></canvas>
     <div class="entrance">
       <div class="destination">Dylan Chauhan</div>
-      <button id="fall" aria-label="Fall into the black hole to meet Dylan">
-        <span>Fall in <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 7 6 6 6-6m-12 6 6 6 6-6"/></svg></span>
+      <button id="fall" aria-label="Click to enter">
+        <span>Click to enter</span>
       </button>
     </div>
     <article>
-      <h1 tabindex="-1">Dylan <em>Chauhan</em></h1>
+      <h1 tabindex="-1">Dylan Chauhan</h1>
       <div class="about">
         <p>I’m a physics/cs undergrad @ UC Berkeley.</p>
         <p>I’m passionate about ML research, space, and building things with cool people.</p>
@@ -35,19 +28,16 @@
         <p>Outside of that, I lift heavy and listen to a ton of house music.</p>
       </div>
       <nav class="links" aria-label="Links">
-        <a href="https://github.com/dylanchauhan">GitHub</a>
-        <a href="https://www.linkedin.com/in/dylan-chauhan/">LinkedIn</a>
-        <a href="https://x.com/dylanchauhan11">Twitter</a>
-        <a href="mailto:dylanchauhan11@gmail.com">Email</a>
+        <a href="https://github.com/dylanchauhan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 22v-4c-5 2-5-3-7-3m13 7v-4q0-2-1-2c7-1 8-7 5-10l-.3-4-4 2a12 12 0 0 0-6 0L5 2v4c-3 3-2 9 5 10l-1 2"/></svg>GitHub</a>
+        <a href="https://www.linkedin.com/in/dylan-chauhan/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3"/><path stroke-width="2.5" d="M7 11v6m0-10v.2m5 10V11m0 3c0-4 5-4 5 0v3"/></svg>LinkedIn</a>
+        <a href="https://x.com/dylanchauhan11"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h5l13 18h-5ZM3 21l7-8m4-3 6-7"/></svg>X</a>
+        <a href="mailto:dylanchauhan11@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Email</a>
       </nav>
-      <a class="escape" href="#orbit">Back to orbit ↑</a>
+      <a class="escape" href="#orbit">Return to Orbit</a>
     </article>
+    <img id="portrait" src="ship.webp" alt="">
   </main>
-  <footer>
-    <a href="https://github.com/dylanchauhan"><svg viewBox="0 0 24 24"><path d="M9 22v-4c-5 2-5-3-7-3m13 7v-4q0-2-1-2c7-1 8-7 5-10l-.3-4-4 2a12 12 0 0 0-6 0L5 2v4c-3 3-2 9 5 10l-1 2"/></svg>GitHub</a>
-    <a href="https://www.linkedin.com/in/dylan-chauhan/"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3"/><path stroke-width="2.5" d="M7 11v6m0-10v.2m5 10V11m0 3c0-4 5-4 5 0v3"/></svg>LinkedIn</a>
-    <a href="https://x.com/dylanchauhan11"><svg viewBox="0 0 24 24"><path d="M3 3h5l13 18h-5ZM3 21l7-8m4-3 6-7"/></svg>Twitter</a>
-    <a href="mailto:dylanchauhan11@gmail.com"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Email</a>
-  </footer>
+  <p class="place">San Francisco, CA <time></time></p>
+  <p class="copyright">©2026</p>
 </body>
 </html>

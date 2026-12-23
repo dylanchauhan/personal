@@ -31,12 +31,14 @@ void main() {
   skyUV -= (screen-center)*deflection/size.x;
   skyUV = skyUV*vec2(.92,1.635)+.5+vec2(.026*sin(clock*.056),.01*cos(clock*.12));
   vec3 stars = textureLod(sky,skyUV,0.).rgb;
-  vec3 col = stars * smoothstep(.129,.139,r) * .94;
-  // Subpixel stars visible on a native UHD monitor.
-  vec2 cell=skyUV*vec2(920.,540.);
+  float lum = dot(stars, vec3(.30,.52,.18));
+  stars = mix(vec3(lum), stars, .28);
+  stars = pow(max(stars, 0.), vec3(1.55)) * .52;
+  vec3 col = stars * smoothstep(.129,.139,r);
+  vec2 cell=skyUV*vec2(640.,360.);
   vec2 seed=textureLod(grain,(floor(cell)+.5)/512.,0.).rg;
-  vec2 delta=fract(cell)-(.24+.52*seed);
-  col+=vec3(.74,.85,1.)*smoothstep(.966,1.,seed.x)*max(0.,1.-dot(delta,delta)*51.)*smoothstep(.14,.18,r);
+  vec2 delta=fract(cell)-(.28+.44*seed);
+  col+=vec3(.78,.84,.92)*smoothstep(.985,1.,seed.x)*max(0.,1.-dot(delta,delta)*64.)*smoothstep(.14,.18,r)*.55;
 
   if (abs(p.x)<.51 && abs(p.y)<.29) {
     float band = p.y-.042;
@@ -71,11 +73,14 @@ void main() {
 }`;
 
 const spaceCanvas=document.querySelector('#space');
-const craft=document.createElement('img');
+const craft=new Image();
 craft.src='ship.webp';
-craft.alt='';
-craft.className='craft';
-spaceCanvas.after(craft);
+const craftLayer=document.createElement('canvas');
+craftLayer.className='craft-layer';
+craftLayer.setAttribute('aria-hidden','true');
+spaceCanvas.after(craftLayer);
+const craftCtx=craftLayer.getContext('2d');
+let holeTarget=null;
 const plates={};
 for (const name of ['deepfield','lens']) {
   const image=new Image();
@@ -138,23 +143,49 @@ function smooth(a,b,v) {
 }
 
 function orbitShip(w,h,x,y,width,angle,approach) {
-  // Keep the projected ellipse beyond even the outermost luminous dust.
-  // Solve Kepler's equation so angular velocity peaks at the near pass.
+  // Inclined ellipse with the hole near one focus, so the far pass
+  // carries the ship behind the disk and the near pass brings it forward.
   const narrow=w<1.42*h;
-  const e=narrow?.035:.09;
-  const mean=3.34+elapsed*.235+approach**2*3.2;
+  const e=narrow?.18:.28;
+  const mean=2.4+elapsed*.20+approach**2*2.4;
   let a=mean;
-  for(let i=0;i<3;i++) a-=(a-e*Math.sin(a)-mean)/(1-e*Math.cos(a));
+  for(let i=0;i<4;i++) a-=(a-e*Math.sin(a)-mean)/(1-e*Math.cos(a));
   const depth=Math.sin(a);
-  const diameter=Math.min(285,Math.max(50,width*.146))*(1+.14*depth);
-  const major=Math.min(w*.405,width*.62);
-  const minor=Math.min(h*.252,width*.32);
+  const diameter=Math.min(210,Math.max(42,width*.118))*(.78+.28*(depth+1)/2);
+  const major=Math.min(w*.34,width*.46);
+  const minor=Math.min(h*.20,width*.22);
   const dx=major*(Math.cos(a)-e), dy=minor*depth;
-  const bank=angle*.76;
+  const bank=angle*.82;
   const px=x+dx*Math.cos(bank)-dy*Math.sin(bank);
   const py=y+dy*Math.cos(bank)+dx*Math.sin(bank);
-  craft.style.opacity=1-smooth(.02,.4,approach);
-  craft.style.transform=`translate3d(${px}px,${py}px,0) scale(${diameter/256}) scaleX(${.88+.11*Math.cos(a)}) rotate(${elapsed*.49}rad)`;
+  const vx=-major*Math.sin(a), vy=minor*Math.cos(a);
+  const heading=Math.atan2(vy*Math.cos(bank)+vx*Math.sin(bank), vx*Math.cos(bank)-vy*Math.sin(bank));
+  const fade=1-smooth(.02,.4,approach);
+  const scale=craftLayer.width/Math.max(1,w);
+  craftCtx.setTransform(scale,0,0,scale,0,0);
+  craftCtx.imageSmoothingEnabled=true;
+  craftCtx.imageSmoothingQuality='high';
+  craftCtx.clearRect(0,0,w,h);
+  if(!craft.naturalWidth || fade<=0) return;
+  craftCtx.save();
+  craftCtx.globalAlpha=fade*(depth<0?.82:1);
+  craftCtx.translate(px,py);
+  craftCtx.rotate(heading+Math.PI/2);
+  craftCtx.drawImage(craft,-diameter/2,-diameter/2,diameter,diameter);
+  craftCtx.restore();
+  if(depth<0) {
+    craftCtx.save();
+    craftCtx.globalCompositeOperation='destination-out';
+    craftCtx.translate(x,y);
+    craftCtx.rotate(angle);
+    craftCtx.beginPath();
+    craftCtx.ellipse(0,0,width*.46,width*.24,0,0,Math.PI*2);
+    craftCtx.fill();
+    craftCtx.beginPath();
+    craftCtx.arc(0,0,width*.15,0,Math.PI*2);
+    craftCtx.fill();
+    craftCtx.restore();
+  }
 }
 
 function drawOrbit(w,h,t) {
@@ -197,6 +228,12 @@ function drawOrbit(w,h,t) {
     spaceCanvas.style.transform=`translate(${x-w/2}px,${y-h/2}px) rotate(${angle}rad) scale(${width/w})`;
     spaceCanvas.style.opacity=fade;
   }
-  craft.hidden=outside<.99;
-  if(!craft.hidden) orbitShip(w,h,x,y,full,angle,returning?1-t:t);
+  holeTarget = outside>.99 && !journey ? {x, y, r: full*.42} : null;
+  const scale=Math.max(1, spaceCanvas.width/Math.max(1,w));
+  if(craftLayer.width!==Math.round(w*scale) || craftLayer.height!==Math.round(h*scale)) {
+    craftLayer.width=Math.round(w*scale);
+    craftLayer.height=Math.round(h*scale);
+  }
+  if(outside>.99) orbitShip(w,h,x,y,full,angle,returning?1-t:t);
+  else craftCtx.clearRect(0,0,craftLayer.width,craftLayer.height);
 }
