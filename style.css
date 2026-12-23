@@ -17,7 +17,10 @@ header {position:relative; z-index:2; padding:28px 5%;font-size:14px;transition:
 time {font:13px monospace; border-left:1px solid #82828b75; padding-left:12px; margin-left:4px}
 #motion {width:46px;height:46px;justify-content:center;border:1px solid #ffe2be66;border-radius:50%;background:#21191166}
 #motion:hover {background:#ffdda02d}
-#space {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#flight,#craft {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;background:#000}
+#craft {display:none}
+.orbit:not(.outside) #flight {display:none}
+.orbit:not(.outside) #craft {display:block;inset:auto;left:auto;right:1%;top:8%;width:min(50vw,860px);height:min(82vh,860px);object-fit:contain;background:transparent}
 .entrance,.outside article,.outside footer {display:none}
 #motion svg {stroke-width:3}
 .craft {position:absolute;top:-128px;left:-128px;width:256px;height:256px;pointer-events:none;will-change:transform}
@@ -37,8 +40,8 @@ footer a:hover {color:#ffb887;transform:translateY(-3px)}
 .destination,#fall {position:absolute;left:50%;transform:translateX(-50%)}
 .destination,#fall,.escape {text-transform:uppercase;letter-spacing:.18em}
 .destination {top:max(82px,12%);font-size:clamp(22px,3vw,58px);white-space:nowrap;letter-spacing:.23em;text-indent:.23em;text-shadow:0 0 24px #ffdb9c55}
-#fall {top:29%;height:61%;width:min(90vw,75vh);display:flex;justify-content:center;align-items:end}
-#fall span {display:flex;align-items:center;gap:16px;background:linear-gradient(125deg,#221e18ed,#090a0ee6);color:#ffebd2;border:1px solid #ffe3bb92;padding:15px 28px 15px 34px;font-size:clamp(14px,1.05vw,22px);letter-spacing:.24em;border-radius:100px;box-shadow:0 0 36px #ffae451f,inset 0 1px 7px #ffe4c023;transition:box-shadow .3s,transform .3s}
+#fall {top:auto;bottom:7%;height:auto;width:min(90vw,75vh);display:flex;justify-content:center;align-items:end}
+#fall span {display:flex;align-items:center;gap:16px;background:linear-gradient(#190f0c,#080609) padding-box,linear-gradient(155deg,#a34924,#fff7d7 27%,#ffd593 40%,#a04e2b 63%,#ffda95 88%,#fff) border-box;color:#ffe7be;border:1px solid transparent;padding:15px 28px 15px 34px;font-size:clamp(14px,1.05vw,22px);letter-spacing:.24em;border-radius:100px;box-shadow:0 0 6px #ff994870,0 0 36px #ff90283d,inset 0 0 15px #f290422b;text-shadow:0 0 10px #ffa4538a;transition:box-shadow .3s,transform .3s}
 #fall span:before,#fall span:after {content:"";position:absolute;width:min(12vw,150px);height:1px;background:linear-gradient(90deg,transparent,#ffdeab88);right:calc(100% + 16px)}
 #fall span {position:relative}
 #fall span:after {left:calc(100% + 16px);transform:rotate(180deg)}
@@ -58,8 +61,7 @@ h1:focus {outline:none}
 .links {display:flex;flex-wrap:wrap;gap:18px 28px;margin-top:28px}
 .links a {color:#ffd095;text-decoration:none;letter-spacing:.08em;text-transform:uppercase;font-size:14px}
 .links a:hover {color:white}
-.copyright {position:fixed;right:18px;bottom:12px;z-index:4;margin:0;font-size:11px;letter-spacing:.12em;color:#ffe7be99;pointer-events:none}
-.falling .copyright,.returning .copyright {opacity:0}
+.orbit:not(.outside) article {width:42%}
 @media(max-width:800px),(max-aspect-ratio:6/5) {
   body {min-height:max(100svh,730px);display:flex;flex-direction:column}
   header {padding:18px 5%;font-size:13px}
@@ -72,6 +74,9 @@ h1:focus {outline:none}
   .orbit .escape {margin:18px auto 0}
   .orbit p {margin:.7em auto;font-size:16px}
   .orbit footer {left:0;bottom:1%;justify-content:center}
+  #flight {object-fit:contain}
+  .orbit:not(.outside) #craft {position:relative;inset:auto;width:min(86vw,420px);height:38vh;margin:10vh auto 0;left:auto;right:auto;top:auto}
+  .orbit:not(.outside) article {width:88%;margin-top:0}
   .links {justify-content:center}
 }
 @media(max-width:540px) {

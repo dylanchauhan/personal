@@ -7,19 +7,19 @@
   <meta name="description" content="Dylan Chauhan — physics and computer science at UC Berkeley. Machine learning research, scientific discovery, space and deep tech startups.">
   <link rel="stylesheet" href="style.css">
   <link rel="author" href="CREDITS.md" title="Visual credits">
-  <script src="orbit.js" defer></script>
   <script src="site.js" defer></script>
 </head>
 <body class="orbit outside">
   <header>
     <div class="location">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-      San Francisco, CA <time></time>
+      Berkeley, CA <time></time>
     </div>
     <button id="motion" aria-label="Pause animations"><svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12"/></svg></button>
   </header>
   <main>
-    <canvas id="space" aria-hidden="true"></canvas>
+    <video id="flight" muted playsinline loop autoplay poster="orbit.jpg" aria-hidden="true"></video>
+    <video id="craft" muted playsinline loop autoplay aria-hidden="true"></video>
     <div class="entrance">
       <div class="destination">Dylan Chauhan</div>
       <button id="fall" aria-label="Fall into the black hole to meet Dylan">
@@ -49,6 +49,5 @@
     <a href="https://x.com/dylanchauhan11"><svg viewBox="0 0 24 24"><path d="M3 3h5l13 18h-5ZM3 21l7-8m4-3 6-7"/></svg>Twitter</a>
     <a href="mailto:dylanchauhan11@gmail.com"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Email</a>
   </footer>
-  <p class="copyright">© 2026</p>
 </body>
 </html>
