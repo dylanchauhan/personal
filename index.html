@@ -7,9 +7,6 @@
   <meta name="description" content="Dylan Chauhan — physics and computer science at UC Berkeley. Machine learning research, scientific discovery, space and deep tech startups.">
   <link rel="stylesheet" href="style.css">
   <link rel="author" href="CREDITS.md" title="Visual credits">
-  <script src="rays.js" defer></script>
-  <script src="optics.js" defer></script>
-  <script src="orbit.js" defer></script>
   <script src="site.js" defer></script>
 </head>
 <body class="orbit outside">
@@ -21,7 +18,8 @@
     <button id="motion" aria-label="Pause animations"><svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12"/></svg></button>
   </header>
   <main>
-    <canvas id="space" aria-hidden="true"></canvas>
+    <video id="flight" muted playsinline loop autoplay poster="orbit.jpg" aria-hidden="true"></video>
+    <video id="craft" muted playsinline loop autoplay aria-hidden="true"></video>
     <div class="entrance">
       <div class="destination">Dylan Chauhan</div>
       <button id="fall" aria-label="Fall into the black hole to meet Dylan">
@@ -31,10 +29,17 @@
     <article>
       <h1 tabindex="-1">Dylan <em>Chauhan</em></h1>
       <div class="about">
-        <p>I’m a physics and computer science undergrad at UC Berkeley.</p>
-        <p>I’m into ML research, space, and building things with cool people. I’m especially curious about how deep tech startups can use AI to make scientific discoveries.</p>
-        <p>Outside of that, I lift heavy and listen to house music.</p>
+        <p>I’m a physics/cs undergrad @ UC Berkeley.</p>
+        <p>I’m passionate about ML research, space, and building things with cool people.</p>
+        <p>I’m currently exploring the intersection of AI, scientific discovery and deep tech startups.</p>
+        <p>Outside of that, I lift heavy and listen to a ton of house music.</p>
       </div>
+      <nav class="links" aria-label="Links">
+        <a href="https://github.com/dylanchauhan">GitHub</a>
+        <a href="https://www.linkedin.com/in/dylan-chauhan/">LinkedIn</a>
+        <a href="https://x.com/dylanchauhan11">Twitter</a>
+        <a href="mailto:dylanchauhan11@gmail.com">Email</a>
+      </nav>
       <a class="escape" href="#orbit">Back to orbit ↑</a>
     </article>
   </main>
