@@ -1,8 +1,6 @@
 # Orbit
 
-The black hole is an original Schwarzschild geodesic ray trace, shaded to follow the Gargantua stills supplied by the site owner from *Interstellar* (2014), Paramount Pictures / Warner Bros. Pictures. [Scene reference](https://www.youtube.com/watch?v=VAFDcOsSXm0). The Endurance is an original Blender Cycles model, not the film's production asset.
-
-Optical references: [NASA Goddard's plunge and near-miss visualizations](https://svs.gsfc.nasa.gov/14576) by Jeremy Schnittman and Brian Powell. The chase view follows the film stills; the fall follows those simulations. No NASA video frames are used.
+Optical references: [NASA Goddard's plunge and near-miss visualizations](https://svs.gsfc.nasa.gov/14576) by Jeremy Schnittman and Brian Powell. The renderer is an artistic approximation; no NASA video frames are used.
 
 Space Grotesk is distributed under the [SIL Open Font License](OFL.txt).
 

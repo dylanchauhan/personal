@@ -8,59 +8,86 @@ void main() {
   gl_Position = vec4(p*2.0-1.0,0,1);
 }`;
 
-// A perspective field of tumbling, faceted fragments. Each point follows
-// its own trajectory past the camera instead of stretching into a line.
-const dustVertex=`#version 300 es
-uniform float t;
-uniform vec2 viewport;
-out vec4 params;
-float rand(float id) {return fract(sin(id*12.9898)*43758.5453);}
-void main() {
-  float id=float(gl_VertexID)+1.;
-  float depth=fract(rand(id+51.)-.81*t);
-  vec2 xy=vec2(rand(id),rand(id+9.))-.5;
-  float rarity=rand(id+84.);
-  vec2 p=xy*1.8/max(.015,depth);
-  p.x*=viewport.y/viewport.x;
-  float theta=t*.32;
-  p=mat2(cos(theta),sin(theta),-sin(theta),cos(theta))*p;
-  gl_Position=vec4(p,0,1);
-  gl_PointSize=clamp(viewport.y*(.0015+.019*pow(rarity,17.))/max(depth,.02),1.,230.);
-  float light=smoothstep(.0,.26,t)*(1.-smoothstep(.57,1.,t));
-  params=vec4(id+rand(id+23.)*t*6.,light*(1.-depth)*(.38+.85*rand(id+13.)),rand(id+65.),depth);
-}`;
-const dustFragment=`#version 300 es
+const fragment = `#version 300 es
 precision highp float;
-in vec4 params;
-uniform sampler2D grain;
+in vec2 uv;
 out vec4 color;
+uniform sampler2D sky, gas, grain;
+uniform vec2 size, center;
+uniform float clock, width, angle, dive, fade;
+
 void main() {
-  float a=params.x;
-  vec2 local=(gl_PointCoord-.5)*2.;
-  vec2 p=mat2(cos(a),sin(a),-sin(a),cos(a))*local;
-  p.x*=1.15+params.z*2.3;
-  vec2 uv=p/512.+params.z;
-  vec2 rock=textureLod(grain,uv*3.,0.).rg;
-  vec2 chips=textureLod(grain,uv*15.,0.).rg;
-  float edge=length(p)+.16*(rock.x-.5)+.09*(chips.y-.5);
-  float d=max(edge,abs(p.x+.45*p.y)+.22*params.z);
-  float blur=.06+.22*(1.-smoothstep(.06,.32,params.w));
-  float light=clamp(.29-.32*local.y+.13*local.x+.48*(rock.y-.5)+.25*(chips.x-.5),.045,.95);
-  float alpha=(1.-smoothstep(.69-blur,.69+blur,d))*params.y*(1.-smoothstep(.78,.98,length(local)));
-  color=vec4(vec3(.87,.89,.93)*light,alpha);
+  vec2 screen = uv*size;
+  vec2 p = (screen-center)/width;
+  float cosA=cos(angle), sinA=sin(angle);
+  p=mat2(cosA,-sinA,sinA,cosA)*p;
+  float r=max(length(p),0.0001);
+  float critical=.133;
+  float gap = abs(r-critical);
+  // Deflect the star field toward the photon sphere, with additional
+  // inverted images close to the shadow as the camera falls.
+  float deflection = .011/(r*r+.004) + dive*.058/(gap+.012);
+  vec2 skyUV = (screen-size*.5)/max(size.x,size.y*1.77778);
+  skyUV -= (screen-center)*deflection/size.x;
+  skyUV = skyUV*vec2(.92,1.635)+.5+vec2(.026*sin(clock*.056),.01*cos(clock*.12));
+  vec3 stars = textureLod(sky,skyUV,0.).rgb;
+  vec3 col = stars * smoothstep(.129,.139,r) * .94;
+  // Subpixel stars visible on a native UHD monitor.
+  vec2 cell=skyUV*vec2(920.,540.);
+  vec2 seed=textureLod(grain,(floor(cell)+.5)/512.,0.).rg;
+  vec2 delta=fract(cell)-(.24+.52*seed);
+  col+=vec3(.74,.85,1.)*smoothstep(.966,1.,seed.x)*max(0.,1.-dot(delta,delta)*51.)*smoothstep(.14,.18,r);
+
+  if (abs(p.x)<.51 && abs(p.y)<.29) {
+    float band = p.y-.042;
+    float plane = 1.-smoothstep(.007,.036+abs(p.x)*.14,abs(band));
+    float radial = mix(r,length(vec2(p.x*.38,band*2.7)),plane);
+    float phase = atan(p.y+.00001,p.x)/6.283185;
+    float speed=clock*.064/(.36+radial*3.);
+    vec2 flow=vec2(mix(phase,p.x*.56,plane)+speed, radial*3.);
+    vec2 turbulence=textureLod(grain,flow*vec2(.17,.74),0.).rg-.5;
+    float filament=textureLod(grain,vec2(flow.x*.038,radial*1.9+turbulence.x*.001),0.).r;
+    float detail=(filament-.5)*.23 + turbulence.x*.1;
+    vec2 offset=normalize(p+vec2(.0001))*(detail*.003);
+    offset=mix(offset,vec2(.005*turbulence.y,.002*detail),plane);
+    // The approaching disk brightens and shifts toward white.
+    vec2 st=(p+offset)*vec2(1.,1.777778)+.5;
+    vec3 plasma=textureLod(gas,st,0.).rgb;
+    float edge=(1.-smoothstep(.335,.454,abs(p.x)))*(1.-smoothstep(.213,.254,abs(p.y)));
+    float doppler=1.-.46*p.x+.095*sin(phase*6.283+clock*1.5);
+    plasma*=edge*doppler*(1.+detail+.42*dive);
+    plasma*=mix(vec3(1.05,.96,.88),vec3(1.05,1.08,1.15),dive);
+    float ring = abs(length(p-vec2(0,.003))-.133);
+    float sharp = max(.00023,.62/width);
+    plasma+=vec3(1.,.84,.58)*(.48*exp(-ring/sharp)+.12*exp(-ring*240.));
+    if(dive>.001) {
+      float wrap = -log(max(.0002,gap));
+      vec2 image=vec2(phase+clock*.014,wrap*.29);
+      plasma+=textureLod(gas,image,0.).rgb*dive*exp(-gap*39.)*.8;
+    }
+    col+=plasma;
+  }
+  color=vec4(col*fade,1.);
 }`;
 
 const spaceCanvas=document.querySelector('#space');
+const craft=document.createElement('img');
+craft.src='ship.webp';
+craft.alt='';
+craft.className='craft';
+spaceCanvas.after(craft);
 const plates={};
-for (const name of ['deepfield','plasma','hull','lander','near']) {
+for (const name of ['deepfield','lens']) {
   const image=new Image();
-  image.src=`${name}.${name==='deepfield'?'jpg':'webp'}`;
+  image.src=`${name}.jpg`;
   plates[name]=image;
 }
 let gpu;
-function link(gl,vs,fs) {
+function initGPU() {
+  const gl=spaceCanvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false});
+  if (!gl) return null;
   const program=gl.createProgram();
-  for(const [type,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]) {
+  for(const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
     const shader=gl.createShader(type);
     gl.shaderSource(shader,source);
     gl.compileShader(shader);
@@ -71,57 +98,26 @@ function link(gl,vs,fs) {
     console.error(gl.getProgramInfoLog(program));
     return null;
   }
-  return program;
-}
-function initGPU() {
-  const gl=spaceCanvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false});
-  if (!gl) return null;
-  const program=link(gl,vertex,fragment);
-  const dust=link(gl,dustVertex,dustFragment);
-  if(!program || !dust) return null;
-  const dustTime=gl.getUniformLocation(dust,'t');
-  const viewport=gl.getUniformLocation(dust,'viewport');
-  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  gl.useProgram(dust);
-  gl.uniform1i(gl.getUniformLocation(dust,'grain'),2);
   gl.useProgram(program);
   const uniform=name=>gl.getUniformLocation(program,name);
   function texture(index,name,image) {
     gl.activeTexture(gl.TEXTURE0+index);
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,image?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.uniform1i(uniform(name),index);
-    if(image) {
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
-      gl.generateMipmap(gl.TEXTURE_2D);
-    } else {
+    if(image) gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+    else {
       const data=new Uint8Array(512*512*2);
       for(let i=0;i<data.length;i++) data[i]=Math.random()*256;
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,512,512,0,gl.RG,gl.UNSIGNED_BYTE,data);
     }
   }
   texture(0,'sky',plates.deepfield);
-  texture(1,'gas',plates.plasma);
+  texture(1,'gas',plates.lens);
   texture(2,'grain');
-  texture(3,'hull',plates.hull);
-  texture(4,'lander',plates.lander);
-  texture(6,'nearHull',plates.near);
-  gl.activeTexture(gl.TEXTURE5);
-  const trace=createRayTable(gl);
-  gl.uniform1i(uniform('rays'),5);
-  // Prime the second pipeline before a visitor starts the approach.
-  gl.useProgram(dust);
-  gl.uniform2f(viewport,1,1);
-  gl.enable(gl.BLEND);
-  gl.drawArrays(gl.POINTS,0,1);
-  gl.disable(gl.BLEND);
-  gl.useProgram(program);
-  const uniforms=['size','center','clock','width','angle','dive','fade','descent','onboard','radius','closeup'].map(uniform);
-  return (w,h,x,y,width,angle,dive,fade,descent,onboard,radius,closeup)=>{
-    trace(radius);
+  const uniforms=['size','center','clock','width','angle','dive','fade'].map(uniform);
+  return (w,h,x,y,width,angle,dive,fade)=>{
     gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
     gl.uniform2f(uniforms[0],w,h);
     gl.uniform2f(uniforms[1],x,y);
@@ -130,20 +126,7 @@ function initGPU() {
     gl.uniform1f(uniforms[4],angle);
     gl.uniform1f(uniforms[5],dive);
     gl.uniform1f(uniforms[6],fade);
-    gl.uniform1f(uniforms[7],descent);
-    gl.uniform1f(uniforms[8],onboard);
-    gl.uniform1f(uniforms[9],radius);
-    gl.uniform1f(uniforms[10],closeup||0);
     gl.drawArrays(gl.TRIANGLES,0,3);
-    if(descent>.57 && descent<.865) {
-      gl.useProgram(dust);
-      gl.uniform1f(dustTime,(descent-.57)/.295);
-      gl.uniform2f(viewport,gl.drawingBufferWidth,gl.drawingBufferHeight);
-      gl.enable(gl.BLEND);
-      gl.drawArrays(gl.POINTS,0,4600);
-      gl.disable(gl.BLEND);
-      gl.useProgram(program);
-    }
   };
 }
 spaceCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;});
@@ -154,10 +137,30 @@ function smooth(a,b,v) {
   return t*t*(3-2*t);
 }
 
+function orbitShip(w,h,x,y,width,angle,approach) {
+  // Keep the projected ellipse beyond even the outermost luminous dust.
+  // Solve Kepler's equation so angular velocity peaks at the near pass.
+  const narrow=w<1.42*h;
+  const e=narrow?.035:.09;
+  const mean=3.34+elapsed*.235+approach**2*3.2;
+  let a=mean;
+  for(let i=0;i<3;i++) a-=(a-e*Math.sin(a)-mean)/(1-e*Math.cos(a));
+  const depth=Math.sin(a);
+  const diameter=Math.min(285,Math.max(50,width*.146))*(1+.14*depth);
+  const major=Math.min(w*.405,width*.62);
+  const minor=Math.min(h*.252,width*.32);
+  const dx=major*(Math.cos(a)-e), dy=minor*depth;
+  const bank=angle*.76;
+  const px=x+dx*Math.cos(bank)-dy*Math.sin(bank);
+  const py=y+dy*Math.cos(bank)+dx*Math.sin(bank);
+  craft.style.opacity=1-smooth(.02,.4,approach);
+  craft.style.transform=`translate3d(${px}px,${py}px,0) scale(${diameter/256}) scaleX(${.88+.11*Math.cos(a)}) rotate(${elapsed*.49}rad)`;
+}
+
 function drawOrbit(w,h,t) {
-  if(Object.values(plates).some(image=>!image.complete)) return;
+  if(!plates.lens.naturalWidth || !plates.deepfield.naturalWidth) return;
   if(gpu===undefined) {
-    gpu=Object.values(plates).every(image=>image.naturalWidth)?initGPU():null;
+    gpu=initGPU();
     spaceCanvas.classList.toggle('fallback',!gpu);
   }
   const mobile=matchMedia('(max-width:800px),(max-aspect-ratio:6/5)').matches;
@@ -165,39 +168,35 @@ function drawOrbit(w,h,t) {
   const inside=location.hash==='#about';
   const outside=journey ? (returning?smooth(.14,.82,t):1-smooth(.74,.94,t)) : Number(!inside);
   const profileY=mobile ? (82+Math.min(335,Math.max(155,innerHeight*.27)))*.55+14 : h*.49;
-  const phase=elapsed*.115;
-  const full=Math.min(w*.50,h*.74);
+  const full=Math.min(w*.75,h*.99);
   const profileWidth=mobile ? Math.min(w*1.14,530) : w*.74;
   let width=profileWidth*(1-outside)+full*outside;
   let x=w*(mobile ? .5 : .76-.26*outside);
   let y=profileY*(1-outside)+h*.505*outside;
-  // Mounted camera: the black hole drifts within the aperture as the
-  // station banks. No re-framing cut when the visitor starts the dive.
-  let angle=.08+.045*Math.sin(phase+.3);
-  let fade=1,dive=0,onboard=outside,closeup=0;
-  let radius=18;
-  // The mount is on the station, so the hole only drifts inside the aperture.
-  x+=Math.sin(phase)*.018*w*outside;
-  y+=Math.sin(phase*1.7)*.012*h*outside;
-  width*=1+.03*Math.cos(phase)*outside;
+  let angle=-.21+.038*Math.sin(elapsed*.34);
+  let fade=1,dive=0;
   if (returning) {
+    // Tangential near miss: the bright rim sweeps across the camera.
     dive=Math.sin(Math.PI*t)**2;
-    radius=18-14.6*dive;
-    closeup=dive;
-    angle+=.2*dive;
+    x+=w*.52*dive;
+    y-=h*.26*dive;
+    angle-=1.48*dive;
+    width*=1+3.8*dive;
   } else if(journey) {
-    dive=smooth(0,.8,t);
-    // Hold outside the photon sphere while the horizon fills the frame.
-    // Going closer than that puts the whole view inside the shadow.
-    radius=18*Math.pow(3.55/18,smooth(0,.64,t));
-    angle+=.16*dive;
-    closeup=smooth(.40,.52,t);
-    onboard=outside*(1-smooth(.78,.88,t));
-    fade=1-smooth(.8,.9,t)+smooth(.94,1,t);
+    // Spiral toward a point above the foreground disk, eclipse, reveal the bio.
+    dive=smooth(.04,.82,t)*(1-smooth(.81,.94,t));
+    const roll=dive*1.16;
+    angle+=roll;
+    width*=1+1.85*dive+11*dive**5;
+    x+=Math.sin(dive*Math.PI)*.18*w;
+    y+=Math.sin(dive*Math.PI)*.12*h;
+    fade=1-smooth(.68,.8,t)+smooth(.9,1,t);
   }
-  if(gpu) gpu(w,h,x,y,width,angle,dive,fade,returning?0:t,onboard,radius,closeup);
+  if(gpu) gpu(w,h,x,y,width,angle,dive,fade);
   else {
     spaceCanvas.style.transform=`translate(${x-w/2}px,${y-h/2}px) rotate(${angle}rad) scale(${width/w})`;
     spaceCanvas.style.opacity=fade;
   }
+  craft.hidden=outside<.99;
+  if(!craft.hidden) orbitShip(w,h,x,y,full,angle,returning?1-t:t);
 }

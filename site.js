@@ -1,8 +1,5 @@
 const body = document.body;
 const motion = document.querySelector('#motion');
-const flight = document.querySelector('#flight');
-const craft = document.querySelector('#craft');
-const fall = document.querySelector('#fall');
 const clock = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit'
 });
@@ -13,73 +10,64 @@ tick();
 setInterval(tick, 10000);
 
 let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let falling = false;
-
-function play(video) {
-  if (paused) {
-    video.pause();
-    return;
-  }
-  const attempt = video.play();
-  if (attempt) attempt.catch(() => {});
-}
-
-function showOrbit() {
-  falling = false;
-  flight.loop = true;
-  flight.src = 'orbit.mp4';
-  flight.currentTime = 0;
-  play(flight);
-  craft.pause();
-}
-
-function showAbout() {
-  falling = false;
-  flight.pause();
-  craft.src = 'endurance.mp4';
-  craft.loop = true;
-  play(craft);
-}
-
+let elapsed = 0, last, frame;
+let journey = null;
+const fall = document.querySelector('#fall');
 function travel(destination) {
-  if (paused || destination === '#orbit') {
+  if (paused) {
     location.hash = destination;
     return;
   }
-  if (falling) return;
-  falling = true;
-  body.classList.add('falling');
-  document.querySelector('.entrance').inert = true;
-  flight.loop = false;
-  flight.src = 'fall.mp4';
-  flight.currentTime = 0;
-  play(flight);
+  if (journey) return;
+  const returning = destination === '#orbit';
+  journey = {destination, returning, start: elapsed, duration: returning ? 3.4 : 4.6};
+  body.classList.add(returning ? 'returning' : 'falling');
+  document.querySelector(returning ? 'article' : '.entrance').inert = true;
+  document.querySelector('footer').inert = true;
 }
-
-flight.addEventListener('ended', () => {
-  if (falling) location.hash = '#about';
-});
 fall.onclick = () => travel('#about');
 document.querySelector('.escape').onclick = event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey) return;
   event.preventDefault();
-  location.hash = '#orbit';
+  travel('#orbit');
 };
+let width, height;
 
+function resize() {
+  width = body.clientWidth;
+  height = body.clientHeight;
+  const scale = Math.min(devicePixelRatio || 1, 3840 / Math.max(width, height), Math.sqrt(8294400 / (width * height)));
+  spaceCanvas.width = Math.round(width * scale);
+  spaceCanvas.height = Math.round(height * scale);
+  draw();
+}
+function draw() {
+  const t = journey ? Math.min(1, (elapsed - journey.start) / journey.duration) : 0;
+  drawOrbit(width, height, t);
+  if (t === 1) location.hash = journey.destination;
+}
+function animate(now) {
+  elapsed += Math.max(0, Math.min(100, now - last)) / 1000;
+  last = now;
+  draw();
+  frame = requestAnimationFrame(animate);
+}
 function update() {
-  falling = false;
+  cancelAnimationFrame(frame);
+  journey = null;
   body.className = 'orbit';
   body.classList.toggle('outside', location.hash !== '#about');
   body.classList.toggle('paused', paused);
   for (const node of document.querySelectorAll('[inert]')) node.inert = false;
   motion.setAttribute('aria-label', paused ? 'Play animations' : 'Pause animations');
   motion.querySelector('path').setAttribute('d', paused ? 'M8 6 17 12 8 18Z' : 'M9 6v12m6-12v12');
-  if (location.hash === '#about') showAbout();
-  else showOrbit();
+  last = performance.now();
+  resize();
+  if (!paused) frame = requestAnimationFrame(animate);
 }
 motion.onclick = () => {
   paused = !paused;
-  if (falling) location.hash = '#about';
+  if (journey) location.hash = journey.destination;
   else update();
 };
 window.onhashchange = () => {
@@ -87,4 +75,6 @@ window.onhashchange = () => {
   window.scrollTo(0, 0);
   (location.hash === '#about' ? document.querySelector('h1') : fall).focus({preventScroll: true});
 };
+window.onresize = resize;
+for (const image of Object.values(plates)) image.onload = draw;
 update();
