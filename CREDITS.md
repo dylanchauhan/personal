@@ -4,6 +4,8 @@ Optical references: [NASA Goddard's plunge and near-miss visualizations](https:/
 
 The orbiting ship is an original render of a ring spacecraft, not a film frame.
 
+The walking monolith on the profile page is an original animation inspired by TARS, not a film frame or a copy of the prop.
+
 Space Grotesk is distributed under the [SIL Open Font License](OFL.txt).
 
 # Archived Alpine artwork

@@ -67,6 +67,8 @@ function resize() {
   const scale = Math.min(devicePixelRatio || 1, 3840 / Math.max(width, height), Math.sqrt(8294400 / (width * height)));
   spaceCanvas.width = Math.round(width * scale);
   spaceCanvas.height = Math.round(height * scale);
+  foreCanvas.width = spaceCanvas.width;
+  foreCanvas.height = spaceCanvas.height;
   draw();
 }
 function draw() {

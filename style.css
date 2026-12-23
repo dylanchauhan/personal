@@ -13,8 +13,11 @@ body {
 a,button {color:inherit}
 button {font:inherit; cursor:pointer; border:0; background:none; padding:0}
 svg {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
-#space {position:absolute; inset:0; width:100%; height:100%}
-.craft {position:absolute; top:-128px; left:-128px; width:256px; height:256px; pointer-events:none; will-change:transform}
+#space,#fore {position:absolute; inset:0; width:100%; height:100%}
+#space {z-index:0}
+.craft {position:absolute; top:-128px; left:-128px; width:256px; height:256px; pointer-events:none; will-change:transform; z-index:1}
+#fore {pointer-events:none; z-index:2}
+.destination,#fall {z-index:3}
 .entrance,.outside article,.outside .craft-stage {display:none}
 .orbit {overflow:clip}
 #space.fallback {background:url(lens.jpg) center/100% auto no-repeat}
@@ -22,7 +25,7 @@ svg {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; 
 .outside .entrance {display:block; text-align:center}
 .destination,#fall {position:absolute; left:50%; transform:translateX(-50%)}
 .destination,#fall {text-transform:uppercase; letter-spacing:.18em}
-.destination {top:max(82px,12%); font-size:clamp(25px,3.42vw,66px); white-space:nowrap; letter-spacing:.23em; text-indent:.23em; text-shadow:0 0 24px #ffdb9c55}
+.destination {top:max(82px,12%); font-size:clamp(30px,4.104vw,79.2px); white-space:nowrap; letter-spacing:.23em; text-indent:.23em; text-shadow:0 0 24px #ffdb9c55}
 #fall {top:auto; bottom:8%; height:auto; width:auto; display:flex; justify-content:center; align-items:end}
 #fall span {display:flex; align-items:center; gap:16px; background:linear-gradient(125deg,#221e18ed,#090a0ee6); color:#ffebd2; border:1px solid #ffe3bb92; padding:15px 28px 15px 34px; font-size:clamp(14px,1.05vw,22px); letter-spacing:.24em; white-space:nowrap; border-radius:100px; box-shadow:0 0 36px #ffae451f,inset 0 1px 7px #ffe4c023; transition:box-shadow .3s,transform .3s}
 #fall span:before,#fall span:after {content:""; position:absolute; width:min(12vw,150px); height:1px; background:linear-gradient(90deg,transparent,#ffdeab88); right:calc(100% + 16px); opacity:0; transition:opacity .16s ease}
@@ -80,9 +83,13 @@ h1:focus {outline:none}
   text-transform:uppercase;
   text-decoration:none;
   box-shadow:0 0 22px #ffae451f,inset 0 1px 5px #ffe4c023;
-  transition:box-shadow .3s,transform .3s;
+  transition:box-shadow .3s;
+  position:relative;
 }
-.escape:hover,.escape:focus-visible {color:#ffebd2; box-shadow:0 0 28px #ffae454a,inset 0 0 14px #ffae453b; transform:translateY(2px)}
+.escape:before,.escape:after {content:""; position:absolute; width:min(10vw,72px); height:1px; background:linear-gradient(90deg,transparent,#ffdeab88); right:calc(100% + 12px); opacity:0; transition:opacity .16s ease; pointer-events:none}
+.escape:after {left:calc(100% + 12px); right:auto; transform:rotate(180deg)}
+.escape:hover,.escape:focus-visible {color:#ffebd2; box-shadow:0 0 28px #ffae454a,inset 0 0 14px #ffae453b}
+.escape:hover:before,.escape:hover:after,.escape:focus-visible:before,.escape:focus-visible:after {opacity:1}
 .craft-stage {
   position:absolute;
   right:3%;
@@ -103,11 +110,12 @@ h1:focus {outline:none}
 }
 @keyframes spin {to {transform:rotate(360deg)}}
 .orbit:not(.outside):not(.returning) #space,
+.orbit:not(.outside):not(.returning) #fore,
 .orbit:not(.outside):not(.returning) .craft {opacity:0}
 #veil {position:fixed; inset:0; background:#000; opacity:0; pointer-events:none; z-index:9; transition:opacity .22s ease}
 .veiled #veil {opacity:1}
-.veiled article,.veiled .craft-stage,.veiled .place,.veiled .credit,.veiled .copyright,.veiled .entrance {opacity:0}
-.arriving article,.arriving .craft-stage,.arriving .place,.arriving .credit,.arriving .copyright {animation:profile-in .28s ease-out}
+.veiled article,.veiled .craft-stage,.veiled .place,.veiled .credit,.veiled .copyright,.veiled .tars,.veiled .entrance {opacity:0}
+.arriving article,.arriving .craft-stage,.arriving .place,.arriving .credit,.arriving .copyright,.arriving .tars {animation:profile-in .28s ease-out}
 @keyframes profile-in {from {opacity:0}}
 .place,.copyright,.credit {
   position:fixed;
@@ -121,7 +129,83 @@ h1:focus {outline:none}
 .place {left:16px}
 .credit {left:50%; transform:translateX(-50%); white-space:nowrap}
 .copyright {right:10px; letter-spacing:0}
-.falling .place,.falling .copyright,.falling .credit,.returning .place,.returning .copyright,.returning .credit {opacity:0}
+.falling .place,.falling .copyright,.falling .credit,.falling .tars,.returning .place,.returning .copyright,.returning .credit,.returning .tars {opacity:0}
+.tars {
+  display:none;
+  position:fixed;
+  z-index:4;
+  left:50%;
+  bottom:32px;
+  width:33px;
+  height:33px;
+  transform:translateX(-50%);
+  pointer-events:none;
+}
+.orbit:not(.outside) .tars {display:block}
+.tars i {
+  position:absolute;
+  bottom:0;
+  width:7px;
+  height:33px;
+  border-radius:1px;
+  background:
+    linear-gradient(#f4f7fa 0 8%, #8d969e 8% 12%, #d5dde3 12% 28%, #f7fafc 28% 32%, #c5ced6 32% 46%, #2a3036 46% 58%, #d7dee4 58% 72%, #8b949c 72% 76%, #eef3f6 76% 100%);
+  box-shadow:inset 1px 0 0 #ffffffaa, inset -1px 0 0 #1a1f24, 1px 0 0 #0c0e10;
+  transform-origin:50% 100%;
+  animation:tars-step 5.6s ease-in-out infinite;
+}
+.tars i:nth-child(1) {left:1px; animation-name:tars-a}
+.tars i:nth-child(2) {left:9px; animation-name:tars-b}
+.tars i:nth-child(3) {left:17px; animation-name:tars-c}
+.tars i:nth-child(4) {left:25px; animation-name:tars-d}
+.tars i:nth-child(2):before,
+.tars i:nth-child(3):before {
+  content:"";
+  position:absolute;
+  left:1px;
+  top:14px;
+  width:5px;
+  height:2px;
+  background:#e0a24a;
+  box-shadow:0 3px 0 #e0a24a;
+}
+@keyframes tars-a {
+  0%,100% {transform:translate(0,0) rotate(0deg)}
+  12% {transform:translate(-3px,0) rotate(-28deg); transform-origin:50% 100%}
+  28% {transform:translate(-4px,-1px) rotate(18deg); transform-origin:50% 0%}
+  44% {transform:translate(-2px,0) rotate(-16deg)}
+  60% {transform:translate(1px,-2px) rotate(24deg); transform-origin:50% 100%}
+  76% {transform:translate(-1px,0) rotate(-10deg)}
+}
+@keyframes tars-b {
+  0%,100% {transform:translate(0,0) rotate(0deg)}
+  12% {transform:translate(-1px,-1px) rotate(-8deg)}
+  28% {transform:translate(-2px,0) rotate(22deg); transform-origin:50% 0%}
+  44% {transform:translate(0,-2px) rotate(-20deg); transform-origin:50% 100%}
+  60% {transform:translate(2px,0) rotate(12deg)}
+  76% {transform:translate(0,-1px) rotate(-14deg)}
+}
+@keyframes tars-c {
+  0%,100% {transform:translate(0,0) rotate(0deg)}
+  12% {transform:translate(1px,0) rotate(10deg)}
+  28% {transform:translate(2px,-1px) rotate(-18deg); transform-origin:50% 100%}
+  44% {transform:translate(1px,0) rotate(24deg); transform-origin:50% 0%}
+  60% {transform:translate(-1px,-2px) rotate(-14deg)}
+  76% {transform:translate(1px,0) rotate(16deg)}
+}
+@keyframes tars-d {
+  0%,100% {transform:translate(0,0) rotate(0deg)}
+  12% {transform:translate(3px,0) rotate(30deg); transform-origin:50% 100%}
+  28% {transform:translate(4px,-1px) rotate(-16deg); transform-origin:50% 0%}
+  44% {transform:translate(2px,0) rotate(18deg)}
+  60% {transform:translate(-1px,-2px) rotate(-26deg); transform-origin:50% 100%}
+  76% {transform:translate(1px,0) rotate(12deg)}
+}
+@media (prefers-reduced-motion:reduce) {
+  .tars i {animation:none}
+  .tars i:nth-child(1) {transform:rotate(-16deg)}
+  .tars i:nth-child(4) {transform:rotate(18deg)}
+}
 @media(max-width:800px),(max-aspect-ratio:6/5) {
   body {min-height:max(100svh,730px)}
   .orbit:not(.outside) main {display:flex; flex-direction:column}
@@ -154,6 +238,7 @@ h1:focus {outline:none}
   #fall {top:auto; bottom:8%; height:auto; width:auto}
 }
 @media(max-width:540px) {
-  .destination {font-size:clamp(30px,9.12vw,41px); letter-spacing:.15em; text-indent:.15em}
+  .destination {font-size:clamp(36px,10.944vw,49.2px); letter-spacing:.02em; text-indent:.02em}
   .place,.copyright,.credit {font-size:11px}
+  .tars {bottom:28px}
 }
