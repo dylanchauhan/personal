@@ -1,3 +1,4 @@
+@font-face {font-family:Space;src:url(space.ttf) format("truetype");font-display:swap;font-weight:500}
 * {box-sizing:border-box}
 html {overflow-x:clip}
 body {
@@ -7,32 +8,28 @@ body {
   isolation:isolate;
   color:#fff8eb;
   background:#000;
-  font:16px "Times New Roman", Times, serif;
+  font:500 16px Space,monospace;
 }
 a,button {color:inherit}
 button {font:inherit; cursor:pointer; border:0; background:none; padding:0}
-svg {width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
-#space,.craft-layer {position:absolute; inset:0; width:100%; height:100%}
-#space {cursor:default}
-.craft-layer {pointer-events:none; z-index:1}
-.entrance,.outside article,.outside #portrait {display:none}
+svg {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+#space {position:absolute; inset:0; width:100%; height:100%}
+.craft {position:absolute; top:-128px; left:-128px; width:256px; height:256px; pointer-events:none; will-change:transform}
+.entrance,.outside article,.outside .craft-stage {display:none}
 .orbit {overflow:clip}
 #space.fallback {background:url(lens.jpg) center/100% auto no-repeat}
 .outside {min-height:max(560px,100svh)}
 .outside .entrance {display:block; text-align:center}
 .destination,#fall {position:absolute; left:50%; transform:translateX(-50%)}
-.destination {
-  top:max(72px,11%);
-  font:normal clamp(28px,3.4vw,54px)/1.1 "Times New Roman", Times, serif;
-  letter-spacing:.04em;
-  white-space:nowrap;
-  color:#ffdcaa;
-  text-shadow:0 0 24px #ffdb9c33;
-}
-#fall {top:29%;height:61%;width:min(90vw,75vh);display:flex;justify-content:center;align-items:end}
-#fall span {display:flex;align-items:center;gap:16px;background:linear-gradient(125deg,#221e18ed,#090a0ee6);color:#ffebd2;border:1px solid #ffe3bb92;padding:15px 28px;font:normal clamp(16px,1.15vw,22px)/1 "Times New Roman", Times, serif;letter-spacing:.04em;border-radius:100px;box-shadow:0 0 36px #ffae451f,inset 0 1px 7px #ffe4c023;transition:box-shadow .3s,transform .3s}
-#fall:hover span,#fall:focus-visible span {box-shadow:0 0 40px #ffae454a,inset 0 0 20px #ffae453b;transform:translateY(3px)}
-.falling .destination,.falling #fall,.returning article,.returning #portrait {opacity:0; pointer-events:none; transition:opacity .32s}
+.destination,#fall {text-transform:uppercase; letter-spacing:.18em}
+.destination {top:max(82px,12%); font-size:clamp(22px,3vw,58px); white-space:nowrap; letter-spacing:.23em; text-indent:.23em; text-shadow:0 0 24px #ffdb9c55}
+#fall {top:29%; height:61%; width:min(90vw,75vh); display:flex; justify-content:center; align-items:end}
+#fall span {display:flex; align-items:center; gap:16px; background:linear-gradient(125deg,#221e18ed,#090a0ee6); color:#ffebd2; border:1px solid #ffe3bb92; padding:15px 28px 15px 34px; font-size:clamp(14px,1.05vw,22px); letter-spacing:.24em; border-radius:100px; box-shadow:0 0 36px #ffae451f,inset 0 1px 7px #ffe4c023; transition:box-shadow .3s,transform .3s}
+#fall span:before,#fall span:after {content:""; position:absolute; width:min(12vw,150px); height:1px; background:linear-gradient(90deg,transparent,#ffdeab88); right:calc(100% + 16px)}
+#fall span {position:relative}
+#fall span:after {left:calc(100% + 16px); transform:rotate(180deg)}
+#fall:hover span,#fall:focus-visible span {box-shadow:0 0 40px #ffae454a,inset 0 0 20px #ffae453b; transform:translateY(3px)}
+.falling .destination,.falling #fall,.returning article,.returning .craft-stage {opacity:0; pointer-events:none; transition:opacity .32s}
 article {
   position:absolute;
   left:8%;
@@ -49,46 +46,52 @@ h1 {
   color:#ffdcaa;
 }
 h1:focus {outline:none}
-.orbit p {
+.orbit article p {
   margin:.85em 0;
   max-width:28em;
   font:clamp(18px,1.35vw,22px)/1.55 "Times New Roman", Times, serif;
   color:#f3efe6;
 }
-.links {display:flex; flex-wrap:wrap; gap:16px 26px; margin-top:28px}
+.links {display:flex; flex-wrap:wrap; gap:18px 22px; margin-top:28px}
 .links a {
   display:inline-flex;
   align-items:center;
-  gap:8px;
+  justify-content:center;
   color:#ffdcaa;
   text-decoration:none;
-  font:18px "Times New Roman", Times, serif;
 }
+.links a svg {width:22px; height:22px}
 .links a:hover {color:#fff}
 .escape {
   display:block;
   width:fit-content;
-  margin-top:28px;
   color:#ffdcaa;
   font:18px "Times New Roman", Times, serif;
+  letter-spacing:.08em;
   text-underline-offset:4px;
 }
 .escape:hover {color:#fff}
-#portrait {
+.craft-stage {
   position:absolute;
   right:3%;
   top:50%;
+  transform:translateY(-50%);
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:22px;
+}
+#portrait {
   width:min(46vw,720px);
   height:min(46vw,720px);
   object-fit:contain;
-  transform:translateY(-50%);
-  z-index:2;
   pointer-events:none;
   animation:spin 28s linear infinite;
 }
-@keyframes spin {to {transform:translateY(-50%) rotate(360deg)}}
+@keyframes spin {to {transform:rotate(360deg)}}
 .orbit:not(.outside):not(.returning) #space,
-.orbit:not(.outside):not(.returning) .craft-layer {opacity:0}
+.orbit:not(.outside):not(.returning) .craft {opacity:0}
 .orbit:not(.outside) article {animation:arrival .65s ease-out}
 @keyframes arrival {from {opacity:0; filter:blur(8px)}}
 .place,.copyright {
@@ -97,14 +100,19 @@ h1:focus {outline:none}
   margin:0;
   pointer-events:none;
   color:#ffe7be99;
-  font:13px/1 "Times New Roman", Times, serif;
+  font:500 10px/1 Space,monospace;
 }
-.place {left:12px; bottom:8px; display:flex; align-items:baseline; gap:10px}
+.place {left:12px; bottom:8px; display:flex; align-items:baseline; gap:8px}
 time {font:inherit; line-height:1; vertical-align:baseline}
-.copyright {right:8px; bottom:6px; font-size:9px; letter-spacing:0}
+.copyright {right:8px; bottom:6px; font-size:7px; letter-spacing:0}
+.orbit:not(.outside) .place,
+.orbit:not(.outside) .copyright,
+.orbit:not(.outside) time {font-family:"Times New Roman", Times, serif; font-weight:400}
 .falling .place,.falling .copyright,.returning .place,.returning .copyright {opacity:0}
 @media(max-width:800px),(max-aspect-ratio:6/5) {
   body {min-height:max(100svh,730px)}
+  .orbit:not(.outside) main {display:flex; flex-direction:column}
+  .craft-stage {order:-1}
   article {
     position:relative;
     left:auto;
@@ -115,20 +123,19 @@ time {font:inherit; line-height:1; vertical-align:baseline}
     text-align:center;
   }
   h1 {font-size:clamp(36px,10vw,52px)}
-  .orbit p {margin:.7em auto; font-size:18px}
-  .links,.escape {justify-content:center; margin-left:auto; margin-right:auto}
-  #portrait {
+  .orbit article p {margin:.7em auto; font-size:18px}
+  .links {justify-content:center}
+  .craft-stage {
     position:relative;
     right:auto;
     top:auto;
-    display:block;
+    transform:none;
+    margin:12vh auto 18px;
+  }
+  #portrait {
     width:min(78vw,420px);
     height:min(78vw,420px);
-    margin:12vh auto 18px;
-    transform:none;
-    animation:spin-mobile 28s linear infinite;
   }
-  @keyframes spin-mobile {to {transform:rotate(360deg)}}
   .orbit:not(.outside) article {margin-top:0}
   #fall {top:auto; bottom:8%; height:auto}
 }

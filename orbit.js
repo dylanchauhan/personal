@@ -73,13 +73,11 @@ void main() {
 }`;
 
 const spaceCanvas=document.querySelector('#space');
-const craft=new Image();
+const craft=document.createElement('img');
 craft.src='ship.webp';
-const craftLayer=document.createElement('canvas');
-craftLayer.className='craft-layer';
-craftLayer.setAttribute('aria-hidden','true');
-spaceCanvas.after(craftLayer);
-const craftCtx=craftLayer.getContext('2d');
+craft.alt='';
+craft.className='craft';
+spaceCanvas.after(craft);
 let holeTarget=null;
 const plates={};
 for (const name of ['deepfield','lens']) {
@@ -143,49 +141,23 @@ function smooth(a,b,v) {
 }
 
 function orbitShip(w,h,x,y,width,angle,approach) {
-  // Inclined ellipse with the hole near one focus, so the far pass
-  // carries the ship behind the disk and the near pass brings it forward.
+  // Keep the projected ellipse beyond even the outermost luminous dust.
+  // Solve Kepler's equation so angular velocity peaks at the near pass.
   const narrow=w<1.42*h;
-  const e=narrow?.18:.28;
-  const mean=2.4+elapsed*.20+approach**2*2.4;
+  const e=narrow?.035:.09;
+  const mean=3.34+elapsed*.36+approach**2*3.2;
   let a=mean;
-  for(let i=0;i<4;i++) a-=(a-e*Math.sin(a)-mean)/(1-e*Math.cos(a));
+  for(let i=0;i<3;i++) a-=(a-e*Math.sin(a)-mean)/(1-e*Math.cos(a));
   const depth=Math.sin(a);
-  const diameter=Math.min(210,Math.max(42,width*.118))*(.78+.28*(depth+1)/2);
-  const major=Math.min(w*.34,width*.46);
-  const minor=Math.min(h*.20,width*.22);
+  const diameter=Math.min(285,Math.max(50,width*.146))*(1+.14*depth);
+  const major=Math.min(w*.405,width*.62);
+  const minor=Math.min(h*.252,width*.32);
   const dx=major*(Math.cos(a)-e), dy=minor*depth;
-  const bank=angle*.82;
+  const bank=angle*.76;
   const px=x+dx*Math.cos(bank)-dy*Math.sin(bank);
   const py=y+dy*Math.cos(bank)+dx*Math.sin(bank);
-  const vx=-major*Math.sin(a), vy=minor*Math.cos(a);
-  const heading=Math.atan2(vy*Math.cos(bank)+vx*Math.sin(bank), vx*Math.cos(bank)-vy*Math.sin(bank));
-  const fade=1-smooth(.02,.4,approach);
-  const scale=craftLayer.width/Math.max(1,w);
-  craftCtx.setTransform(scale,0,0,scale,0,0);
-  craftCtx.imageSmoothingEnabled=true;
-  craftCtx.imageSmoothingQuality='high';
-  craftCtx.clearRect(0,0,w,h);
-  if(!craft.naturalWidth || fade<=0) return;
-  craftCtx.save();
-  craftCtx.globalAlpha=fade*(depth<0?.82:1);
-  craftCtx.translate(px,py);
-  craftCtx.rotate(heading+Math.PI/2);
-  craftCtx.drawImage(craft,-diameter/2,-diameter/2,diameter,diameter);
-  craftCtx.restore();
-  if(depth<0) {
-    craftCtx.save();
-    craftCtx.globalCompositeOperation='destination-out';
-    craftCtx.translate(x,y);
-    craftCtx.rotate(angle);
-    craftCtx.beginPath();
-    craftCtx.ellipse(0,0,width*.46,width*.24,0,0,Math.PI*2);
-    craftCtx.fill();
-    craftCtx.beginPath();
-    craftCtx.arc(0,0,width*.15,0,Math.PI*2);
-    craftCtx.fill();
-    craftCtx.restore();
-  }
+  craft.style.opacity=1-smooth(.02,.4,approach);
+  craft.style.transform=`translate3d(${px}px,${py}px,0) scale(${diameter/256}) scaleX(${.88+.11*Math.cos(a)}) rotate(${elapsed*.68}rad)`;
 }
 
 function drawOrbit(w,h,t) {
@@ -229,11 +201,6 @@ function drawOrbit(w,h,t) {
     spaceCanvas.style.opacity=fade;
   }
   holeTarget = outside>.99 && !journey ? {x, y, r: full*.42} : null;
-  const scale=Math.max(1, spaceCanvas.width/Math.max(1,w));
-  if(craftLayer.width!==Math.round(w*scale) || craftLayer.height!==Math.round(h*scale)) {
-    craftLayer.width=Math.round(w*scale);
-    craftLayer.height=Math.round(h*scale);
-  }
-  if(outside>.99) orbitShip(w,h,x,y,full,angle,returning?1-t:t);
-  else craftCtx.clearRect(0,0,craftLayer.width,craftLayer.height);
+  craft.hidden=outside<.99;
+  if(!craft.hidden) orbitShip(w,h,x,y,full,angle,returning?1-t:t);
 }
