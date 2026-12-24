@@ -950,3 +950,5 @@ body.falling:not(.veiled) {transform:translate3d(var(--shake-x,0px),var(--shake-
 
 #tars-model {display:block;width:100%;height:100%;overflow:visible}
 .tars {perspective:none}
+
+.crew .tars {top: 12px;}
