@@ -101,7 +101,7 @@ function draw() {
   } else {
     for(const k of ['--shake-x','--shake-y','--shake-r']) body.style.removeProperty(k);
   }
-  if (journey && !journey.returning && t >= .86) finishJourney();
+  if (journey && !journey.returning && t >= .923) finishJourney();
   else if (journey && journey.returning && t === 1) finishJourney();
 }
 function animate(now) {
