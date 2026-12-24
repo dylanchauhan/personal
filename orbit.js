@@ -271,7 +271,7 @@ function drawOrbit(w,h,t,capture=0) {
   const returning=journey?.returning;
   const inside=location.hash==='#about';
   // Stay on the homepage framing for the whole fall so the camera can finish inside the shadow.
-  const outside=journey ? (returning?smooth(.14,.82,t):1) : Number(!inside);
+  const outside=journey ? (returning?smooth(.22,.94,t):1) : Number(!inside);
   const profileY=mobile ? (82+Math.min(335,Math.max(155,innerHeight*.27)))*.55+14 : h*.49;
   const full=Math.min(w*.75,h*.99);
   const profileWidth=mobile ? Math.min(w*1.14,530) : w*.74;
@@ -282,11 +282,11 @@ function drawOrbit(w,h,t,capture=0) {
   let fade=1,dive=0;
   if (returning) {
     // Tangential near miss: the bright rim sweeps across the camera.
-    dive=Math.sin(Math.PI*t)**2;
-    x+=w*.52*dive;
-    y-=h*.26*dive;
-    angle-=1.48*dive;
-    width*=1+3.8*dive;
+    const sweep=Math.sin(Math.PI*smooth(.22,.94,t))**2;
+    dive=.10*sweep;
+    y-=h*.035*sweep;
+    angle-=.12*sweep;
+    width*=1+.12*sweep;
   } else if(journey && t>0) {
     // Plunge into the shadow until the disk is gone, then hold on black.
     const plunge=smooth(.02,.86,t);
@@ -304,12 +304,14 @@ function drawOrbit(w,h,t,capture=0) {
     spaceCanvas.style.opacity=fade;
   }
   holeTarget = outside>.99 && !journey ? {x, y, width: full, angle} : null;
-  craft.hidden=outside<.99;
+  craft.hidden=returning ? t<.65 : outside<.99;
   foreCanvas.hidden=craft.hidden;
   if(!craft.hidden) {
     const leaving=!!journey && !returning;
-    const depth=orbitShip(w,h,x,y,full,angle,returning?1-t:t,leaving?capture:0);
-    const cover=smooth(.55,.88,-depth)*(1-smooth(.76,1,capture))*(1-smooth(.02,.4,t));
+    const depth=orbitShip(w,h,x,y,full,angle,returning?0:t,leaving?capture:0);
+    const arrival=returning?smooth(.65,.96,t):1;
+    if(returning) craft.style.opacity=String(arrival);
+    const cover=smooth(.55,.88,-depth)*(1-smooth(.76,1,capture))*(returning?arrival:1-smooth(.02,.4,t));
     foreCanvas.style.opacity=String(cover);
     if(foreGpu && cover>.01) foreGpu(w,h,x,y,width,angle,dive,fade);
   } else {

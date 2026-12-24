@@ -13,8 +13,9 @@ function travel(destination) {
   }
   if (journey) return;
   const returning = destination === '#orbit';
-  journey = {destination, returning, start: performance.now(), duration: returning ? 3.4 : 7.2, revealing: false};
+  journey = {destination, returning, start: performance.now(), duration: returning ? 2.6 : 7.2, revealing: false};
   body.classList.add(returning ? 'returning' : 'falling');
+  if(returning) body.style.setProperty('--return-ui','0');
   document.querySelector(returning ? 'article' : '.entrance').inert = true;
   draw();
 }
@@ -89,6 +90,7 @@ function draw() {
       t = sec <= 3 ? 0 : Math.min(1, (sec - 3) / 4.2);
     }
   }
+  if(journey?.returning) body.style.setProperty('--return-ui',String(smooth(.70,1,t)));
   drawOrbit(width, height, t, capture);
   if(journey && !journey.returning && !journey.revealing && t<.78){
     const a=(.7+4.8*capture)*(1-smooth(0,.78,t));
@@ -110,6 +112,7 @@ function animate(now) {
 }
 function update() {
   journey = null;
+  body.style.removeProperty('--return-ui');
   const veiled = body.classList.contains('veiled');
   body.className = 'orbit';
   body.classList.toggle('outside', location.hash !== '#about');

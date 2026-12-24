@@ -954,3 +954,9 @@ body.falling:not(.veiled) {transform:translate3d(var(--shake-x,0px),var(--shake-
 .crew .tars {top: 5px;}
 
 .destination {top:calc(max(82px,12%) - 16px);}
+
+/* Return: dissolve the profile's black cover before easing into orbit. */
+.returning #cover {display:block; animation:return-cover-out .85s ease-in-out forwards}
+@keyframes return-cover-out {from {opacity:1} to {opacity:0}}
+.returning article,.returning .craft-stage,.returning .place,.returning .credit,.returning .copyright,.returning .crew {transition:opacity .65s ease-in-out}
+.returning .entrance {display:block;text-align:center;opacity:var(--return-ui,0);pointer-events:none}
