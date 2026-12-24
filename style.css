@@ -26,15 +26,14 @@ svg {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; 
 .outside .entrance {display:block; text-align:center}
 .destination,#fall {position:absolute; left:50%; transform:translateX(-50%)}
 .destination,#fall {text-transform:uppercase; letter-spacing:.18em}
-.destination {top:max(82px,12%); font-size:clamp(30px,4.104vw,79.2px); white-space:nowrap; letter-spacing:.23em; text-indent:.23em; text-shadow:0 0 24px #ffdb9c55}
+.destination {top:max(82px,12%); font-size:clamp(34.5px,4.7196vw,91.08px); white-space:nowrap; letter-spacing:.23em; text-indent:.23em; text-shadow:0 0 24px #ffdb9c55}
 #fall {top:auto; bottom:8%; height:auto; width:auto; display:flex; justify-content:center; align-items:end}
 #fall span {display:flex; align-items:center; gap:16px; background:linear-gradient(125deg,#221e18ed,#090a0ee6); color:#ffebd2; border:1px solid #ffe3bb92; padding:15px 28px 15px 34px; font-size:clamp(14px,1.05vw,22px); letter-spacing:.24em; white-space:nowrap; border-radius:100px; box-shadow:0 0 36px #ffae451f,inset 0 1px 7px #ffe4c023; transition:box-shadow .3s,transform .3s}
 #fall span:before,#fall span:after {content:""; position:absolute; width:min(12vw,150px); height:1px; background:linear-gradient(90deg,transparent,#ffdeab88); right:calc(100% + 16px); opacity:0; transition:opacity .16s ease}
 #fall span {position:relative}
 #fall span:after {left:calc(100% + 16px); transform:rotate(180deg)}
-#fall:hover span,#fall:focus-visible span {box-shadow:0 0 40px #ffae454a,inset 0 0 20px #ffae453b; transform:translateY(3px)}
-.hole-hover #fall span {color:#fff4e4; border-color:#ffe6c0; background:linear-gradient(125deg,#2e2820f0,#141210f0); box-shadow:0 0 34px #ffb24a42,0 0 16px #ffd27a40,inset 0 0 12px #ffe2a84a}
-.hole-hover #fall span:before,.hole-hover #fall span:after {opacity:1}
+#fall:hover span,#fall:focus-visible span,.hole-hover #fall span {color:#fff4e4; border-color:#ffe6c0; background:linear-gradient(125deg,#2e2820f0,#141210f0); box-shadow:0 0 34px #ffb24a42,0 0 16px #ffd27a40,inset 0 0 12px #ffe2a84a}
+#fall:hover span:before,#fall:hover span:after,#fall:focus-visible span:before,#fall:focus-visible span:after,.hole-hover #fall span:before,.hole-hover #fall span:after {opacity:1}
 .falling .destination,.falling #fall,.returning article,.returning .craft-stage {opacity:0; pointer-events:none; transition:opacity .32s}
 article {
   position:absolute;
@@ -885,7 +884,7 @@ h1:focus {outline:none}
   #fall {top:auto; bottom:8%; height:auto; width:auto}
 }
 @media(max-width:540px) {
-  .destination {font-size:clamp(36px,10.944vw,49.2px); letter-spacing:.02em; text-indent:.02em}
+  .destination {font-size:clamp(41.4px,12.5856vw,56.58px); letter-spacing:.02em; text-indent:.02em}
   .place,.copyright,.credit {font-size:11px}
   .craft-stage {margin:10px auto 2px}
   #portrait {
@@ -909,3 +908,30 @@ h1:focus {outline:none}
 @media (max-width:540px) and (max-height:740px) {
   .crew {margin-top:28px}
 }
+
+/* TARS: compact four-column brushed-metal chassis, alternating paired and split gaits. */
+.tars {transform:scale(.7); transform-origin:50% 100%; margin-top:-31px}
+.tars .slab {width:calc(25% - .5px); background:linear-gradient(90deg,#777 0%,#a9a9ad 12%,#c5c5c9 46%,#a2a2a6 90%,#737377 100%); box-shadow:inset 0 0 0 .4px #555}
+.tars .face {top:0;height:100%;background:linear-gradient(90deg,#858589,#d2d2d5 35%,#b4b4b8 80%,#858589)}
+.tars .slab:before,.tars .lip {background:linear-gradient(90deg,#77777b,#424247)}
+.tars .screen {top:14%;height:13%;border:1px solid #666}
+.tars .panel {top:76%;height:12%;border:1px solid #777}
+.tars .call {top:32%;left:12%;width:48%;height:25%;color:#a98750;font-size:8px;line-height:.86}
+.tars .dots {top:34%;left:65%;background:#a98750}
+.tars .seam {display:none}
+.tars .slab {background-image:linear-gradient(transparent 13%,#6668 13.5%,transparent 14%,transparent 27%,#6668 27.5%,transparent 28%,transparent 52%,#6668 52.5%,transparent 53%,transparent 75%,#6668 75.5%,transparent 76%,transparent 89%,#6668 89.5%,transparent 90%),linear-gradient(90deg,#77777b,#c5c5c9 40%,#a2a2a6 90%,#737377)}
+@media(prefers-reduced-motion:no-preference) {
+.tars .s1 {animation:tars-gait-a 8s ease-in-out infinite}
+.tars .s2 {animation:tars-gait-b 8s ease-in-out infinite}
+.tars .s3 {animation:tars-gait-c 8s ease-in-out infinite}
+.tars .s4 {animation:tars-gait-d 8s ease-in-out infinite}
+.tars-bob {animation:tars-rise 2s ease-in-out infinite}
+.tars-rig {animation:tars-view 8s ease-in-out infinite}
+}
+@keyframes tars-gait-a {0%,25%,50%,75%,100%{transform:rotateX(0)}12.5%{transform:rotateX(34deg)}37.5%{transform:rotateX(-34deg)}62.5%{transform:rotateX(42deg)}87.5%{transform:rotateX(-42deg)}}
+@keyframes tars-gait-b {0%,25%,50%,75%,100%{transform:rotateX(0)}12.5%{transform:rotateX(34deg)}37.5%{transform:rotateX(-34deg)}62.5%{transform:rotateX(-24deg)}87.5%{transform:rotateX(24deg)}}
+@keyframes tars-gait-c {0%,25%,50%,75%,100%{transform:rotateX(0)}12.5%{transform:rotateX(-34deg)}37.5%{transform:rotateX(34deg)}62.5%{transform:rotateX(-24deg)}87.5%{transform:rotateX(24deg)}}
+@keyframes tars-gait-d {0%,25%,50%,75%,100%{transform:rotateX(0)}12.5%{transform:rotateX(-34deg)}37.5%{transform:rotateX(34deg)}62.5%{transform:rotateX(42deg)}87.5%{transform:rotateX(-42deg)}}
+@keyframes tars-rise {0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes tars-view {0%,50%,100%{transform:rotateX(8deg) rotateY(18deg)}25%{transform:rotateX(8deg) rotateY(30deg)}75%{transform:rotateX(8deg) rotateY(-22deg)}}
+@media(max-width:540px){.tars{margin-top:-26px}.tars .call{font-size:6px}}

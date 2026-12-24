@@ -42,8 +42,8 @@ function finishJourney() {
       }, 420);
     }));
   };
-  const ready = portrait.decode ? portrait.decode().catch(() => {}) : Promise.resolve();
-  setTimeout(() => ready.then(show), 320);
+  // The portrait is predecoded on startup; never block the reveal on it.
+  setTimeout(show, 650);
 }
 fall.onclick = enter;
 spaceCanvas.addEventListener('click', event => {
@@ -90,8 +90,8 @@ function draw() {
     }
   }
   drawOrbit(width, height, t, capture);
-  if (journey && !journey.returning && t > .94) body.classList.add('veiled');
-  if (journey && t === 1) finishJourney();
+  if (journey && !journey.returning && t >= .97) finishJourney();
+  else if (journey && journey.returning && t === 1) finishJourney();
 }
 function animate(now) {
   elapsed += Math.max(0, Math.min(100, now - last)) / 1000;
