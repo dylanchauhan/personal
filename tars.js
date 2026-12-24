@@ -31,13 +31,13 @@ function render(now){
  const spin=mode===2?2*pi*ease(p):0;
  const open=mode===2?Math.sin(pi*p)**2:0;
  const yaw=.30;
- const global=v=>ry(rx(rz(v,spin),.12),yaw);
+ const global=v=>rx(ry(v,yaw),.12-spin);
  const polys=[];
  let front=null;
  const project=v=>{const k=Math.min(w/5.5,h/7.1)*12/(12-v[2]);return [w/2+v[0]*k,h/2+v[1]*k]};
  function poly(points,color,detail=false){
   const v=points.map(global),n=normalize(cross(sub(v[1],v[0]),sub(v[2],v[0])));
-  if(n[2]<=0)return;
+  if(!detail && n[2]<=0)return;
   const shade=detail?1:.34+.58*Math.max(0,dot(n,light))+.22*Math.pow(Math.max(0,dot(n,normalize([-1,-2,5]))),8);
   const item={v,z:v.reduce((s,q)=>s+q[2],0)/v.length,color:color.map(x=>Math.min(255,Math.round(x*shade))),detail,decals:[]};
   if(detail){if(front)front.decals.push(item);return;}
@@ -45,17 +45,17 @@ function render(now){
  }
  for(let i=0;i<4;i++){
   const x=(i-1.5)*.82;
-  const amp=mode===0?[.58,.58,-.58,-.58][i]:mode===1?[.78,-.42,-.42,.78][i]:0;
+  const amp=mode===0?[.58,0,0,-.58][i]:mode===1?[.78,-.22,-.22,-.78][i]:0;
   const a=amp*swing;
   // Four independent rigid links with center hinges; tumble opens into a radial cross.
-  const radial=mode===2?(i-1.5)*pi/2*open:0;
-  const center=[x*(1-open),-Math.abs(a)*.17,mode===2?(i-1.5)*.76*open:0];
-  const local=v=>add(rz(rx(v,a),radial),center);
+  const radial=mode===2?[.85,0,0,-.85][i]*open:0;
+  const center=[x,-Math.abs(a)*.17,0];
+  const local=v=>add(rx(v,a+radial),center);
   const X=.395,Y=2.65,Z=.36;
   const verts=[[-X,-Y,-Z],[X,-Y,-Z],[X,Y,-Z],[-X,Y,-Z],[-X,-Y,Z],[X,-Y,Z],[X,Y,Z],[-X,Y,Z]].map(local);
   front=null;
   faces.forEach((f,j)=>{const face=poly(f.map(k=>verts[k]),j===1?[194,195,197]:[139,141,145]);if(j===1)front=face;});
-  const panel=(x0,y0,x1,y1,color,z=.366)=>poly([[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]].map(local),color,true);
+  const panel=(x0,y0,x1,y1,color,z=.366)=>poly([[x0,y0,Z],[x1,y0,Z],[x1,y1,Z],[x0,y1,Z]].map(local),color,true);
   for(const y of [-1.95,-1.12,.2,1.32,2.05])panel(-X,y,X,y+.018,[95,99,105]);
   for(let j=0;j<18;j++){const xx=-.37+j*.041;panel(xx,-2.63,xx+.006,2.63,[155+(j%4)*8,157+(j%4)*8,160+(j%4)*8],.361);}
   panel(-.39,-2.63,-.365,2.63,[215,216,218],.363);
