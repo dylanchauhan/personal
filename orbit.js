@@ -311,7 +311,8 @@ function drawOrbit(w,h,t,capture=0) {
     const depth=orbitShip(w,h,x,y,full,angle,returning?0:t,leaving?capture:0);
     const arrival=returning?smooth(.65,.96,t):1;
     if(returning) craft.style.opacity=String(arrival);
-    const cover=smooth(.55,.88,-depth)*(1-smooth(.76,1,capture))*(returning?arrival:1-smooth(.02,.4,t));
+    // The capture animation is always in front of the disk; rear occlusion applies only to idle orbit.
+    const cover=leaving?0:smooth(.55,.88,-depth)*(returning?arrival:1);
     foreCanvas.style.opacity=String(cover);
     if(foreGpu && cover>.01) foreGpu(w,h,x,y,width,angle,dive,fade);
   } else {
