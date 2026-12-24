@@ -263,7 +263,8 @@ function drawOrbit(w,h,t) {
   const mobile=matchMedia('(max-width:800px),(max-aspect-ratio:6/5)').matches;
   const returning=journey?.returning;
   const inside=location.hash==='#about';
-  const outside=journey ? (returning?smooth(.14,.82,t):1-smooth(.74,.94,t)) : Number(!inside);
+  // Stay on the homepage framing for the whole fall so the camera can finish inside the shadow.
+  const outside=journey ? (returning?smooth(.14,.82,t):1) : Number(!inside);
   const profileY=mobile ? (82+Math.min(335,Math.max(155,innerHeight*.27)))*.55+14 : h*.49;
   const full=Math.min(w*.75,h*.99);
   const profileWidth=mobile ? Math.min(w*1.14,530) : w*.74;
@@ -280,14 +281,15 @@ function drawOrbit(w,h,t) {
     angle-=1.48*dive;
     width*=1+3.8*dive;
   } else if(journey) {
-    // Spiral toward a point above the foreground disk, eclipse, reveal the bio.
-    dive=smooth(.04,.82,t)*(1-smooth(.81,.94,t));
-    const roll=dive*1.16;
-    angle+=roll;
-    width*=1+1.85*dive+11*dive**5;
-    x+=Math.sin(dive*Math.PI)*.18*w;
-    y+=Math.sin(dive*Math.PI)*.12*h;
-    fade=1-smooth(.62,.86,t);
+    // Plunge into the shadow until the disk is gone, then hold on black.
+    const plunge=smooth(.02,.78,t);
+    dive=plunge;
+    angle+=plunge*1.08;
+    width*=1+2.4*plunge+42*plunge**5;
+    x+=(w*.5-x)*plunge;
+    y+=(h*.5-y)*plunge;
+    // Only after the frame is already black, finish the cut to pure black.
+    fade=1-smooth(.90,.97,t);
   }
   if(gpu) gpu(w,h,x,y,width,angle,dive,fade);
   else {

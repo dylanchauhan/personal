@@ -42,7 +42,7 @@ article {
   transform:translateY(-50%);
   width:38%;
   max-width:560px;
-  z-index:2;
+  z-index:4;
 }
 h1 {
   margin:0 0 .45em;
@@ -95,7 +95,7 @@ h1:focus {outline:none}
   right:3%;
   top:50%;
   transform:translateY(-50%);
-  z-index:2;
+  z-index:4;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -109,13 +109,12 @@ h1:focus {outline:none}
   animation:spin 28s linear infinite;
 }
 @keyframes spin {to {transform:rotate(360deg)}}
-.orbit:not(.outside):not(.returning) #space,
-.orbit:not(.outside):not(.returning) #fore,
-.orbit:not(.outside):not(.returning) .craft {opacity:0}
+#cover {display:none; position:fixed; inset:0; background:#000; z-index:3; pointer-events:none}
+.orbit:not(.outside):not(.returning):not(.falling) #cover {display:block}
 #veil {position:fixed; inset:0; background:#000; opacity:0; pointer-events:none; z-index:9; transition:opacity .22s ease}
 .veiled #veil {opacity:1}
-.veiled article,.veiled .craft-stage,.veiled .place,.veiled .credit,.veiled .copyright,.veiled .tars,.veiled .entrance {opacity:0}
-.arriving article,.arriving .craft-stage,.arriving .place,.arriving .credit,.arriving .copyright,.arriving .tars {animation:profile-in .28s ease-out}
+.veiled article,.veiled .craft-stage,.veiled .place,.veiled .credit,.veiled .copyright,.veiled .crew,.veiled .entrance {opacity:0}
+.arriving article,.arriving .craft-stage,.arriving .place,.arriving .credit,.arriving .copyright,.arriving .crew {animation:profile-in .28s ease-out}
 @keyframes profile-in {from {opacity:0}}
 .place,.copyright,.credit {
   position:fixed;
@@ -129,21 +128,52 @@ h1:focus {outline:none}
 .place {left:16px}
 .credit {left:50%; transform:translateX(-50%); white-space:nowrap}
 .copyright {right:10px; letter-spacing:0}
-.falling .place,.falling .copyright,.falling .credit,.falling .tars,.returning .place,.returning .copyright,.returning .credit,.returning .tars {opacity:0}
-.tars {
+.falling .place,.falling .copyright,.falling .credit,.falling .crew,.returning .place,.returning .copyright,.returning .credit,.returning .crew {opacity:0}
+.crew {
   display:none;
   position:fixed;
   z-index:4;
   left:50%;
-  bottom:40px;
-  width:128px;
-  height:168px;
+  bottom:34px;
   transform:translateX(-50%);
+  align-items:flex-end;
+  justify-content:center;
+  gap:8px;
   pointer-events:none;
-  perspective:540px;
+}
+.orbit:not(.outside) .crew {display:flex}
+.mate {
+  position:relative;
+  height:148px;
+  flex:0 0 auto;
+}
+.mate img {display:block; height:100%; width:auto}
+.mate .arm {
+  position:absolute;
+  left:0;
+  top:0;
+  height:100%;
+  width:auto;
+  transform-origin:16.2% 18.9%;
+  animation:crew-wave 1.8s ease-in-out infinite;
+}
+.brand .arm {
+  transform-origin:16.7% 23.5%;
+  animation-delay:.45s;
+}
+@keyframes crew-wave {
+  0%,100% {transform:rotate(-14deg)}
+  50% {transform:rotate(16deg)}
+}
+.tars {
+  display:block;
+  position:relative;
+  width:64px;
+  height:84px;
+  pointer-events:none;
+  perspective:270px;
   perspective-origin:50% 42%;
 }
-.orbit:not(.outside) .tars {display:block}
 .tars-bob {
   position:absolute;
   inset:0;
@@ -152,29 +182,28 @@ h1:focus {outline:none}
 }
 .tars-rig {
   position:absolute;
-  left:18px;
-  right:18px;
-  top:10px;
-  bottom:18px;
+  left:9px;
+  right:9px;
+  top:5px;
+  bottom:9px;
   transform-style:preserve-3d;
-  transform:rotateX(8deg) rotateY(20deg);
+  transform:rotateX(8deg) rotateY(18deg);
 }
 .tars .slab {
   position:absolute;
   top:0;
-  width:calc(25% - 0.6px);
+  width:calc(25% - 0.4px);
   height:100%;
   transform-style:preserve-3d;
   transform-origin:50% 50%;
   background:
-    linear-gradient(#2a3034, #2a3034) 0 11% / 100% 1px no-repeat,
-    linear-gradient(#262c30, #262c30) 0 26% / 100% 1px no-repeat,
-    linear-gradient(#262c30, #262c30) 0 52% / 100% 1px no-repeat,
-    linear-gradient(#262c30, #262c30) 0 74% / 100% 1px no-repeat,
-    linear-gradient(#2a3034, #2a3034) 0 88% / 100% 1px no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 2px, #ffffff0c 2px 3px),
-    linear-gradient(90deg, #343b40 0%, #4a5258 22%, #585f65 48%, #454c52 74%, #2e3539 100%);
-  box-shadow:inset 1px 0 0 #8d969c40, inset -1px 0 0 #23292d;
+    linear-gradient(#8a9398, #8a9398) 0 12% / 100% 1px no-repeat,
+    linear-gradient(#949da2, #949da2) 0 27% / 100% 1px no-repeat,
+    linear-gradient(#868f94, #868f94) 0 52% / 100% 1px no-repeat,
+    linear-gradient(#949da2, #949da2) 0 73% / 100% 1px no-repeat,
+    linear-gradient(#8a9398, #8a9398) 0 88% / 100% 1px no-repeat,
+    repeating-linear-gradient(180deg, #ffffff10 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #e8ecee 0%, #d7dee1 16%, #c8d0d4 48%, #d3dadd 78%, #bcc5c9 100%);
 }
 .tars .s1 {left:0; animation:tars-s1 12s linear infinite}
 .tars .s2 {left:25%; animation:tars-s2 12s linear infinite}
@@ -184,71 +213,71 @@ h1:focus {outline:none}
 .tars .slab:after,
 .tars .lip {
   position:absolute;
-  background:#32393e;
+  background:#b7bfc3;
 }
 .tars .slab:before,
 .tars .slab:after {content:""}
 .tars .slab:before {
   top:0;
   left:100%;
-  width:15px;
+  width:8px;
   height:100%;
   transform-origin:0 50%;
   transform:rotateY(90deg);
   background:
-    linear-gradient(#242a2e, #242a2e) 0 11% / 100% 1px no-repeat,
-    linear-gradient(#242a2e, #242a2e) 0 52% / 100% 1px no-repeat,
-    linear-gradient(#242a2e, #242a2e) 0 88% / 100% 1px no-repeat,
-    linear-gradient(90deg, #4a5258, #2c3338);
+    linear-gradient(#9aa3a8, #9aa3a8) 0 12% / 100% 1px no-repeat,
+    linear-gradient(#9aa3a8, #9aa3a8) 0 52% / 100% 1px no-repeat,
+    linear-gradient(#9aa3a8, #9aa3a8) 0 88% / 100% 1px no-repeat,
+    linear-gradient(90deg, #d5dbde, #a7b0b5);
 }
 .tars .lip {
   top:0;
   right:100%;
-  width:15px;
+  width:8px;
   height:100%;
   transform-origin:100% 50%;
   transform:rotateY(-90deg);
   background:
-    linear-gradient(#22282c, #22282c) 0 11% / 100% 1px no-repeat,
-    linear-gradient(#22282c, #22282c) 0 52% / 100% 1px no-repeat,
-    linear-gradient(#22282c, #22282c) 0 88% / 100% 1px no-repeat,
-    linear-gradient(90deg, #2a3136, #454d53);
+    linear-gradient(#a3abb0, #a3abb0) 0 12% / 100% 1px no-repeat,
+    linear-gradient(#a3abb0, #a3abb0) 0 52% / 100% 1px no-repeat,
+    linear-gradient(#a3abb0, #a3abb0) 0 88% / 100% 1px no-repeat,
+    linear-gradient(90deg, #aeb6ba, #d2d8db);
 }
 .tars .slab:after {
   left:0;
   bottom:100%;
   width:100%;
-  height:15px;
+  height:8px;
   transform-origin:50% 100%;
   transform:rotateX(90deg);
-  background:linear-gradient(#5c646a, #3a4248);
+  background:linear-gradient(#f2f4f5, #c9d0d4);
 }
 .tars .sole {
   position:absolute;
   left:0;
   top:100%;
   width:100%;
-  height:15px;
+  height:8px;
   transform-origin:50% 0;
   transform:rotateX(-90deg);
-  background:linear-gradient(#2c3338, #3a4248);
+  background:linear-gradient(#a8b0b4, #c5ccd0);
 }
 .tars .seam {
   position:absolute;
-  left:14%;
-  right:14%;
-  bottom:7%;
-  height:8%;
-  border:1px solid #2e3539;
-  box-shadow:inset 0 0 0 1px #6a727844;
+  left:16%;
+  right:16%;
+  bottom:8%;
+  height:7%;
+  border:1px solid #8e979c;
+  box-shadow:inset 0 0 0 1px #f4f7f866;
   pointer-events:none;
 }
 .tars .screen {
   position:absolute;
-  top:15%;
-  height:17%;
-  background:#070b0a;
-  box-shadow:inset 0 0 0 1px #121816;
+  top:16%;
+  height:16%;
+  background:#050807;
+  box-shadow:inset 0 0 0 1px #1a2220;
 }
 .tars .face:not(.bars) .screen {
   left:7%;
@@ -284,8 +313,8 @@ h1:focus {outline:none}
   display:flex;
   align-items:center;
   justify-content:center;
-  color:#c44b3e;
-  font:700 7px/1 Arial, sans-serif;
+  color:#e06a32;
+  font:700 5px/1 Arial, sans-serif;
   letter-spacing:.12em;
   transform:rotate(90deg);
 }
@@ -306,8 +335,8 @@ h1:focus {outline:none}
   position:absolute;
   top:58%;
   height:16%;
-  background:#0b0d0f;
-  box-shadow:inset 0 0 0 1px #1c2226;
+  background:#121416;
+  box-shadow:inset 0 0 0 1px #2a3134;
 }
 .tars .face:not(.bars) .panel {left:6%; right:0}
 .tars .bars .panel {left:0; right:6%}
@@ -709,106 +738,106 @@ h1:focus {outline:none}
   100% {transform:rotateX(-0.00deg)}
 }
 @keyframes tars-bob {
-  0% {transform:translateY(0.00px)}
-  1.0417% {transform:translateY(0.54px)}
-  2.0833% {transform:translateY(2.03px)}
-  3.125% {transform:translateY(4.03px)}
-  4.1667% {transform:translateY(6.03px)}
-  5.2083% {transform:translateY(7.47px)}
-  6.25% {transform:translateY(8.00px)}
-  7.2917% {transform:translateY(7.47px)}
-  8.3333% {transform:translateY(6.03px)}
-  9.375% {transform:translateY(4.03px)}
-  10.4167% {transform:translateY(2.03px)}
-  11.4583% {transform:translateY(0.54px)}
-  12.5% {transform:translateY(0.00px)}
-  13.5417% {transform:translateY(0.54px)}
-  14.5833% {transform:translateY(2.03px)}
-  15.625% {transform:translateY(4.03px)}
-  16.6667% {transform:translateY(6.03px)}
-  17.7083% {transform:translateY(7.47px)}
-  18.75% {transform:translateY(8.00px)}
-  19.7917% {transform:translateY(7.47px)}
-  20.8333% {transform:translateY(6.03px)}
-  21.875% {transform:translateY(4.03px)}
-  22.9167% {transform:translateY(2.03px)}
-  23.9583% {transform:translateY(0.54px)}
-  25% {transform:translateY(0.00px)}
-  26.0417% {transform:translateY(0.54px)}
-  27.0833% {transform:translateY(2.03px)}
-  28.125% {transform:translateY(4.03px)}
-  29.1667% {transform:translateY(6.03px)}
-  30.2083% {transform:translateY(7.47px)}
-  31.25% {transform:translateY(8.00px)}
-  32.2917% {transform:translateY(7.47px)}
-  33.3333% {transform:translateY(6.03px)}
-  34.375% {transform:translateY(4.03px)}
-  35.4167% {transform:translateY(2.03px)}
-  36.4583% {transform:translateY(0.54px)}
-  37.5% {transform:translateY(0.00px)}
-  38.5417% {transform:translateY(0.54px)}
-  39.5833% {transform:translateY(2.03px)}
-  40.625% {transform:translateY(4.03px)}
-  41.6667% {transform:translateY(6.03px)}
-  42.7083% {transform:translateY(7.47px)}
-  43.75% {transform:translateY(8.00px)}
-  44.7917% {transform:translateY(7.47px)}
-  45.8333% {transform:translateY(6.03px)}
-  46.875% {transform:translateY(4.03px)}
-  47.9167% {transform:translateY(2.03px)}
-  48.9583% {transform:translateY(0.54px)}
-  50% {transform:translateY(0.00px)}
-  51.0417% {transform:translateY(0.39px)}
-  52.0833% {transform:translateY(1.45px)}
-  53.125% {transform:translateY(2.90px)}
-  54.1667% {transform:translateY(4.33px)}
-  55.2083% {transform:translateY(5.37px)}
-  56.25% {transform:translateY(5.76px)}
-  57.2917% {transform:translateY(5.37px)}
-  58.3333% {transform:translateY(4.33px)}
-  59.375% {transform:translateY(2.90px)}
-  60.4167% {transform:translateY(1.45px)}
-  61.4583% {transform:translateY(0.39px)}
-  62.5% {transform:translateY(0.00px)}
-  63.5417% {transform:translateY(0.39px)}
-  64.5833% {transform:translateY(1.45px)}
-  65.625% {transform:translateY(2.90px)}
-  66.6667% {transform:translateY(4.33px)}
-  67.7083% {transform:translateY(5.37px)}
-  68.75% {transform:translateY(5.76px)}
-  69.7917% {transform:translateY(5.37px)}
-  70.8333% {transform:translateY(4.33px)}
-  71.875% {transform:translateY(2.90px)}
-  72.9167% {transform:translateY(1.45px)}
-  73.9583% {transform:translateY(0.39px)}
-  75% {transform:translateY(0.00px)}
-  76.0417% {transform:translateY(0.39px)}
-  77.0833% {transform:translateY(1.45px)}
-  78.125% {transform:translateY(2.90px)}
-  79.1667% {transform:translateY(4.33px)}
-  80.2083% {transform:translateY(5.37px)}
-  81.25% {transform:translateY(5.76px)}
-  82.2917% {transform:translateY(5.37px)}
-  83.3333% {transform:translateY(4.33px)}
-  84.375% {transform:translateY(2.90px)}
-  85.4167% {transform:translateY(1.45px)}
-  86.4583% {transform:translateY(0.39px)}
-  87.5% {transform:translateY(0.00px)}
-  88.5417% {transform:translateY(0.39px)}
-  89.5833% {transform:translateY(1.45px)}
-  90.625% {transform:translateY(2.90px)}
-  91.6667% {transform:translateY(4.33px)}
-  92.7083% {transform:translateY(5.37px)}
-  93.75% {transform:translateY(5.76px)}
-  94.7917% {transform:translateY(5.37px)}
-  95.8333% {transform:translateY(4.33px)}
-  96.875% {transform:translateY(2.90px)}
-  97.9167% {transform:translateY(1.45px)}
-  98.9583% {transform:translateY(0.39px)}
-  100% {transform:translateY(0.00px)}
+  0% {transform:translateY(0px)}
+  1.0417% {transform:translateY(0.27px)}
+  2.0833% {transform:translateY(1.01px)}
+  3.125% {transform:translateY(2.02px)}
+  4.1667% {transform:translateY(3.02px)}
+  5.2083% {transform:translateY(3.73px)}
+  6.25% {transform:translateY(4px)}
+  7.2917% {transform:translateY(3.73px)}
+  8.3333% {transform:translateY(3.02px)}
+  9.375% {transform:translateY(2.02px)}
+  10.4167% {transform:translateY(1.01px)}
+  11.4583% {transform:translateY(0.27px)}
+  12.5% {transform:translateY(0px)}
+  13.5417% {transform:translateY(0.27px)}
+  14.5833% {transform:translateY(1.01px)}
+  15.625% {transform:translateY(2.02px)}
+  16.6667% {transform:translateY(3.02px)}
+  17.7083% {transform:translateY(3.73px)}
+  18.75% {transform:translateY(4px)}
+  19.7917% {transform:translateY(3.73px)}
+  20.8333% {transform:translateY(3.02px)}
+  21.875% {transform:translateY(2.02px)}
+  22.9167% {transform:translateY(1.01px)}
+  23.9583% {transform:translateY(0.27px)}
+  25% {transform:translateY(0px)}
+  26.0417% {transform:translateY(0.27px)}
+  27.0833% {transform:translateY(1.01px)}
+  28.125% {transform:translateY(2.02px)}
+  29.1667% {transform:translateY(3.02px)}
+  30.2083% {transform:translateY(3.73px)}
+  31.25% {transform:translateY(4px)}
+  32.2917% {transform:translateY(3.73px)}
+  33.3333% {transform:translateY(3.02px)}
+  34.375% {transform:translateY(2.02px)}
+  35.4167% {transform:translateY(1.01px)}
+  36.4583% {transform:translateY(0.27px)}
+  37.5% {transform:translateY(0px)}
+  38.5417% {transform:translateY(0.27px)}
+  39.5833% {transform:translateY(1.01px)}
+  40.625% {transform:translateY(2.02px)}
+  41.6667% {transform:translateY(3.02px)}
+  42.7083% {transform:translateY(3.73px)}
+  43.75% {transform:translateY(4px)}
+  44.7917% {transform:translateY(3.73px)}
+  45.8333% {transform:translateY(3.02px)}
+  46.875% {transform:translateY(2.02px)}
+  47.9167% {transform:translateY(1.01px)}
+  48.9583% {transform:translateY(0.27px)}
+  50% {transform:translateY(0px)}
+  51.0417% {transform:translateY(0.2px)}
+  52.0833% {transform:translateY(0.72px)}
+  53.125% {transform:translateY(1.45px)}
+  54.1667% {transform:translateY(2.17px)}
+  55.2083% {transform:translateY(2.69px)}
+  56.25% {transform:translateY(2.88px)}
+  57.2917% {transform:translateY(2.69px)}
+  58.3333% {transform:translateY(2.17px)}
+  59.375% {transform:translateY(1.45px)}
+  60.4167% {transform:translateY(0.72px)}
+  61.4583% {transform:translateY(0.2px)}
+  62.5% {transform:translateY(0px)}
+  63.5417% {transform:translateY(0.2px)}
+  64.5833% {transform:translateY(0.72px)}
+  65.625% {transform:translateY(1.45px)}
+  66.6667% {transform:translateY(2.17px)}
+  67.7083% {transform:translateY(2.69px)}
+  68.75% {transform:translateY(2.88px)}
+  69.7917% {transform:translateY(2.69px)}
+  70.8333% {transform:translateY(2.17px)}
+  71.875% {transform:translateY(1.45px)}
+  72.9167% {transform:translateY(0.72px)}
+  73.9583% {transform:translateY(0.2px)}
+  75% {transform:translateY(0px)}
+  76.0417% {transform:translateY(0.2px)}
+  77.0833% {transform:translateY(0.72px)}
+  78.125% {transform:translateY(1.45px)}
+  79.1667% {transform:translateY(2.17px)}
+  80.2083% {transform:translateY(2.69px)}
+  81.25% {transform:translateY(2.88px)}
+  82.2917% {transform:translateY(2.69px)}
+  83.3333% {transform:translateY(2.17px)}
+  84.375% {transform:translateY(1.45px)}
+  85.4167% {transform:translateY(0.72px)}
+  86.4583% {transform:translateY(0.2px)}
+  87.5% {transform:translateY(0px)}
+  88.5417% {transform:translateY(0.2px)}
+  89.5833% {transform:translateY(0.72px)}
+  90.625% {transform:translateY(1.45px)}
+  91.6667% {transform:translateY(2.17px)}
+  92.7083% {transform:translateY(2.69px)}
+  93.75% {transform:translateY(2.88px)}
+  94.7917% {transform:translateY(2.69px)}
+  95.8333% {transform:translateY(2.17px)}
+  96.875% {transform:translateY(1.45px)}
+  97.9167% {transform:translateY(0.72px)}
+  98.9583% {transform:translateY(0.2px)}
+  100% {transform:translateY(0px)}
 }
 @media (prefers-reduced-motion:reduce) {
-  .tars .slab,.tars-bob {animation:none}
+  .tars .slab,.tars-bob,.mate .arm {animation:none}
   .tars .s1,.tars .s2 {transform:rotateX(20deg)}
   .tars .s3,.tars .s4 {transform:rotateX(-20deg)}
 }
@@ -842,12 +871,12 @@ h1:focus {outline:none}
   .escape {margin-top:calc(min(68vw, 340px) * 0.13)}
   .orbit:not(.outside) article {margin-top:0; margin-bottom:8px}
   body.orbit:not(.outside) {padding-bottom:40px}
-  .tars {
+  .crew {
     position:relative;
     left:auto;
     bottom:auto;
-    margin:6px auto 52px;
     transform:none;
+    margin:4px auto 48px;
   }
   #fall {top:auto; bottom:8%; height:auto; width:auto}
 }
@@ -861,18 +890,19 @@ h1:focus {outline:none}
   }
   .orbit article p {margin:.42em auto; font-size:16px}
   .links {margin-top:14px}
+  .crew {gap:6px; margin:6px auto 58px}
+  .mate {height:112px}
   .tars {
-    width:108px;
-    height:142px;
-    margin:10px auto 48px;
+    width:54px;
+    height:71px;
   }
-  .tars-rig {left:16px; right:16px; top:8px; bottom:14px}
-  .tars .call {font-size:6px}
+  .tars-rig {left:8px; right:8px; top:4px; bottom:7px}
+  .tars .call {font-size:4px}
   .tars .slab:before,
-  .tars .lip {width:12px}
+  .tars .lip {width:6px}
   .tars .slab:after,
-  .tars .sole {height:12px}
+  .tars .sole {height:6px}
 }
 @media (max-width:540px) and (max-height:740px) {
-  .tars {margin-top:36px}
+  .crew {margin-top:28px}
 }

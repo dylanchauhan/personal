@@ -6,6 +6,8 @@ The orbiting ship is an original render of a ring spacecraft, not a film frame.
 
 The walking monolith on the profile page is an original animation inspired by TARS, not a film frame or a copy of the prop.
 
+The waving figures beside it are original renders inspired by Cooper and Dr. Brand, not film frames.
+
 Space Grotesk is distributed under the [SIL Open Font License](OFL.txt).
 
 # Archived Alpine artwork

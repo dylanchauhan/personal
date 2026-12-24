@@ -13,9 +13,10 @@ function travel(destination) {
   }
   if (journey) return;
   const returning = destination === '#orbit';
-  journey = {destination, returning, start: elapsed, duration: returning ? 3.4 : 4.6, revealing: false};
+  journey = {destination, returning, start: performance.now(), duration: returning ? 3.4 : 5.4, revealing: false};
   body.classList.add(returning ? 'returning' : 'falling');
   document.querySelector(returning ? 'article' : '.entrance').inert = true;
+  draw();
 }
 function enter() {
   if (location.hash === '#about' || journey) return;
@@ -54,7 +55,8 @@ spaceCanvas.addEventListener('pointermove', event => {
   body.classList.toggle('hole-hover', over);
 });
 spaceCanvas.addEventListener('pointerleave', () => body.classList.remove('hole-hover'));
-document.querySelector('.escape').onclick = event => {
+const escapeLink = document.querySelector('.escape');
+escapeLink.onclick = event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey) return;
   event.preventDefault();
   travel('#orbit');
@@ -65,16 +67,20 @@ function resize() {
   width = body.clientWidth;
   height = body.clientHeight;
   const scale = Math.min(devicePixelRatio || 1, 3840 / Math.max(width, height), Math.sqrt(8294400 / (width * height)));
-  spaceCanvas.width = Math.round(width * scale);
-  spaceCanvas.height = Math.round(height * scale);
-  foreCanvas.width = spaceCanvas.width;
-  foreCanvas.height = spaceCanvas.height;
+  const bufferWidth = Math.round(width * scale);
+  const bufferHeight = Math.round(height * scale);
+  if (spaceCanvas.width !== bufferWidth || spaceCanvas.height !== bufferHeight) {
+    spaceCanvas.width = bufferWidth;
+    spaceCanvas.height = bufferHeight;
+    foreCanvas.width = bufferWidth;
+    foreCanvas.height = bufferHeight;
+  }
   draw();
 }
 function draw() {
-  const t = journey ? Math.min(1, (elapsed - journey.start) / journey.duration) : 0;
+  const t = journey ? Math.min(1, (performance.now() - journey.start) / (journey.duration * 1000)) : 0;
   drawOrbit(width, height, t);
-  if (journey && !journey.returning && t > .9) body.classList.add('veiled');
+  if (journey && !journey.returning && t > .94) body.classList.add('veiled');
   if (journey && t === 1) finishJourney();
 }
 function animate(now) {
@@ -84,7 +90,6 @@ function animate(now) {
   frame = requestAnimationFrame(animate);
 }
 function update() {
-  cancelAnimationFrame(frame);
   journey = null;
   const veiled = body.classList.contains('veiled');
   body.className = 'orbit';
@@ -93,9 +98,14 @@ function update() {
   body.classList.toggle('veiled', veiled);
   body.classList.toggle('arriving', reveal && location.hash === '#about');
   for (const node of document.querySelectorAll('[inert]')) node.inert = false;
-  last = performance.now();
   resize();
-  if (!reduced) frame = requestAnimationFrame(animate);
+  if (reduced) {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  } else if (!frame) {
+    last = performance.now();
+    frame = requestAnimationFrame(animate);
+  }
 }
 window.onhashchange = () => {
   update();
