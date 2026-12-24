@@ -14,6 +14,7 @@ const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 const normalize=a=>a.map(v=>v/(Math.hypot(...a)||1));
 const faces=[[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[0,1,5,4],[3,7,6,2]];
 const light=normalize([-3,-5,8]);
+const grain=document.createElement('canvas');grain.width=128;grain.height=128;const gc=grain.getContext('2d');let seed=73;const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};for(let x=0;x<128;x++){const a=rand();gc.fillStyle=a>.5?'rgba(255,255,255,'+((a-.5)*.20)+')':'rgba(0,0,0,'+((.5-a)*.20)+')';gc.fillRect(x,0,1,128);}for(let j=0;j<3500;j++){gc.fillStyle=rand()>.5?'rgba(255,255,255,.07)':'rgba(0,0,0,.07)';gc.fillRect(rand()*128,rand()*128,1,1+rand()*5);}
 let start=null;
 function render(now){
  if(!canvas.isConnected)return;
@@ -57,11 +58,17 @@ function render(now){
   faces.forEach((f,j)=>{const face=poly(f.map(k=>verts[k]),j===1?[194,195,197]:[139,141,145]);if(j===1)front=face;});
   const panel=(x0,y0,x1,y1,color,z=.366)=>poly([[x0,y0,Z],[x1,y0,Z],[x1,y1,Z],[x0,y1,Z]].map(local),color,true);
   for(const y of [-1.95,-1.12,.2,1.32,2.05])panel(-X,y,X,y+.018,[95,99,105]);
-  for(let j=0;j<18;j++){const xx=-.37+j*.041;panel(xx,-2.63,xx+.006,2.63,[155+(j%4)*8,157+(j%4)*8,160+(j%4)*8],.361);}
-  panel(-.39,-2.63,-.365,2.63,[215,216,218],.363);
+  for(let j=0;j<36;j++){const xx=-.37+j*.0205;const k=145+Math.round(26*(.5+.5*Math.sin(j*17.1)));panel(xx,-2.63,xx+.003,2.63,[k,k+2,k+4],.361);}
+  panel(-.395,-2.65,-.375,2.65,[208,211,214],.363);
+  panel(.375,-2.65,.395,2.65,[85,89,94]);
+  panel(-.375,-2.65,.375,-2.62,[224,225,227]);
+  panel(-.375,2.62,.375,2.65,[77,80,84]);
   if(i===1||i===2){
    panel(-.37,-1.88,.37,-.91,[89,91,94]);
-   panel(-.33,-1.83,.33,-.96,[18,24,29],.371);
+   panel(-.35,-1.86,.35,-.93,[40,43,46]);
+   panel(-.33,-1.83,.33,-.96,[9,16,20],.371);
+   panel(-.32,-1.82,.32,-1.80,[79,91,98]);
+   panel(-.32,-.99,.32,-.97,[32,45,49]);
    for(let j=0;j<5;j++)panel(-.27,-1.70+j*.12,-.27+(.26+.15*Math.sin(j*2+i)),-1.66+j*.12,i===1?[53,149,190]:[61,170,132],.374);
    panel(-.34,1.37,.34,2.02,[48,51,56]);
    panel(-.28,1.43,.28,1.96,[29,32,36],.374);
@@ -74,6 +81,7 @@ function render(now){
  }
  polys.sort((a,b)=>a.z-b.z);
  for(const f of polys){ctx.beginPath();f.v.forEach((v,i)=>{const q=project(v);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();if(f.detail){ctx.fillStyle='rgb('+f.color.join(',')+')';}else{const q=f.v.map(project),xs=q.map(v=>v[0]),ys=q.map(v=>v[1]);const g=ctx.createLinearGradient(Math.min(...xs),Math.min(...ys),Math.max(...xs)+.01,Math.max(...ys)+.01);for(const [at,k] of [[0,.72],[.18,1.16],[.42,.91],[.65,1.24],[1,.75]])g.addColorStop(at,'rgb('+f.color.map(v=>Math.min(255,Math.round(v*k))).join(',')+')');ctx.fillStyle=g;}ctx.fill();
+ if(!f.detail){ctx.save();ctx.clip();const pattern=ctx.createPattern(grain,'repeat');if(pattern){ctx.fillStyle=pattern;ctx.fillRect(0,0,w,h);}ctx.restore();}
  if(f.decals.length){ctx.save();ctx.clip();for(const d of f.decals){ctx.beginPath();d.v.forEach((v,i)=>{const q=project(v);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();ctx.fillStyle='rgb('+d.color.join(',')+')';ctx.fill();}ctx.restore();}
  }
 }
