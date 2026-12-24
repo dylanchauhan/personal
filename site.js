@@ -151,15 +151,15 @@ function animateTars(now){
   const envelope=smooth(0,.12,p)*(1-smooth(.88,1,p));
   const phase=p*6*Math.PI;
   const swing=Math.sin(phase)*envelope;
-  const spin=mode===2 ? 360*smooth(.12,.88,p) : 0;
+  const spin=mode===2 ? 360*smooth(0,1,p) : 0;
   const amplitudes=mode===0?[32,32,-32,-32]:mode===1?[38,-22,-22,38]:[0,0,0,0];
   tarsSlabs.forEach((slab,i)=>{
     const a=amplitudes[i]*swing;
-    const spread=mode===2?Math.sin(Math.PI*p)*envelope*(i-1.5)*3:0;
-    const tilt=mode===2?Math.sin(2*Math.PI*p)*envelope*(i-1.5)*12:0;
+    const spread=0;
+    const tilt=0;
     const lift=Math.abs(a)/32*3;
     slab.style.transform='translate3d('+spread+'px,'+(-lift)+'px,0) rotateX('+a+'deg) rotateZ('+tilt+'deg)';
   });
-  tarsRig.style.transform='rotateX(8deg) rotateY('+(18+spin+envelope*(mode===1?-28:mode===0?12:0))+'deg)';
+  tarsRig.style.transform='rotateX(8deg) rotateY('+(18+envelope*(mode===1?-28:mode===0?12:0))+'deg) rotateZ('+spin+'deg)';
   tarsBob.style.transform='translateY('+(-2*Math.abs(swing))+'px)';
 }
