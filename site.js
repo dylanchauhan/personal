@@ -92,8 +92,8 @@ function draw() {
   }
   if(journey?.returning) body.style.setProperty('--return-ui',String(smooth(.70,1,t)));
   drawOrbit(width, height, t, capture);
-  if(journey && !journey.returning && !journey.revealing && t<.78){
-    const a=(.7+4.8*capture)*(1-smooth(0,.78,t));
+  if(journey && !journey.returning && !journey.revealing && t<.923){
+    const a=(.7+4.8*capture)*(1-smooth(0,.923,t));
     const q=performance.now()/1000;
     body.style.setProperty('--shake-x', (a*(.65*Math.sin(q*41)+.35*Math.sin(q*73)))+'px');
     body.style.setProperty('--shake-y', (a*(.65*Math.cos(q*37)+.35*Math.sin(q*61)))+'px');
