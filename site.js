@@ -90,12 +90,22 @@ function draw() {
     }
   }
   drawOrbit(width, height, t, capture);
+  if(journey && !journey.returning && !journey.revealing && t<.97){
+    const a=(.7+4.8*capture+3*t)*(1-smooth(.84,.97,t));
+    const q=performance.now()/1000;
+    body.style.setProperty('--shake-x', (a*(.65*Math.sin(q*41)+.35*Math.sin(q*73)))+'px');
+    body.style.setProperty('--shake-y', (a*(.65*Math.cos(q*37)+.35*Math.sin(q*61)))+'px');
+    body.style.setProperty('--shake-r', (a*.035*Math.sin(q*29))+'deg');
+  } else {
+    for(const k of ['--shake-x','--shake-y','--shake-r']) body.style.removeProperty(k);
+  }
   if (journey && !journey.returning && t >= .97) finishJourney();
   else if (journey && journey.returning && t === 1) finishJourney();
 }
 function animate(now) {
-  elapsed += Math.max(0, Math.min(100, now - last)) / 1000;
+  elapsed += Math.max(0, now - last) / 1000;
   last = now;
+  animateTars(now);
   draw();
   frame = requestAnimationFrame(animate);
 }
@@ -127,3 +137,21 @@ for (const image of Object.values(plates)) image.onload = draw;
 craft.onload = draw;
 if (portrait.decode) portrait.decode().catch(() => {});
 update();
+
+// Reference clips each run 1.56s. Alternate the paired gait and the split gait.
+function animateTars(now){
+  if(reduced)return;
+  const cycle=(now/1000)%3.12, split=cycle>=1.56;
+  const p=(cycle%1.56)/1.56;
+  const swing=Math.cos(p*2*Math.PI);
+  const rig=document.querySelector('.tars-rig');
+  const slabs=rig.querySelectorAll('.slab');
+  const angles=split?[32,-24,-24,32]:[29,29,-29,-29];
+  slabs.forEach((slab,i)=>{
+    const a=angles[i]*swing;
+    const lift=Math.abs(a)/32*3;
+    slab.style.transform='translateY('+(-lift)+'px) rotateX('+a+'deg)';
+  });
+  rig.style.transform='rotateX(8deg) rotateY('+(split?-27:18)+'deg)';
+  document.querySelector('.tars-bob').style.transform='translateY('+(-2*Math.abs(swing))+'px)';
+}

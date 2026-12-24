@@ -26,14 +26,14 @@ svg {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; 
 .outside .entrance {display:block; text-align:center}
 .destination,#fall {position:absolute; left:50%; transform:translateX(-50%)}
 .destination,#fall {text-transform:uppercase; letter-spacing:.18em}
-.destination {top:max(82px,12%); font-size:clamp(34.5px,4.7196vw,91.08px); white-space:nowrap; letter-spacing:.23em; text-indent:.23em; text-shadow:0 0 24px #ffdb9c55}
+.destination {top:max(82px,12%); font-size:clamp(32.775px,4.48362vw,86.526px); white-space:nowrap; letter-spacing:.23em; text-indent:.23em; text-shadow:0 0 24px #ffdb9c55}
 #fall {top:auto; bottom:8%; height:auto; width:auto; display:flex; justify-content:center; align-items:end}
 #fall span {display:flex; align-items:center; gap:16px; background:linear-gradient(125deg,#221e18ed,#090a0ee6); color:#ffebd2; border:1px solid #ffe3bb92; padding:15px 28px 15px 34px; font-size:clamp(14px,1.05vw,22px); letter-spacing:.24em; white-space:nowrap; border-radius:100px; box-shadow:0 0 36px #ffae451f,inset 0 1px 7px #ffe4c023; transition:box-shadow .3s,transform .3s}
 #fall span:before,#fall span:after {content:""; position:absolute; width:min(12vw,150px); height:1px; background:linear-gradient(90deg,transparent,#ffdeab88); right:calc(100% + 16px); opacity:0; transition:opacity .16s ease}
 #fall span {position:relative}
 #fall span:after {left:calc(100% + 16px); transform:rotate(180deg)}
 #fall:hover span,#fall:focus-visible span,.hole-hover #fall span {color:#fff4e4; border-color:#ffe6c0; background:linear-gradient(125deg,#2e2820f0,#141210f0); box-shadow:0 0 34px #ffb24a42,0 0 16px #ffd27a40,inset 0 0 12px #ffe2a84a}
-#fall:hover span:before,#fall:hover span:after,#fall:focus-visible span:before,#fall:focus-visible span:after,.hole-hover #fall span:before,.hole-hover #fall span:after {opacity:1}
+.hole-hover #fall span:before,.hole-hover #fall span:after {opacity:1}
 .falling .destination,.falling #fall,.returning article,.returning .craft-stage {opacity:0; pointer-events:none; transition:opacity .32s}
 article {
   position:absolute;
@@ -884,7 +884,7 @@ h1:focus {outline:none}
   #fall {top:auto; bottom:8%; height:auto; width:auto}
 }
 @media(max-width:540px) {
-  .destination {font-size:clamp(41.4px,12.5856vw,56.58px); letter-spacing:.02em; text-indent:.02em}
+  .destination {font-size:clamp(39.33px,11.95632vw,53.751px); letter-spacing:.02em; text-indent:.02em}
   .place,.copyright,.credit {font-size:11px}
   .craft-stage {margin:10px auto 2px}
   #portrait {
@@ -935,3 +935,10 @@ h1:focus {outline:none}
 @keyframes tars-rise {0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes tars-view {0%,50%,100%{transform:rotateX(8deg) rotateY(18deg)}25%{transform:rotateX(8deg) rotateY(30deg)}75%{transform:rotateX(8deg) rotateY(-22deg)}}
 @media(max-width:540px){.tars{margin-top:-26px}.tars .call{font-size:6px}}
+
+#fall:hover span:before,#fall:hover span:after,#fall:focus-visible span:before,#fall:focus-visible span:after {opacity:0}
+@media(prefers-reduced-motion:no-preference){
+body.falling:not(.veiled) {transform:translate3d(var(--shake-x,0px),var(--shake-y,0px),0) rotate(var(--shake-r,0deg));transform-origin:50% 50%}
+.tars .s1,.tars .s2,.tars .s3,.tars .s4 {animation:none}
+.tars-bob,.tars-rig {animation:none}
+}

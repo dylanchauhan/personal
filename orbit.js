@@ -68,6 +68,7 @@ void main() {
     float edge=(1.-smoothstep(.335,.456,abs(p.x)))*(1.-smoothstep(.213,.257,abs(p.y)));
     float doppler=1.-.46*p.x+.099*sin(phase*6.283+clock*1.56);
     plasma*=edge*doppler*(.972+detail*1.13+.42*dive);
+    plasma*=1.+.09*sin(clock*3.8+radial*32.-phase*9.);
     plasma*=mix(vec3(1.05,.96,.88),vec3(1.05,1.08,1.15),dive);
     float ring = abs(length(p-vec2(0,.003))-.133);
     float sharp = max(.00023,.62/width);
@@ -290,7 +291,7 @@ function drawOrbit(w,h,t,capture=0) {
     const plunge=smooth(.02,.94,t);
     dive=plunge;
     angle+=plunge*1.08;
-    width*=1+2.4*plunge+42*plunge**5;
+    width*=1+2.4*plunge+42*plunge**9;
     x+=(w*.5-x)*plunge;
     y+=(h*.5-y)*plunge;
     // Only after the frame is already black, finish the cut to pure black.
