@@ -48,12 +48,12 @@ function render(now){
  for(let i=0;i<4;i++){
   const x=(i-1.5)*.82;
   const amp=mode===0?[.72,0,0,-.72][i]:mode===1?[.88,-.16,-.16,-.88][i]:0;
-  const a=amp*swing;
+  const a=mode===0?(i===0?.86*Math.max(0,stride):i===3?-.86*Math.max(0,-stride):.10*stride)*blend:amp*swing;
   // Four independent rigid links with center hinges; tumble opens into a radial cross.
-  const radial=mode===2?[1.18,0,0,-1.18][i]*open:0;
+  const radial=mode===2?[1.32,-.68,.68,-1.32][i]*open:0;
   const outer=i===0||i===3;
   const step=outer?Math.max(0,stride*(i===0?1:-1))*blend:0;
-  const center=[x,-(mode===2?0:lift*.10)-step*.22,mode===2?0:Math.sin(a)*.48];
+  const center=[x,-(mode===2?0:lift*.10)-step*.22,mode===2?[.24,-.38,.38,-.24][i]*open:Math.sin(a)*.48];
   const local=v=>add(rx(v,a+radial),center);
   const X=.395,Y=2.65,Z=.36;
   const verts=[[-X,-Y,-Z],[X,-Y,-Z],[X,Y,-Z],[-X,Y,-Z],[-X,-Y,Z],[X,-Y,Z],[X,Y,Z],[-X,Y,Z]].map(local);
