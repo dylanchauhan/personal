@@ -33,12 +33,15 @@ function render(now){
  const yaw=.30;
  const global=v=>ry(rx(rz(v,spin),.12),yaw);
  const polys=[];
+ let front=null;
  const project=v=>{const k=Math.min(w/5.5,h/7.1)*12/(12-v[2]);return [w/2+v[0]*k,h/2+v[1]*k]};
  function poly(points,color,detail=false){
   const v=points.map(global),n=normalize(cross(sub(v[1],v[0]),sub(v[2],v[0])));
   if(n[2]<=0)return;
   const shade=detail?1:.34+.58*Math.max(0,dot(n,light))+.22*Math.pow(Math.max(0,dot(n,normalize([-1,-2,5]))),8);
-  polys.push({v,z:v.reduce((s,q)=>s+q[2],0)/v.length,color:color.map(x=>Math.min(255,Math.round(x*shade))),detail});
+  const item={v,z:v.reduce((s,q)=>s+q[2],0)/v.length,color:color.map(x=>Math.min(255,Math.round(x*shade))),detail,decals:[]};
+  if(detail){if(front)front.decals.push(item);return;}
+  polys.push(item);return item;
  }
  for(let i=0;i<4;i++){
   const x=(i-1.5)*.82;
@@ -46,11 +49,12 @@ function render(now){
   const a=amp*swing;
   // Four independent rigid links with center hinges; tumble opens into a radial cross.
   const radial=mode===2?(i-1.5)*pi/2*open:0;
-  const center=[x*(1-open),-Math.abs(a)*.17,0];
+  const center=[x*(1-open),-Math.abs(a)*.17,mode===2?(i-1.5)*.76*open:0];
   const local=v=>add(rz(rx(v,a),radial),center);
   const X=.395,Y=2.65,Z=.36;
   const verts=[[-X,-Y,-Z],[X,-Y,-Z],[X,Y,-Z],[-X,Y,-Z],[-X,-Y,Z],[X,-Y,Z],[X,Y,Z],[-X,Y,Z]].map(local);
-  faces.forEach((f,j)=>poly(f.map(k=>verts[k]),j===1?[194,195,197]:[139,141,145]));
+  front=null;
+  faces.forEach((f,j)=>{const face=poly(f.map(k=>verts[k]),j===1?[194,195,197]:[139,141,145]);if(j===1)front=face;});
   const panel=(x0,y0,x1,y1,color,z=.366)=>poly([[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]].map(local),color,true);
   for(const y of [-1.95,-1.12,.2,1.32,2.05])panel(-X,y,X,y+.018,[95,99,105]);
   for(let j=0;j<18;j++){const xx=-.37+j*.041;panel(xx,-2.63,xx+.006,2.63,[155+(j%4)*8,157+(j%4)*8,160+(j%4)*8],.361);}
@@ -69,7 +73,9 @@ function render(now){
   }
  }
  polys.sort((a,b)=>a.z-b.z);
- for(const f of polys){ctx.beginPath();f.v.forEach((v,i)=>{const q=project(v);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();if(f.detail){ctx.fillStyle='rgb('+f.color.join(',')+')';}else{const q=f.v.map(project),xs=q.map(v=>v[0]),ys=q.map(v=>v[1]);const g=ctx.createLinearGradient(Math.min(...xs),Math.min(...ys),Math.max(...xs)+.01,Math.max(...ys)+.01);for(const [at,k] of [[0,.72],[.18,1.16],[.42,.91],[.65,1.24],[1,.75]])g.addColorStop(at,'rgb('+f.color.map(v=>Math.min(255,Math.round(v*k))).join(',')+')');ctx.fillStyle=g;}ctx.fill();}
+ for(const f of polys){ctx.beginPath();f.v.forEach((v,i)=>{const q=project(v);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();if(f.detail){ctx.fillStyle='rgb('+f.color.join(',')+')';}else{const q=f.v.map(project),xs=q.map(v=>v[0]),ys=q.map(v=>v[1]);const g=ctx.createLinearGradient(Math.min(...xs),Math.min(...ys),Math.max(...xs)+.01,Math.max(...ys)+.01);for(const [at,k] of [[0,.72],[.18,1.16],[.42,.91],[.65,1.24],[1,.75]])g.addColorStop(at,'rgb('+f.color.map(v=>Math.min(255,Math.round(v*k))).join(',')+')');ctx.fillStyle=g;}ctx.fill();
+ if(f.decals.length){ctx.save();ctx.clip();for(const d of f.decals){ctx.beginPath();d.v.forEach((v,i)=>{const q=project(v);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();ctx.fillStyle='rgb('+d.color.join(',')+')';ctx.fill();}ctx.restore();}
+ }
 }
 requestAnimationFrame(render);
 })();
