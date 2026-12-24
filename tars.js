@@ -28,10 +28,10 @@ function render(now){
  // Two locomotion clips and a four-arm tumbling clip, blended at neutral endpoints.
  const mode=Math.floor(time/4),p=(time%4)/4,blend=ease(p/.16)*ease((1-p)/.16);
  const phase=p*4*pi, swing=Math.sin(phase)*blend;
- const spin=mode===2?2*pi*ease(p):0;
+ const spin=mode===2?2*pi*(p-Math.sin(2*pi*p)/(2*pi)):0;
  const open=mode===2?Math.sin(pi*p)**2:0;
- const yaw=.30;
- const global=v=>rx(ry(v,yaw),.12-spin);
+ const yaw=0;
+ const global=v=>rx(v,.12+spin);
  const polys=[];
  let front=null;
  const project=v=>{const k=Math.min(w/5.5,h/7.1)*12/(12-v[2]);return [w/2+v[0]*k,h/2+v[1]*k]};
@@ -48,7 +48,7 @@ function render(now){
   const amp=mode===0?[.58,0,0,-.58][i]:mode===1?[.78,-.22,-.22,-.78][i]:0;
   const a=amp*swing;
   // Four independent rigid links with center hinges; tumble opens into a radial cross.
-  const radial=mode===2?[.85,0,0,-.85][i]*open:0;
+  const radial=mode===2?[.48,0,0,-.48][i]*open:0;
   const center=[x,-Math.abs(a)*.17,0];
   const local=v=>add(rx(v,a+radial),center);
   const X=.395,Y=2.65,Z=.36;
