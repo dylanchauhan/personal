@@ -947,3 +947,6 @@ body.falling:not(.veiled) {transform:translate3d(var(--shake-x,0px),var(--shake-
 .tars .slab {transform-origin:50% 50%; backface-visibility:visible}
 .tars .rear {position:absolute;inset:0;transform:translateZ(-8px) rotateY(180deg);background:linear-gradient(90deg,#68686d,#a6a6aa 45%,#77777b);box-shadow:inset 0 0 0 .5px #555;backface-visibility:hidden}
 @media(max-width:540px){.tars .rear{transform:translateZ(-6px) rotateY(180deg)}}
+
+#tars-model {display:block;width:100%;height:100%;overflow:visible}
+.tars {perspective:none}

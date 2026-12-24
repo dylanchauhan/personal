@@ -7,10 +7,11 @@
   <meta name="description" content="Dylan Chauhan — physics and computer science at UC Berkeley. Reinforcement learning, space, defense, and startups.">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="favicon.png" sizes="64x64" type="image/png">
-  <link rel="stylesheet" href="style.css?v=20261224f">
+  <link rel="stylesheet" href="style.css?v=20261224g">
   <link rel="author" href="CREDITS.md" title="Visual credits">
-  <script src="orbit.js?v=20261224f" defer></script>
-  <script src="site.js?v=20261224f" defer></script>
+  <script src="orbit.js?v=20261224g" defer></script>
+  <script src="site.js?v=20261224g" defer></script>
+  <script src="tars.js?v=20261224g" defer></script>
 </head>
 <body class="orbit outside">
   <main>
@@ -44,32 +45,9 @@
   </main>
   <p class="place">San Francisco, CA</p>
   <div class="crew" aria-hidden="true">
-    <div class="tars">
-      <div class="tars-bob">
-      <div class="tars-rig">
-        <div class="slab s1"><span class="rear"></span><span class="lip"></span><span class="sole"></span><span class="seam"></span></div>
-        <div class="slab s2 face">
-          <span class="rear"></span><span class="lip"></span>
-          <span class="sole"></span>
-          <span class="screen"></span>
-          <span class="call"><b>T</b><b>A</b><b>R</b><b>S</b></span>
-          <span class="dots"></span>
-          <span class="panel"></span>
-          <span class="seam"></span>
-        </div>
-        <div class="slab s3 face bars">
-          <span class="rear"></span><span class="lip"></span>
-          <span class="sole"></span>
-          <span class="screen"></span>
-          <span class="panel"></span>
-          <span class="seam"></span>
-        </div>
-        <div class="slab s4"><span class="rear"></span><span class="lip"></span><span class="sole"></span><span class="seam"></span></div>
-      </div>
-      </div>
-    </div>
+    <div class="tars"><canvas id="tars-model" aria-hidden="true"></canvas></div>
   </div>
-  <p class="credit">Inspired by Interstellar</p>
+    <p class="credit">Inspired by Interstellar</p>
   <p class="copyright">2026</p>
   <div id="veil" aria-hidden="true"></div>
 </body>

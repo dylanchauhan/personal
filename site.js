@@ -105,7 +105,6 @@ function draw() {
 function animate(now) {
   elapsed += Math.max(0, now - last) / 1000;
   last = now;
-  animateTars(now);
   draw();
   frame = requestAnimationFrame(animate);
 }
@@ -138,28 +137,3 @@ craft.onload = draw;
 if (portrait.decode) portrait.decode().catch(() => {});
 update();
 
-// Three reference motions: paired walk, split walk, and spin.
-// Each segment begins and ends in the same neutral pose for continuous blending.
-const tarsRig=document.querySelector('.tars-rig');
-const tarsSlabs=Array.from(tarsRig.querySelectorAll('.slab'));
-const tarsBob=document.querySelector('.tars-bob');
-function animateTars(now){
-  if(reduced || location.hash!=='#about')return;
-  const time=(now/1000)%15;
-  const mode=Math.floor(time/5);
-  const p=(time%5)/5;
-  const envelope=smooth(0,.12,p)*(1-smooth(.88,1,p));
-  const phase=p*6*Math.PI;
-  const swing=Math.sin(phase)*envelope;
-  const spin=mode===2 ? 360*smooth(0,1,p) : 0;
-  const amplitudes=mode===0?[32,32,-32,-32]:mode===1?[38,-22,-22,38]:[0,0,0,0];
-  tarsSlabs.forEach((slab,i)=>{
-    const a=amplitudes[i]*swing;
-    const spread=0;
-    const tilt=0;
-    const lift=Math.abs(a)/32*3;
-    slab.style.transform='translate3d('+spread+'px,'+(-lift)+'px,0) rotateX('+a+'deg) rotateZ('+tilt+'deg)';
-  });
-  tarsRig.style.transform='rotateX(8deg) rotateY('+(18+envelope*(mode===1?-28:mode===0?12:0))+'deg) rotateZ('+spin+'deg)';
-  tarsBob.style.transform='translateY('+(-2*Math.abs(swing))+'px)';
-}
