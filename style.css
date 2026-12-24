@@ -175,29 +175,29 @@ h1:focus {outline:none}
   transform-style:preserve-3d;
   transform-origin:50% 50%;
   background:
-    linear-gradient(#3a3a3a, #3a3a3a) 0 9% / 100% 1px no-repeat,
-    linear-gradient(#343434, #343434) 0 24% / 100% 1px no-repeat,
-    linear-gradient(#303030, #303030) 0 41% / 100% 1px no-repeat,
-    linear-gradient(#2c2c2c, #2c2c2c) 0 56% / 100% 1px no-repeat,
-    linear-gradient(#2a2a2a, #2a2a2a) 0 73% / 100% 1px no-repeat,
-    linear-gradient(#282828, #282828) 0 88% / 100% 1px no-repeat,
-    repeating-linear-gradient(90deg, #ffffff10 0 1px, #00000022 1px 2px, transparent 2px 3px),
-    linear-gradient(90deg, transparent 48%, #2c2c2c 49% 51%, transparent 52%),
-    linear-gradient(180deg, #585858 0%, #545454 18%, #505050 48%, #4c4c4c 78%, #484848 100%);
+    linear-gradient(#575757, #575757) 0 9% / 100% 1px no-repeat,
+    linear-gradient(#4e4e4e, #4e4e4e) 0 24% / 100% 1px no-repeat,
+    linear-gradient(#484848, #484848) 0 41% / 100% 1px no-repeat,
+    linear-gradient(#424242, #424242) 0 56% / 100% 1px no-repeat,
+    linear-gradient(#3f3f3f, #3f3f3f) 0 73% / 100% 1px no-repeat,
+    linear-gradient(#3c3c3c, #3c3c3c) 0 88% / 100% 1px no-repeat,
+
+
+    linear-gradient(180deg, #848484 0%, #7e7e7e 18%, #787878 48%, #727272 78%, #6c6c6c 100%);
 }
 .tars .face {
   top:7%;
   height:90%;
   background:
-    linear-gradient(#6a6a6a, #6a6a6a) 0 8% / 100% 1px no-repeat,
-    linear-gradient(#666666, #666666) 0 22% / 100% 1px no-repeat,
-    linear-gradient(#626262, #626262) 0 40% / 100% 1px no-repeat,
-    linear-gradient(#5e5e5e, #5e5e5e) 0 55% / 100% 1px no-repeat,
-    linear-gradient(#5a5a5a, #5a5a5a) 0 73% / 100% 1px no-repeat,
-    linear-gradient(#565656, #565656) 0 90% / 100% 1px no-repeat,
-    linear-gradient(90deg, transparent 48%, #4a4a4a 49% 51%, transparent 52%),
-    repeating-linear-gradient(90deg, #ffffff12 0 1px, #00000016 1px 2px, transparent 2px 3px),
-    linear-gradient(180deg, #727272 0%, #6c6c6c 16%, #666666 46%, #606060 76%, #5a5a5a 100%);
+    linear-gradient(#9f9f9f, #9f9f9f) 0 8% / 100% 1px no-repeat,
+    linear-gradient(#999999, #999999) 0 22% / 100% 1px no-repeat,
+    linear-gradient(#939393, #939393) 0 40% / 100% 1px no-repeat,
+    linear-gradient(#8d8d8d, #8d8d8d) 0 55% / 100% 1px no-repeat,
+    linear-gradient(#878787, #878787) 0 73% / 100% 1px no-repeat,
+    linear-gradient(#818181, #818181) 0 90% / 100% 1px no-repeat,
+
+
+    linear-gradient(180deg, #ababab 0%, #a2a2a2 16%, #999999 46%, #909090 76%, #878787 100%);
 }
 .tars .s1 {left:0; animation:tars-s1 12s linear infinite}
 .tars .s2 {left:25%; animation:tars-s2 12s linear infinite}
@@ -207,7 +207,7 @@ h1:focus {outline:none}
 .tars .slab:after,
 .tars .lip {
   position:absolute;
-  background:#4a4a4a;
+  background:#6f6f6f;
 }
 .tars .slab:before,
 .tars .slab:after {content:""}
@@ -219,10 +219,10 @@ h1:focus {outline:none}
   transform-origin:0 50%;
   transform:rotateY(90deg);
   background:
-    linear-gradient(#3a3a3a, #3a3a3a) 0 24% / 100% 1px no-repeat,
-    linear-gradient(#3a3a3a, #3a3a3a) 0 56% / 100% 1px no-repeat,
-    linear-gradient(#3a3a3a, #3a3a3a) 0 88% / 100% 1px no-repeat,
-    linear-gradient(90deg, #6a6a6a, #3f3f3f);
+    linear-gradient(#575757, #575757) 0 24% / 100% 1px no-repeat,
+    linear-gradient(#575757, #575757) 0 56% / 100% 1px no-repeat,
+    linear-gradient(#575757, #575757) 0 88% / 100% 1px no-repeat,
+    linear-gradient(90deg, #9f9f9f, #5f5f5f);
 }
 .tars .lip {
   top:0;
@@ -232,10 +232,10 @@ h1:focus {outline:none}
   transform-origin:100% 50%;
   transform:rotateY(-90deg);
   background:
-    linear-gradient(#3a3a3a, #3a3a3a) 0 24% / 100% 1px no-repeat,
-    linear-gradient(#3a3a3a, #3a3a3a) 0 56% / 100% 1px no-repeat,
-    linear-gradient(#3a3a3a, #3a3a3a) 0 88% / 100% 1px no-repeat,
-    linear-gradient(90deg, #3f3f3f, #666666);
+    linear-gradient(#575757, #575757) 0 24% / 100% 1px no-repeat,
+    linear-gradient(#575757, #575757) 0 56% / 100% 1px no-repeat,
+    linear-gradient(#575757, #575757) 0 88% / 100% 1px no-repeat,
+    linear-gradient(90deg, #5f5f5f, #999999);
 }
 .tars .slab:after {
   left:0;
@@ -244,9 +244,9 @@ h1:focus {outline:none}
   height:8px;
   transform-origin:50% 100%;
   transform:rotateX(90deg);
-  background:linear-gradient(#8d8d8d, #5c5c5c);
+  background:linear-gradient(#d4d4d4, #8a8a8a);
 }
-.tars .face:after {background:linear-gradient(#848484, #626262)}
+.tars .face:after {background:linear-gradient(#c6c6c6, #939393)}
 .tars .sole {
   position:absolute;
   left:0;
@@ -255,7 +255,7 @@ h1:focus {outline:none}
   height:8px;
   transform-origin:50% 0;
   transform:rotateX(-90deg);
-  background:linear-gradient(#3a3a3a, #555555);
+  background:linear-gradient(#575757, #808080);
 }
 .tars .seam {
   position:absolute;
@@ -263,7 +263,7 @@ h1:focus {outline:none}
   right:18%;
   bottom:7%;
   height:6%;
-  border:1px solid #3a3a3a;
+  border:1px solid #575757;
   box-shadow:inset 0 0 0 1px #8a8a8a55;
   pointer-events:none;
 }
@@ -272,7 +272,7 @@ h1:focus {outline:none}
   right:22%;
   bottom:3%;
   height:5%;
-  border-color:#4a4a4a;
+  border-color:#6f6f6f;
 }
 .tars .screen {
   position:absolute;
@@ -340,7 +340,7 @@ h1:focus {outline:none}
   top:56%;
   height:17%;
   background:#171717;
-  box-shadow:inset 0 0 0 1px #2a2a2a;
+  box-shadow:inset 0 0 0 1px #3f3f3f;
 }
 .tars .face:not(.bars) .panel {left:0; right:0}
 .tars .bars .panel {left:0; right:0}

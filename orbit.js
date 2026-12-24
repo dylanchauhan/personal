@@ -91,10 +91,8 @@ void main() {
 
 const spaceCanvas=document.querySelector('#space');
 const craft=document.createElement('img');
-// The orbiting Endurance stays whole. The ranger is part of that image
-// until the click removes that same piece and flies it into the hole.
+// Keep the entire Endurance and its docked Ranger together.
 const dockedShip='ship.webp?v=dock1';
-const openShip='ship-orbit.webp?v=hub6';
 craft.src=dockedShip;
 craft.alt='';
 craft.className='craft';
@@ -103,16 +101,6 @@ const foreCanvas=document.createElement('canvas');
 foreCanvas.id='fore';
 foreCanvas.setAttribute('aria-hidden','true');
 craft.after(foreCanvas);
-const ranger=document.createElement('img');
-ranger.src='ranger.webp?v=cut4';
-ranger.alt='';
-ranger.className='ranger';
-ranger.hidden=true;
-foreCanvas.after(ranger);
-const dockedPlate=new Image();
-dockedPlate.src=dockedShip;
-const openPlate=new Image();
-openPlate.src=openShip;
 const grainSeed=new Uint8Array(512*512*2);
 for(let i=0;i<grainSeed.length;i++) grainSeed[i]=Math.random()*256;
 let holeTarget=null;
@@ -242,89 +230,33 @@ function smooth(a,b,v) {
   return t*t*(3-2*t);
 }
 
-function orbitShip(w,h,x,y,width,angle,approach) {
+function orbitShip(w,h,x,y,width,angle,approach,capture=0) {
   // Keep the projected ellipse beyond even the outermost luminous dust.
   // Solve Kepler's equation so angular velocity peaks at the near pass.
   const narrow=w<1.42*h;
   const e=narrow?.035:.09;
-  const mean=3.34+elapsed*.36+approach**2*3.2;
+  const mean=3.34+elapsed*.36+approach**2*3.2+2.6*capture**2;
   let a=mean;
   for(let i=0;i<3;i++) a-=(a-e*Math.sin(a)-mean)/(1-e*Math.cos(a));
   const depth=Math.sin(a);
   const diameter=Math.min(285,Math.max(50,width*.146))*(1+.14*depth)*.9;
   const major=Math.min(w*.405,width*.62);
   const minor=Math.min(h*.252,width*.32);
-  const dx=major*(Math.cos(a)-e), dy=minor*depth;
+  const radius=1-capture**1.65;
+  const dx=major*(Math.cos(a)-e)*radius, dy=minor*depth*radius;
   const bank=angle*.76;
   const px=x+dx*Math.cos(bank)-dy*Math.sin(bank);
   const py=y+dy*Math.cos(bank)+dx*Math.sin(bank);
-  craft.style.opacity=1-smooth(.02,.4,approach);
+  const size=diameter*(1-.88*smooth(.55,1,capture));
+  craft.style.opacity=(1-smooth(.76,1,capture))*(1-smooth(.02,.4,approach));
   const scaleX=.88+.11*Math.cos(a);
-  const rot=elapsed*.68;
-  craft.style.transform=`translate3d(${px}px,${py}px,0) scale(${diameter/256}) scaleX(${scaleX}) rotate(${rot}rad)`;
-  shipPose={x:px, y:py, half:diameter/2, scaleX, rot};
+  const rot=elapsed*.68+capture**2*2.2;
+  craft.style.transform=`translate3d(${px}px,${py}px,0) scale(${size/256}) scaleX(${scaleX}) rotate(${rot}rad)`;
+  shipPose={x:px, y:py, half:size/2, scaleX, rot};
   return depth;
 }
 
-function shipLocal(imgX, imgY) {
-  // ship-orbit.webp is 2048px and the craft element is drawn at 256px.
-  // Match the craft transform: rotate in the ship plane, then squash X.
-  const lx=(imgX-1024)*(256/2048);
-  const ly=(imgY-1024)*(256/2048);
-  const scale=shipPose.half*2/256;
-  const c=Math.cos(shipPose.rot), s=Math.sin(shipPose.rot);
-  const rx=lx*c-ly*s;
-  const ry=lx*s+ly*c;
-  return {x:shipPose.x+rx*scale*shipPose.scaleX, y:shipPose.y+ry*scale};
-}
-
-function showCraft(open) {
-  const plate=open ? openPlate : dockedPlate;
-  const file=open ? openShip : dockedShip;
-  if(!plate.complete || !plate.naturalWidth) return false;
-  if(!(craft.currentSrc||craft.src).includes(file)) craft.src=file;
-  return craft.complete && craft.naturalWidth>0 && (craft.currentSrc||craft.src).includes(file);
-}
-
-function placeRanger(holeX, holeY, detach, plunge) {
-  if(!shipPose || craft.hidden || !ranger.complete || !ranger.naturalWidth) {
-    ranger.hidden=true;
-    return;
-  }
-  ranger.hidden=false;
-  const ease=detach*detach*(3-2*detach);
-  // ranger.webp is the lander cut from ship.webp at crop (657,839) 402x237, nose pointing left.
-  const hub=shipLocal(858, 957.5);
-  const unit=(shipPose.half*2)/2048;
-  const dockW=402*unit;
-  const dockH=237*unit;
-  const flight=Math.max(2.8, 46/Math.max(dockH, 1));
-  const grow=1+(flight-1)*ease;
-  const shrink=1-.55*plunge;
-  const wide=dockW*grow*shrink;
-  const tall=dockH*grow*shrink;
-  const x=hub.x+(holeX-hub.x)*ease;
-  const y=hub.y+(holeY-hub.y)*ease;
-  const dockRot=shipPose.rot;
-  // At rotation 0 the cutout nose points left, which is angle PI.
-  const heading=Math.atan2(holeY-hub.y, holeX-hub.x)-Math.PI;
-  let turn=heading-dockRot;
-  while(turn>Math.PI) turn-=Math.PI*2;
-  while(turn<-Math.PI) turn+=Math.PI*2;
-  const rot=dockRot+turn*ease;
-  const squash=shipPose.scaleX+(1-shipPose.scaleX)*ease;
-  // The docked lander stays part of the ship. The foreground disk pass
-  // already covers both of them when the craft is on the far side.
-  const fade=plunge>.42 ? 1-smooth(.42,.78,plunge) : 1;
-  ranger.style.opacity=String(fade);
-  ranger.style.zIndex=detach>0 ? '3' : '1';
-  ranger.style.width=wide+'px';
-  ranger.style.height=tall+'px';
-  // Match the craft: rotate in the ship plane, then squash horizontally.
-  ranger.style.transform=`translate3d(${x-wide/2}px,${y-tall/2}px,0) scaleX(${squash}) rotate(${rot}rad)`;
-}
-
-function drawOrbit(w,h,t,detach=0) {
+function drawOrbit(w,h,t,capture=0) {
   // naturalWidth is set before the JPEG finishes decoding. Uploading then
   // fails with INVALID_VALUE and leaves the accretion texture black.
   if(!plates.lens.complete || !plates.lens.naturalWidth || !plates.deepfield.complete || !plates.deepfield.naturalWidth) return;
@@ -373,22 +305,13 @@ function drawOrbit(w,h,t,detach=0) {
   craft.hidden=outside<.99;
   foreCanvas.hidden=craft.hidden;
   if(!craft.hidden) {
-    // Keep the ranger inside the Endurance image until the plunge removes it.
     const leaving=!!journey && !returning;
-    const opened=leaving && showCraft(true);
-    if(!leaving) showCraft(false);
-    const depth=orbitShip(w,h,x,y,full,angle,returning?1-t:t);
-    // Far side of the orbit: redraw the disk over the ship so the near glow
-    // covers the craft while the ship stays in frame above the hole.
-    const cover=smooth(-.16,.04,-depth);
+    const depth=orbitShip(w,h,x,y,full,angle,returning?1-t:t,leaving?capture:0);
+    const cover=.60*smooth(-.16,.04,-depth)*(1-smooth(.76,1,capture))*(1-smooth(.02,.4,t));
     foreCanvas.style.opacity=String(cover);
     if(foreGpu && cover>.01) foreGpu(w,h,x,y,width,angle,dive,fade);
-    if(opened) placeRanger(x,y,detach,t);
-    else ranger.hidden=true;
   } else {
     foreCanvas.style.opacity='0';
-    ranger.hidden=true;
-    showCraft(false);
   }
 }
 

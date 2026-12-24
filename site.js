@@ -13,7 +13,7 @@ function travel(destination) {
   }
   if (journey) return;
   const returning = destination === '#orbit';
-  journey = {destination, returning, start: performance.now(), duration: returning ? 3.4 : 7.4, revealing: false};
+  journey = {destination, returning, start: performance.now(), duration: returning ? 3.4 : 8.4, revealing: false};
   body.classList.add(returning ? 'returning' : 'falling');
   document.querySelector(returning ? 'article' : '.entrance').inert = true;
   draw();
@@ -79,17 +79,17 @@ function resize() {
 }
 function draw() {
   let t = 0;
-  let detach = 0;
+  let capture = 0;
   if (journey) {
     const sec = (performance.now() - journey.start) / 1000;
     if (journey.returning) t = Math.min(1, sec / journey.duration);
     else {
-      // Two seconds for the ranger to leave the ring, then the camera falls in.
-      detach = Math.min(1, sec / 2);
-      t = sec <= 2 ? 0 : Math.min(1, (sec - 2) / 5.4);
+      // Capture the entire Endurance before the camera falls in.
+      capture = Math.min(1, sec / 3);
+      t = sec <= 3 ? 0 : Math.min(1, (sec - 3) / 5.4);
     }
   }
-  drawOrbit(width, height, t, detach);
+  drawOrbit(width, height, t, capture);
   if (journey && !journey.returning && t > .94) body.classList.add('veiled');
   if (journey && t === 1) finishJourney();
 }
@@ -125,8 +125,5 @@ window.onhashchange = () => {
 window.onresize = resize;
 for (const image of Object.values(plates)) image.onload = draw;
 craft.onload = draw;
-ranger.onload = draw;
-dockedPlate.onload = draw;
-openPlate.onload = draw;
 if (portrait.decode) portrait.decode().catch(() => {});
 update();
