@@ -72,7 +72,7 @@ h1:focus {outline:none}
   align-items:center;
   justify-content:center;
   width:fit-content;
-  margin-top:calc(min(46vw, 720px) * 0.04 - 16px);
+  margin-top:calc(min(46vw, 720px) * 0.04 - 48px);
   padding:9px 18px;
   border:1px solid #ffe3bb92;
   border-radius:100px;
@@ -871,7 +871,7 @@ h1:focus {outline:none}
     width:min(68vw,340px);
     height:min(68vw,340px);
   }
-  .escape {margin-top:calc(min(68vw, 340px) * 0.13 - 16px)}
+  .escape {margin-top:calc(min(68vw, 340px) * 0.13 - 48px)}
   .orbit:not(.outside) article {margin-top:0; margin-bottom:8px}
   body.orbit:not(.outside) {padding-bottom:40px}
   .crew {
@@ -942,3 +942,8 @@ body.falling:not(.veiled) {transform:translate3d(var(--shake-x,0px),var(--shake-
 .tars .s1,.tars .s2,.tars .s3,.tars .s4 {animation:none}
 .tars-bob,.tars-rig {animation:none}
 }
+
+/* Six-sided articulated columns, with rear faces and depth centered on the hinge. */
+.tars .slab {transform-origin:50% 50%; backface-visibility:visible}
+.tars .rear {position:absolute;inset:0;transform:translateZ(-8px) rotateY(180deg);background:linear-gradient(90deg,#68686d,#a6a6aa 45%,#77777b);box-shadow:inset 0 0 0 .5px #555;backface-visibility:hidden}
+@media(max-width:540px){.tars .rear{transform:translateZ(-6px) rotateY(180deg)}}

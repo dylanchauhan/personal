@@ -90,8 +90,8 @@ function draw() {
     }
   }
   drawOrbit(width, height, t, capture);
-  if(journey && !journey.returning && !journey.revealing && capture<1){
-    const a=(.7+4.8*capture)*(1-smooth(.88,1,capture));
+  if(journey && !journey.returning && !journey.revealing && t<.78){
+    const a=(.7+4.8*capture)*(1-smooth(0,.78,t));
     const q=performance.now()/1000;
     body.style.setProperty('--shake-x', (a*(.65*Math.sin(q*41)+.35*Math.sin(q*73)))+'px');
     body.style.setProperty('--shake-y', (a*(.65*Math.cos(q*37)+.35*Math.sin(q*61)))+'px');
@@ -138,20 +138,28 @@ craft.onload = draw;
 if (portrait.decode) portrait.decode().catch(() => {});
 update();
 
-// Reference clips each run 1.56s. Alternate the paired gait and the split gait.
+// Three reference motions: paired walk, split walk, and spin.
+// Each segment begins and ends in the same neutral pose for continuous blending.
+const tarsRig=document.querySelector('.tars-rig');
+const tarsSlabs=Array.from(tarsRig.querySelectorAll('.slab'));
+const tarsBob=document.querySelector('.tars-bob');
 function animateTars(now){
-  if(reduced)return;
-  const cycle=(now/1000)%3.12, split=cycle>=1.56;
-  const p=(cycle%1.56)/1.56;
-  const swing=Math.cos(p*2*Math.PI);
-  const rig=document.querySelector('.tars-rig');
-  const slabs=rig.querySelectorAll('.slab');
-  const angles=split?[32,-24,-24,32]:[29,29,-29,-29];
-  slabs.forEach((slab,i)=>{
-    const a=angles[i]*swing;
+  if(reduced || location.hash!=='#about')return;
+  const time=(now/1000)%15;
+  const mode=Math.floor(time/5);
+  const p=(time%5)/5;
+  const envelope=smooth(0,.12,p)*(1-smooth(.88,1,p));
+  const phase=p*6*Math.PI;
+  const swing=Math.sin(phase)*envelope;
+  const spin=mode===2 ? 360*smooth(.12,.88,p) : 0;
+  const amplitudes=mode===0?[32,32,-32,-32]:mode===1?[38,-22,-22,38]:[0,0,0,0];
+  tarsSlabs.forEach((slab,i)=>{
+    const a=amplitudes[i]*swing;
+    const spread=mode===2?Math.sin(Math.PI*p)*envelope*(i-1.5)*3:0;
+    const tilt=mode===2?Math.sin(2*Math.PI*p)*envelope*(i-1.5)*12:0;
     const lift=Math.abs(a)/32*3;
-    slab.style.transform='translateY('+(-lift)+'px) rotateX('+a+'deg)';
+    slab.style.transform='translate3d('+spread+'px,'+(-lift)+'px,0) rotateX('+a+'deg) rotateZ('+tilt+'deg)';
   });
-  rig.style.transform='rotateX(8deg) rotateY('+(split?-27:18)+'deg)';
-  document.querySelector('.tars-bob').style.transform='translateY('+(-2*Math.abs(swing))+'px)';
+  tarsRig.style.transform='rotateX(8deg) rotateY('+(18+spin+envelope*(mode===1?-28:mode===0?12:0))+'deg)';
+  tarsBob.style.transform='translateY('+(-2*Math.abs(swing))+'px)';
 }
