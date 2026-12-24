@@ -84,7 +84,8 @@ void main() {
   if (diskOnly>.5) {
     // The near disk sits in front, but the craft stays faintly visible through the glow.
     float glow=max(plasma.r,max(plasma.g,plasma.b));
-    float alpha=smoothstep(.006,.045,glow)*.62;
+    float upperArc=(1.-smoothstep(-.10,-.055,p.y))*smoothstep(.13,.17,r);
+    float alpha=smoothstep(.008,.10,glow)*.68*upperArc;
     if (shipPass>.5) alpha*=texture(ship, uv).a;
     color=vec4(col*fade, alpha);
   } else color=vec4(col*fade,1.);
@@ -130,7 +131,7 @@ void main() {
 let shipPose=null;
 let gpu, foreGpu;
 function initGPU(canvas, diskOnly) {
-  const gl=canvas.getContext('webgl2',{alpha:diskOnly,antialias:false,depth:false,stencil:false,premultipliedAlpha:false});
+  const gl=canvas.getContext('webgl2',{alpha:diskOnly,antialias:false,depth:false,stencil:false,premultipliedAlpha:diskOnly});
   if (!gl) return null;
   const program=gl.createProgram();
   for(const [type,source] of [[gl.VERTEX_SHADER,diskOnly?maskVertex:vertex],[gl.FRAGMENT_SHADER,fragment]]) {
@@ -172,7 +173,7 @@ function initGPU(canvas, diskOnly) {
   let shipUploaded='';
   if(diskOnly) {
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0,0,0,0);
     gl.activeTexture(gl.TEXTURE3);
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
@@ -308,7 +309,7 @@ function drawOrbit(w,h,t,capture=0) {
   if(!craft.hidden) {
     const leaving=!!journey && !returning;
     const depth=orbitShip(w,h,x,y,full,angle,returning?1-t:t,leaving?capture:0);
-    const cover=.60*smooth(-.16,.04,-depth)*(1-smooth(.76,1,capture))*(1-smooth(.02,.4,t));
+    const cover=smooth(.55,.88,-depth)*(1-smooth(.76,1,capture))*(1-smooth(.02,.4,t));
     foreCanvas.style.opacity=String(cover);
     if(foreGpu && cover>.01) foreGpu(w,h,x,y,width,angle,dive,fade);
   } else {
