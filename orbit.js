@@ -243,10 +243,10 @@ function orbitShip(w,h,x,y,width,angle,approach,capture=0) {
   const depth=Math.sin(a);
   const diameter=Math.min(285,Math.max(50,width*.146))*(1+.14*depth)*.9;
   const major=Math.min(w*.405,width*.62);
-  const minor=Math.min(h*.155,width*.19);
+  const minor=Math.min(h*.252,width*.32);
   const radius=1-capture**1.65;
   const dx=major*(Math.cos(a)-e)*radius, dy=minor*depth*radius;
-  const bank=angle;
+  const bank=angle*.76;
   const px=x+dx*Math.cos(bank)-dy*Math.sin(bank);
   const py=y+dy*Math.cos(bank)+dx*Math.sin(bank);
   const size=diameter*(1-.88*smooth(.55,1,capture));
