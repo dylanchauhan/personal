@@ -91,7 +91,11 @@ void main() {
 
 const spaceCanvas=document.querySelector('#space');
 const craft=document.createElement('img');
-craft.src='ship-orbit.webp?v=hub4';
+// The orbiting Endurance stays whole. The ranger is part of that image
+// until the click removes that same piece and flies it into the hole.
+const dockedShip='ship.webp?v=dock1';
+const openShip='ship-orbit.webp?v=hub6';
+craft.src=dockedShip;
 craft.alt='';
 craft.className='craft';
 spaceCanvas.after(craft);
@@ -100,10 +104,15 @@ foreCanvas.id='fore';
 foreCanvas.setAttribute('aria-hidden','true');
 craft.after(foreCanvas);
 const ranger=document.createElement('img');
-ranger.src='ranger.webp?v=cut3';
+ranger.src='ranger.webp?v=cut4';
 ranger.alt='';
 ranger.className='ranger';
+ranger.hidden=true;
 foreCanvas.after(ranger);
+const dockedPlate=new Image();
+dockedPlate.src=dockedShip;
+const openPlate=new Image();
+openPlate.src=openShip;
 const grainSeed=new Uint8Array(512*512*2);
 for(let i=0;i<grainSeed.length;i++) grainSeed[i]=Math.random()*256;
 let holeTarget=null;
@@ -171,7 +180,7 @@ function initGPU(canvas, diskOnly) {
   const uniforms=['size','center','clock','width','angle','dive','fade','diskOnly'].map(uniform);
   gl.uniform1f(uniforms[7], diskOnly?1:0);
   gl.uniform1f(uniform('shipPass'), diskOnly?1:0);
-  let shipUploaded=false;
+  let shipUploaded='';
   if(diskOnly) {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -199,9 +208,10 @@ function initGPU(canvas, diskOnly) {
       gl.clear(gl.COLOR_BUFFER_BIT);
       if(!shipPose || !craft.complete || !craft.naturalWidth) return;
       gl.activeTexture(gl.TEXTURE3);
-      if(!shipUploaded) {
+      const shipKey=craft.currentSrc||craft.src;
+      if(shipUploaded!==shipKey) {
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,craft);
-        shipUploaded=gl.getError()===gl.NO_ERROR;
+        shipUploaded=gl.getError()===gl.NO_ERROR ? shipKey : '';
         if(!shipUploaded) return;
       }
       const sx=gl.drawingBufferWidth/w, sy=gl.drawingBufferHeight/h;
@@ -258,16 +268,25 @@ function orbitShip(w,h,x,y,width,angle,approach) {
 
 function shipLocal(imgX, imgY) {
   // ship-orbit.webp is 2048px and the craft element is drawn at 256px.
+  // Match the craft transform: rotate in the ship plane, then squash X.
   const lx=(imgX-1024)*(256/2048);
   const ly=(imgY-1024)*(256/2048);
   const scale=shipPose.half*2/256;
   const c=Math.cos(shipPose.rot), s=Math.sin(shipPose.rot);
-  const x=lx*scale*shipPose.scaleX;
-  const y=ly*scale;
-  return {x:shipPose.x+c*x-s*y, y:shipPose.y+s*x+c*y};
+  const rx=lx*c-ly*s;
+  const ry=lx*s+ly*c;
+  return {x:shipPose.x+rx*scale*shipPose.scaleX, y:shipPose.y+ry*scale};
 }
 
-function placeRanger(holeX, holeY, detach, plunge, cover) {
+function showCraft(open) {
+  const plate=open ? openPlate : dockedPlate;
+  const file=open ? openShip : dockedShip;
+  if(!plate.complete || !plate.naturalWidth) return false;
+  if(!(craft.currentSrc||craft.src).includes(file)) craft.src=file;
+  return craft.complete && craft.naturalWidth>0 && (craft.currentSrc||craft.src).includes(file);
+}
+
+function placeRanger(holeX, holeY, detach, plunge) {
   if(!shipPose || craft.hidden || !ranger.complete || !ranger.naturalWidth) {
     ranger.hidden=true;
     return;
@@ -294,9 +313,10 @@ function placeRanger(holeX, holeY, detach, plunge, cover) {
   while(turn<-Math.PI) turn+=Math.PI*2;
   const rot=dockRot+turn*ease;
   const squash=shipPose.scaleX+(1-shipPose.scaleX)*ease;
-  const hiddenByDisk=detach>0 ? 0 : cover;
+  // The docked lander stays part of the ship. The foreground disk pass
+  // already covers both of them when the craft is on the far side.
   const fade=plunge>.42 ? 1-smooth(.42,.78,plunge) : 1;
-  ranger.style.opacity=String((1-hiddenByDisk)*fade);
+  ranger.style.opacity=String(fade);
   ranger.style.zIndex=detach>0 ? '3' : '1';
   ranger.style.width=wide+'px';
   ranger.style.height=tall+'px';
@@ -353,16 +373,22 @@ function drawOrbit(w,h,t,detach=0) {
   craft.hidden=outside<.99;
   foreCanvas.hidden=craft.hidden;
   if(!craft.hidden) {
+    // Keep the ranger inside the Endurance image until the plunge removes it.
+    const leaving=!!journey && !returning;
+    const opened=leaving && showCraft(true);
+    if(!leaving) showCraft(false);
     const depth=orbitShip(w,h,x,y,full,angle,returning?1-t:t);
     // Far side of the orbit: redraw the disk over the ship so the near glow
     // covers the craft while the ship stays in frame above the hole.
     const cover=smooth(-.16,.04,-depth);
     foreCanvas.style.opacity=String(cover);
     if(foreGpu && cover>.01) foreGpu(w,h,x,y,width,angle,dive,fade);
-    placeRanger(x,y,journey && !returning ? detach : 0, journey && !returning ? t : 0, cover);
+    if(opened) placeRanger(x,y,detach,t);
+    else ranger.hidden=true;
   } else {
     foreCanvas.style.opacity='0';
     ranger.hidden=true;
+    showCraft(false);
   }
 }
 

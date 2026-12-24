@@ -126,5 +126,7 @@ window.onresize = resize;
 for (const image of Object.values(plates)) image.onload = draw;
 craft.onload = draw;
 ranger.onload = draw;
+dockedPlate.onload = draw;
+openPlate.onload = draw;
 if (portrait.decode) portrait.decode().catch(() => {});
 update();
