@@ -953,4 +953,4 @@ body.falling:not(.veiled) {transform:translate3d(var(--shake-x,0px),var(--shake-
 
 .crew .tars {top: 10px;}
 
-.destination {position:relative;top:-8px;}
+.destination {top:calc(max(82px,12%) - 8px);}
