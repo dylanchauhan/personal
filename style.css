@@ -72,7 +72,7 @@ h1:focus {outline:none}
   align-items:center;
   justify-content:center;
   width:fit-content;
-  margin-top:calc(min(46vw, 720px) * 0.04 - 48px);
+  margin-top:calc(min(46vw, 720px) * 0.04 - 36px);
   padding:9px 18px;
   border:1px solid #ffe3bb92;
   border-radius:100px;
@@ -871,7 +871,7 @@ h1:focus {outline:none}
     width:min(68vw,340px);
     height:min(68vw,340px);
   }
-  .escape {margin-top:calc(min(68vw, 340px) * 0.13 - 48px)}
+  .escape {margin-top:calc(min(68vw, 340px) * 0.13 - 36px)}
   .orbit:not(.outside) article {margin-top:0; margin-bottom:8px}
   body.orbit:not(.outside) {padding-bottom:40px}
   .crew {
