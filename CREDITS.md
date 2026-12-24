@@ -4,9 +4,9 @@ Optical references: [NASA Goddard's plunge and near-miss visualizations](https:/
 
 The orbiting ship is an original render of a ring spacecraft, not a film frame.
 
-The walking monolith on the profile page is an original animation inspired by TARS, not a film frame or a copy of the prop.
+The small craft that leaves the ring is the lander already docked in that ring render, not a film frame.
 
-The waving figures beside it are original renders inspired by Cooper and Dr. Brand, not film frames.
+The walking monolith on the profile page is an original animation inspired by TARS, not a film frame or a copy of the prop.
 
 Space Grotesk is distributed under the [SIL Open Font License](OFL.txt).
 

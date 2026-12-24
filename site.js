@@ -13,7 +13,7 @@ function travel(destination) {
   }
   if (journey) return;
   const returning = destination === '#orbit';
-  journey = {destination, returning, start: performance.now(), duration: returning ? 3.4 : 5.4, revealing: false};
+  journey = {destination, returning, start: performance.now(), duration: returning ? 3.4 : 7.4, revealing: false};
   body.classList.add(returning ? 'returning' : 'falling');
   document.querySelector(returning ? 'article' : '.entrance').inert = true;
   draw();
@@ -78,8 +78,18 @@ function resize() {
   draw();
 }
 function draw() {
-  const t = journey ? Math.min(1, (performance.now() - journey.start) / (journey.duration * 1000)) : 0;
-  drawOrbit(width, height, t);
+  let t = 0;
+  let detach = 0;
+  if (journey) {
+    const sec = (performance.now() - journey.start) / 1000;
+    if (journey.returning) t = Math.min(1, sec / journey.duration);
+    else {
+      // Two seconds for the ranger to leave the ring, then the camera falls in.
+      detach = Math.min(1, sec / 2);
+      t = sec <= 2 ? 0 : Math.min(1, (sec - 2) / 5.4);
+    }
+  }
+  drawOrbit(width, height, t, detach);
   if (journey && !journey.returning && t > .94) body.classList.add('veiled');
   if (journey && t === 1) finishJourney();
 }
@@ -115,5 +125,6 @@ window.onhashchange = () => {
 window.onresize = resize;
 for (const image of Object.values(plates)) image.onload = draw;
 craft.onload = draw;
+ranger.onload = draw;
 if (portrait.decode) portrait.decode().catch(() => {});
 update();
