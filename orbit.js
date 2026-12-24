@@ -288,14 +288,14 @@ function drawOrbit(w,h,t,capture=0) {
     width*=1+3.8*dive;
   } else if(journey && t>0) {
     // Plunge into the shadow until the disk is gone, then hold on black.
-    const plunge=smooth(.02,.94,t);
+    const plunge=smooth(.02,.86,t);
     dive=plunge;
     angle+=plunge*1.08;
-    width*=1+2.4*plunge+42*plunge**9;
+    width*=1+2.4*plunge+42*plunge**12;
     x+=(w*.5-x)*plunge;
     y+=(h*.5-y)*plunge;
     // Only after the frame is already black, finish the cut to pure black.
-    fade=1-smooth(.94,.97,t);
+    fade=1-smooth(.80,.86,t);
   }
   if(gpu) gpu(w,h,x,y,width,angle,dive,fade);
   else {

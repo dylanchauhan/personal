@@ -13,7 +13,7 @@ function travel(destination) {
   }
   if (journey) return;
   const returning = destination === '#orbit';
-  journey = {destination, returning, start: performance.now(), duration: returning ? 3.4 : 8.4, revealing: false};
+  journey = {destination, returning, start: performance.now(), duration: returning ? 3.4 : 7.2, revealing: false};
   body.classList.add(returning ? 'returning' : 'falling');
   document.querySelector(returning ? 'article' : '.entrance').inert = true;
   draw();
@@ -43,7 +43,7 @@ function finishJourney() {
     }));
   };
   // The portrait is predecoded on startup; never block the reveal on it.
-  setTimeout(show, 650);
+  setTimeout(show, 80);
 }
 fall.onclick = enter;
 spaceCanvas.addEventListener('click', event => {
@@ -86,12 +86,12 @@ function draw() {
     else {
       // Capture the entire Endurance before the camera falls in.
       capture = Math.min(1, sec / 3);
-      t = sec <= 3 ? 0 : Math.min(1, (sec - 3) / 5.4);
+      t = sec <= 3 ? 0 : Math.min(1, (sec - 3) / 4.2);
     }
   }
   drawOrbit(width, height, t, capture);
-  if(journey && !journey.returning && !journey.revealing && t<.97){
-    const a=(.7+4.8*capture+3*t)*(1-smooth(.84,.97,t));
+  if(journey && !journey.returning && !journey.revealing && capture<1){
+    const a=(.7+4.8*capture)*(1-smooth(.88,1,capture));
     const q=performance.now()/1000;
     body.style.setProperty('--shake-x', (a*(.65*Math.sin(q*41)+.35*Math.sin(q*73)))+'px');
     body.style.setProperty('--shake-y', (a*(.65*Math.cos(q*37)+.35*Math.sin(q*61)))+'px');
@@ -99,7 +99,7 @@ function draw() {
   } else {
     for(const k of ['--shake-x','--shake-y','--shake-r']) body.style.removeProperty(k);
   }
-  if (journey && !journey.returning && t >= .97) finishJourney();
+  if (journey && !journey.returning && t >= .86) finishJourney();
   else if (journey && journey.returning && t === 1) finishJourney();
 }
 function animate(now) {
