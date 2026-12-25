@@ -165,3 +165,9 @@ Promise.race([ready,new Promise(resolve=>setTimeout(resolve,1800))]).then(()=>{
   setTimeout(()=>body.classList.remove('boot-reveal'),520);
  });});
 });
+
+// Bay Area time, independent of the visitor's timezone.
+const localClock=document.querySelector('#local-clock');
+const localTimeFormat=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});
+function updateLocalClock(){localClock.textContent=localTimeFormat.format(new Date());}
+updateLocalClock();setInterval(updateLocalClock,1000);
