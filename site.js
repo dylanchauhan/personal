@@ -94,7 +94,7 @@ function draw() {
   if(journey?.returning) body.style.setProperty('--return-ui',String(smooth(.70,1,t)));
   drawOrbit(width, height, t, capture);
   if(journey && !journey.returning && !journey.revealing && t<.86){
-    const a=5.5*(1-smooth(0,.86,t));
+    const a=4.455*(1-smooth(0,.86,t));
     const q=performance.now()/1000*(7.2/journey.duration);
     body.style.setProperty('--shake-x', (a*(.65*Math.sin(q*41)+.35*Math.sin(q*73)))+'px');
     body.style.setProperty('--shake-y', (a*(.65*Math.cos(q*37)+.35*Math.sin(q*61)))+'px');
