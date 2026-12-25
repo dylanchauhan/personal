@@ -47,8 +47,8 @@ void main() {
   col+=vec3(.78,.84,.92)*smoothstep(.985,1.,seed.x)*max(0.,1.-dot(delta,delta)*64.)*smoothstep(.14,.18,r)*.55;
 
   vec3 plasma=vec3(0.);
-  if (abs(p.x)<.54 && abs(p.y)<.32) {
-    float band = p.y-.042;
+  if (abs(p.x)<.65 && abs(p.y)<.39) {
+    float band = p.y-.026;
     float plane = 1.-smoothstep(.007,.036+abs(p.x)*.14,abs(band));
     float radial = mix(r,length(vec2(p.x*.38,band*2.7)),plane);
     float phase = atan(p.y+.00001,p.x)/6.283185;
@@ -67,11 +67,32 @@ void main() {
     plasma=textureLod(gas,st,0.).rgb;
     float edge=(1.-smoothstep(.335,.456,abs(p.x)))*(1.-smoothstep(.213,.257,abs(p.y)));
     float doppler=1.-.46*p.x+.099*sin(phase*6.283+clock*1.56);
-    plasma*=edge*doppler*(.972+detail*1.13+.42*dive);
+    plasma*=edge*doppler*(.74+detail*1.13+.42*dive);
     plasma*=1.+.09*sin(clock*3.8+radial*32.-phase*9.);
     plasma*=mix(vec3(1.05,.96,.88),vec3(1.05,1.08,1.15),dive);
+    // Broad lensed upper and lower images of the disk, with a narrow photon rim.
+    float upper = 1.-smoothstep(-.025,.035,p.y);
+    float arcRadius = length(vec2(p.x, (p.y-.008)/mix(1.12,1.36,upper)));
+    float arcDist = arcRadius-.166;
+    float arcWidth = mix(.017,.025,upper);
+    float arc = exp(-pow(arcDist/arcWidth,2.));
+    float arcLanes = .78+.22*sin(arcDist*470.+detail*2.5+phase*7.);
+    float arcMask = smoothstep(.131,.145,r);
+    vec3 hot = vec3(1.,.84,.64);
+    plasma += hot*arc*arcLanes*arcMask*mix(.62,.98,upper)*doppler;
+    // Edge-on foreground disk: bright central seam and tapered, turbulent wings.
+    float wing = abs(p.x);
+    float diskWidth = .010+.021*exp(-wing*5.)+.010*wing;
+    float diskEdge = 1.-smoothstep(.25,.59,wing);
+    float diskCore = exp(-pow(band/diskWidth,2.));
+    float diskLanes = .77+.23*sin(band*680.+detail*5.+wing*31.);
+    plasma += hot*diskCore*diskEdge*diskLanes*(.48+.72*exp(-wing*6.))*doppler;
+    // Soft cinematic scattering, kept warm to match the existing palette.
+    float halo = exp(-pow(arcDist/.065,2.))*arcMask*.115;
+    halo += exp(-pow(band/.055,2.))*diskEdge*.09;
+    plasma += vec3(1.,.78,.54)*halo;
     float ring = abs(length(p-vec2(0,.003))-.133);
-    float sharp = max(.00023,.62/width);
+    float sharp = max(.00023,.82/width);
     float ringFlow=.96+.064*sin(phase*14.7+clock*1.24)+.029*(filament-.5);
     plasma+=vec3(1.,.84,.58)*ringFlow*(.492*exp(-ring/sharp)+.126*exp(-ring*240.));
     if(dive>.001) {
