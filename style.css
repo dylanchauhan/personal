@@ -972,5 +972,5 @@ body.boot-reveal #space,body.boot-reveal .entrance {animation:boot-in .48s ease-
 .orbit article h1 {margin-left:-.055em}
 
 /* Neutral metallic selection; spacecraft artwork is not selectable or draggable. */
-::selection {background:#c5c7ca;color:#151719}
+::selection {background:rgba(197,199,202,.38);color:inherit}
 .craft,#portrait {user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
