@@ -331,6 +331,7 @@ function drawOrbit(w,h,t,capture=0) {
     if(returning) craft.style.opacity=String(arrival);
     // The capture animation is always in front of the disk; rear occlusion applies only to idle orbit.
     const cover=leaving?0:smooth(.55,.88,-depth)*(returning?arrival:1);
+    foreCanvas.style.visibility=cover>.01?'visible':'hidden';
     foreCanvas.style.opacity=String(cover);
     if(foreGpu && cover>.01) foreGpu(w,h,x,y,width,angle,dive,fade);
   } else {

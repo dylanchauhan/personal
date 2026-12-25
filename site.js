@@ -64,19 +64,18 @@ escapeLink.onclick = event => {
   travel('#orbit');
 };
 let width, height;
+let quality=1, frameAverage=16.7, sampleCount=0, lastQualityChange=0;
+function resizeBuffers(){
+  if(!width||!height)return;
+  const scale=Math.min(devicePixelRatio||1,3840/Math.max(width,height),Math.sqrt(8294400/(width*height)))*quality;
+  const bw=Math.round(width*scale),bh=Math.round(height*scale);
+  if(spaceCanvas.width!==bw||spaceCanvas.height!==bh){spaceCanvas.width=bw;spaceCanvas.height=bh;foreCanvas.width=bw;foreCanvas.height=bh;}
+}
 
 function resize() {
   width = body.clientWidth;
   height = body.clientHeight;
-  const scale = Math.min(devicePixelRatio || 1, 3840 / Math.max(width, height), Math.sqrt(8294400 / (width * height)));
-  const bufferWidth = Math.round(width * scale);
-  const bufferHeight = Math.round(height * scale);
-  if (spaceCanvas.width !== bufferWidth || spaceCanvas.height !== bufferHeight) {
-    spaceCanvas.width = bufferWidth;
-    spaceCanvas.height = bufferHeight;
-    foreCanvas.width = bufferWidth;
-    foreCanvas.height = bufferHeight;
-  }
+  resizeBuffers();
   draw();
 }
 function draw() {
@@ -100,16 +99,28 @@ function draw() {
     body.style.setProperty('--shake-x', (a*(.65*Math.sin(q*41)+.35*Math.sin(q*73)))+'px');
     body.style.setProperty('--shake-y', (a*(.65*Math.cos(q*37)+.35*Math.sin(q*61)))+'px');
     body.style.setProperty('--shake-r', (a*.035*Math.sin(q*29))+'deg');
-  } else {
+  } else if(body.style.getPropertyValue('--shake-x')) {
     for(const k of ['--shake-x','--shake-y','--shake-r']) body.style.removeProperty(k);
   }
   if (journey && !journey.returning && t >= .923) finishJourney();
   else if (journey && journey.returning && t === 1) finishJourney();
 }
 function animate(now) {
-  elapsed += Math.max(0, now - last) / 1000;
-  last = now;
-  draw();
+  const dt=Math.max(0,now-last);
+  last=now;
+  elapsed+=dt/1000;
+  if(dt>3&&dt<100&&!document.hidden){
+    frameAverage=frameAverage*.94+dt*.06;
+    sampleCount++;
+    if(sampleCount>45&&now-lastQualityChange>2500){
+      if(frameAverage>20&&quality>.65){
+        quality=Math.max(.65,quality-.1);resizeBuffers();lastQualityChange=now;sampleCount=0;
+      }else if(frameAverage<15&&quality<1&&now-lastQualityChange>12000){
+        quality=Math.min(1,quality+.05);resizeBuffers();lastQualityChange=now;sampleCount=0;
+      }
+    }
+  }
+  if(!document.hidden)draw();
   frame = requestAnimationFrame(animate);
 }
 function update() {
