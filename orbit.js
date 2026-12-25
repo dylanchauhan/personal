@@ -275,6 +275,7 @@ function orbitShip(w,h,x,y,width,angle,approach,capture=0) {
   return depth;
 }
 
+let lastSpaceDraw=-Infinity, lastSpaceKey='';
 function drawOrbit(w,h,t,capture=0) {
   // naturalWidth is set before the JPEG finishes decoding. Uploading then
   // fails with INVALID_VALUE and leaves the accretion texture black.
@@ -315,7 +316,12 @@ function drawOrbit(w,h,t,capture=0) {
     // Only after the frame is already black, finish the cut to pure black.
     fade=1-smooth(.80,.86,t);
   }
-  if(gpu) gpu(w,h,x,y,width,angle,dive,fade);
+  if(gpu) {
+    const key=[w,h,spaceCanvas.width,spaceCanvas.height,inside,!!journey].join(':');
+    // Keep the lightweight spacecraft transform on every display frame; the slow-moving background can render independently.
+    const interval=journey?0:1/30;
+    if(key!==lastSpaceKey||elapsed-lastSpaceDraw>=interval-.001){gpu(w,h,x,y,width,angle,dive,fade);lastSpaceDraw=elapsed;lastSpaceKey=key;}
+  }
   else {
     spaceCanvas.style.transform=`translate(${x-w/2}px,${y-h/2}px) rotate(${angle}rad) scale(${width/w})`;
     spaceCanvas.style.opacity=fade;

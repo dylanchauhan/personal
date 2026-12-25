@@ -64,10 +64,10 @@ escapeLink.onclick = event => {
   travel('#orbit');
 };
 let width, height;
-let quality=1, frameAverage=16.7, sampleCount=0, lastQualityChange=0;
+let quality=.85, frameAverage=16.7, sampleCount=0, lastQualityChange=0;
 function resizeBuffers(){
   if(!width||!height)return;
-  const scale=Math.min(devicePixelRatio||1,3840/Math.max(width,height),Math.sqrt(8294400/(width*height)))*quality;
+  const scale=Math.min(devicePixelRatio||1,3840/Math.max(width,height),Math.sqrt(3686400/(width*height)))*quality;
   const bw=Math.round(width*scale),bh=Math.round(height*scale);
   if(spaceCanvas.width!==bw||spaceCanvas.height!==bh){spaceCanvas.width=bw;spaceCanvas.height=bh;foreCanvas.width=bw;foreCanvas.height=bh;}
 }
@@ -112,10 +112,10 @@ function animate(now) {
   if(dt>3&&dt<100&&!document.hidden){
     frameAverage=frameAverage*.94+dt*.06;
     sampleCount++;
-    if(sampleCount>45&&now-lastQualityChange>2500){
-      if(frameAverage>20&&quality>.65){
-        quality=Math.max(.65,quality-.1);resizeBuffers();lastQualityChange=now;sampleCount=0;
-      }else if(frameAverage<15&&quality<1&&now-lastQualityChange>12000){
+    if(sampleCount>20&&now-lastQualityChange>1200){
+      if(frameAverage>17.8&&quality>.45){
+        quality=Math.max(.45,quality-.12);resizeBuffers();lastQualityChange=now;sampleCount=0;
+      }else if(frameAverage<16.9&&quality<1&&now-lastQualityChange>20000){
         quality=Math.min(1,quality+.05);resizeBuffers();lastQualityChange=now;sampleCount=0;
       }
     }
