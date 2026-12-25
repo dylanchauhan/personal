@@ -13,7 +13,7 @@ function travel(destination) {
   }
   if (journey) return;
   const returning = destination === '#orbit';
-  journey = {destination, returning, start: performance.now(), duration: returning ? 2.6 : 7.2, revealing: false};
+  journey = {destination, returning, start: performance.now(), duration: returning ? 2.6 : 4.8, revealing: false};
   body.classList.add(returning ? 'returning' : 'falling');
   if(returning) body.style.setProperty('--return-ui','0');
   document.querySelector(returning ? 'article' : '.entrance').inert = true;
@@ -86,15 +86,16 @@ function draw() {
     if (journey.returning) t = Math.min(1, sec / journey.duration);
     else {
       // Capture the entire Endurance before the camera falls in.
-      capture = Math.min(1, sec / 3);
-      t = sec <= 3 ? 0 : Math.min(1, (sec - 3) / 4.2);
+      const entryTime=sec*(7.2/journey.duration);
+      capture = Math.min(1, entryTime / 3);
+      t = entryTime <= 3 ? 0 : Math.min(1, (entryTime - 3) / 4.2);
     }
   }
   if(journey?.returning) body.style.setProperty('--return-ui',String(smooth(.70,1,t)));
   drawOrbit(width, height, t, capture);
   if(journey && !journey.returning && !journey.revealing && t<.923){
     const a=(.7+4.8*capture)*(1-smooth(0,.923,t));
-    const q=performance.now()/1000;
+    const q=performance.now()/1000*(7.2/journey.duration);
     body.style.setProperty('--shake-x', (a*(.65*Math.sin(q*41)+.35*Math.sin(q*73)))+'px');
     body.style.setProperty('--shake-y', (a*(.65*Math.cos(q*37)+.35*Math.sin(q*61)))+'px');
     body.style.setProperty('--shake-r', (a*.035*Math.sin(q*29))+'deg');
