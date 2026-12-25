@@ -50,7 +50,7 @@ function render(now){
   const outer=i===0||i===3;
   // Paired gait: outer pair advances together, then inner pair.
   // Sequential gait: each of the four columns advances a quarter-cycle apart.
-  const gaitPhase=phase-(mode===0?(outer?0:pi):i*pi/2);
+  const gaitPhase=(mode===1?phase*1.5:phase)-(mode===0?(outer?0:pi):i*pi/2);
   const strideAngle=Math.sin(gaitPhase)*blend;
   const a=mode===2?0:mode===1?.37*Math.sin(gaitPhase)*blend:.64*strideAngle;
   const step=mode===2?0:Math.max(0,Math.cos(gaitPhase))*blend;

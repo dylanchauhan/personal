@@ -115,7 +115,9 @@ function update() {
   journey = null;
   body.style.removeProperty('--return-ui');
   const veiled = body.classList.contains('veiled');
+  const booting=body.classList.contains('booting');
   body.className = 'orbit';
+  body.classList.toggle('booting',booting);
   body.classList.toggle('outside', location.hash !== '#about');
   body.classList.toggle('paused', reduced);
   body.classList.toggle('veiled', veiled);
@@ -141,3 +143,13 @@ craft.onload = draw;
 if (portrait.decode) portrait.decode().catch(() => {});
 update();
 
+
+// Decode the first scene before revealing it; never leave the page hidden on an asset error.
+const bootAssets=[...Object.values(plates),craft];
+const ready=Promise.allSettled(bootAssets.map(img=>img.decode?img.decode():Promise.resolve()));
+Promise.race([ready,new Promise(resolve=>setTimeout(resolve,1800))]).then(()=>{
+ requestAnimationFrame(()=>{draw();requestAnimationFrame(()=>{
+  body.classList.remove('booting');body.classList.add('boot-reveal');
+  setTimeout(()=>body.classList.remove('boot-reveal'),520);
+ });});
+});

@@ -54,7 +54,7 @@ h1:focus {outline:none}
 .orbit article p {
   margin:.85em 0;
   max-width:28em;
-  font:clamp(18px,1.35vw,22px)/1.55 "Times New Roman", Times, serif;
+  font:500 clamp(15px,1.12vw,19px)/1.55 Space,monospace;
   color:#f3efe6;
 }
 .links {display:flex; flex-wrap:wrap; gap:18px 22px; margin-top:28px}
@@ -72,7 +72,7 @@ h1:focus {outline:none}
   align-items:center;
   justify-content:center;
   width:fit-content;
-  margin-top:calc(min(46vw, 720px) * 0.04 - 36px);
+  margin-top:calc(min(46vw, 720px) * 0.04 - 34px);
   padding:9px 18px;
   border:1px solid #ffe3bb92;
   border-radius:100px;
@@ -871,7 +871,7 @@ h1:focus {outline:none}
     width:min(68vw,340px);
     height:min(68vw,340px);
   }
-  .escape {margin-top:calc(min(68vw, 340px) * 0.13 - 36px)}
+  .escape {margin-top:calc(min(68vw, 340px) * 0.13 - 34px)}
   .orbit:not(.outside) article {margin-top:0; margin-bottom:8px}
   body.orbit:not(.outside) {padding-bottom:40px}
   .crew {
@@ -960,3 +960,10 @@ body.falling:not(.veiled) {transform:translate3d(var(--shake-x,0px),var(--shake-
 @keyframes return-cover-out {from {opacity:1} to {opacity:0}}
 .returning article,.returning .craft-stage,.returning .place,.returning .credit,.returning .copyright,.returning .crew {transition:opacity .65s ease-in-out}
 .returning .entrance {display:block;text-align:center;opacity:var(--return-ui,0);pointer-events:none}
+
+/* Reveal the initial scene only after its textures are ready. */
+body.booting #space,body.booting #fore,body.booting .craft,body.booting .entrance {opacity:0}
+body.booting .entrance {pointer-events:none}
+body.boot-reveal #space,body.boot-reveal .entrance {animation:boot-in .48s ease-out both}
+@keyframes boot-in {from {opacity:0} to {opacity:1}}
+@media(prefers-reduced-motion:reduce){body.boot-reveal #space,body.boot-reveal .entrance {animation:none}}
