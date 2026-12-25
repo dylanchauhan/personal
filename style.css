@@ -967,3 +967,6 @@ body.booting .entrance {pointer-events:none}
 body.boot-reveal #space,body.boot-reveal .entrance {animation:boot-in .48s ease-out both}
 @keyframes boot-in {from {opacity:0} to {opacity:1}}
 @media(prefers-reduced-motion:reduce){body.boot-reveal #space,body.boot-reveal .entrance {animation:none}}
+
+/* Optical alignment of the heading's larger glyph side bearing. */
+.orbit article h1 {margin-left:-.055em}
