@@ -252,7 +252,7 @@ function orbitShip(w,h,x,y,width,angle,approach,capture=0) {
   const size=diameter*(1-.88*smooth(.55,1,capture));
   craft.style.opacity=(1-smooth(.76,1,capture))*(1-smooth(.02,.4,approach));
   const scaleX=.88+.11*Math.cos(a);
-  const rot=elapsed*.68+capture**2*2.2+capture**3*7.5;
+  const rot=elapsed*.68+capture**2*1.98+capture**3*6.75;
   craft.style.transform=`translate3d(${px}px,${py}px,0) scale(${size/256}) scaleX(${scaleX}) rotate(${rot}rad)`;
   shipPose={x:px, y:py, half:size/2, scaleX, rot};
   return depth;
