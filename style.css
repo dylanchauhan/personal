@@ -976,8 +976,11 @@ body.boot-reveal #space,body.boot-reveal .entrance {animation:boot-in .48s ease-
 .craft,#portrait {user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
 
 html,body,main {user-select:none;-webkit-user-select:none}
-.destination,article h1,article p,button,.place,.credit,.copyright {user-select:text;-webkit-user-select:text}
+.destination,article h1,article p,.place,.credit,.copyright {user-select:text;-webkit-user-select:text}
 html ::selection {background-color:rgba(197,199,202,.38)!important}
 html ::-moz-selection {background-color:rgba(197,199,202,.38)!important}
 img,canvas,.craft,#portrait {user-select:none!important;-webkit-user-select:none!important;-webkit-user-drag:none!important}
 img::selection,canvas::selection {background:transparent!important}
+
+button,button *,#fall,#fall *,.escape,.escape * {user-select:none!important;-webkit-user-select:none!important}
+html button::selection,html button *::selection,html #fall::selection,html .escape::selection {background:transparent!important}
