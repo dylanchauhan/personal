@@ -984,3 +984,9 @@ img::selection,canvas::selection {background:transparent!important}
 
 button,button *,#fall,#fall *,.escape,.escape * {user-select:none!important;-webkit-user-select:none!important}
 html button::selection,html button *::selection,html #fall::selection,html .escape::selection {background:transparent!important}
+
+.ship-exhaust {position:absolute;left:-128px;top:-128px;width:256px;height:256px;pointer-events:none;user-select:none;z-index:2;transform-origin:center;mix-blend-mode:screen}
+.ship-exhaust[hidden]{display:none}
+.ship-exhaust i {position:absolute;left:128px;top:128px;width:0;height:0;transform:rotate(var(--jet-angle))}
+.ship-exhaust i::before {content:'';position:absolute;left:77px;top:-9px;width:51px;height:18px;background:radial-gradient(ellipse at 15% 50%,#fff 0%,#b8eaff 13%,#539cff 28%,rgba(42,104,255,.55) 48%,transparent 75%);filter:drop-shadow(0 0 9px #397bff);border-radius:50%;animation:jet-flicker .12s infinite alternate}
+@keyframes jet-flicker {from{opacity:.75;scale:.92 1}to{opacity:1;scale:1.08 .85}}

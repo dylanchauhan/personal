@@ -48,11 +48,12 @@ function finishJourney() {
 }
 fall.onclick = enter;
 spaceCanvas.addEventListener('click', event => {
+  if (shipContains(event.clientX,event.clientY)) {boostShip();return;}
   if (holeContains(event.clientX, event.clientY)) enter();
 });
 spaceCanvas.addEventListener('pointermove', event => {
   const over = holeContains(event.clientX, event.clientY) && location.hash !== '#about' && !journey;
-  spaceCanvas.style.cursor = over ? 'pointer' : 'default';
+  spaceCanvas.style.cursor = over || shipContains(event.clientX,event.clientY) ? 'pointer' : 'default';
   body.classList.toggle('hole-hover', over);
 });
 spaceCanvas.addEventListener('pointerleave', () => body.classList.remove('hole-hover'));

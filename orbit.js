@@ -131,6 +131,16 @@ void main() {
   gl_Position = vec4(screen.x/viewport.x*2.-1., 1.-screen.y/viewport.y*2., 0., 1.);
 }`;
 let shipPose=null;
+let boostStart=-Infinity, boostOffset=0;
+const exhaust=document.createElement('div');
+exhaust.className='ship-exhaust';exhaust.hidden=true;
+exhaust.setAttribute('aria-hidden','true');
+for(let i=0;i<4;i++){const jet=document.createElement('i');jet.style.setProperty('--jet-angle',(i*90+25)+'deg');exhaust.append(jet);}
+craft.after(exhaust);
+function boostIntegral(t){const u=Math.max(0,Math.min(4,t));return .4*(u-u*u/8);}
+function boostShip(){if(journey||location.hash==='#about'||reduced)return;boostOffset+=boostIntegral(elapsed-boostStart);boostStart=elapsed;draw();}
+function shipContains(x,y){if(!shipPose||craft.hidden||journey||location.hash==='#about')return false;return Math.hypot((x-shipPose.x)/shipPose.scaleX,y-shipPose.y)<=shipPose.half*.92;}
+
 let gpu, foreGpu;
 function initGPU(canvas, diskOnly) {
   const gl=canvas.getContext('webgl2',{alpha:diskOnly,antialias:false,depth:false,stencil:false,premultipliedAlpha:diskOnly});
@@ -239,7 +249,9 @@ function orbitShip(w,h,x,y,width,angle,approach,capture=0) {
   // Solve Kepler's equation so angular velocity peaks at the near pass.
   const narrow=w<1.42*h;
   const e=narrow?.035:.09;
-  const mean=3.34+elapsed*.36+approach**2*3.2+2.6*capture**2;
+  const age=elapsed-boostStart;
+  const boostLevel=journey?0:Math.max(0,1-age/4);
+  const mean=3.34+(elapsed+boostOffset+boostIntegral(age))*.36+approach**2*3.2+2.6*capture**2;
   let a=mean;
   for(let i=0;i<3;i++) a-=(a-e*Math.sin(a)-mean)/(1-e*Math.cos(a));
   const depth=Math.sin(a);
@@ -257,6 +269,9 @@ function orbitShip(w,h,x,y,width,angle,approach,capture=0) {
   const rot=elapsed*.68+capture**2*1.98+capture**3*6.75;
   craft.style.transform=`translate3d(${px}px,${py}px,0) scale(${size/256}) scaleX(${scaleX}) rotate(${rot}rad)`;
   shipPose={x:px, y:py, half:size/2, scaleX, rot};
+  exhaust.style.transform=craft.style.transform;
+  exhaust.style.opacity=String(Math.pow(boostLevel,1.5)*.95);
+  exhaust.hidden=boostLevel<=0;
   return depth;
 }
 
@@ -308,6 +323,7 @@ function drawOrbit(w,h,t,capture=0) {
   holeTarget = outside>.99 && !journey ? {x, y, width: full, angle} : null;
   craft.hidden=returning ? t<.65 : outside<.99;
   foreCanvas.hidden=craft.hidden;
+  if(craft.hidden) exhaust.hidden=true;
   if(!craft.hidden) {
     const leaving=!!journey && !returning;
     const depth=orbitShip(w,h,x,y,full,angle,returning?0:t,leaving?capture:0);
