@@ -98,6 +98,8 @@ const dockedShip='ship.webp?v=dock1';
 craft.src=dockedShip;
 craft.alt='';
 craft.className='craft';
+craft.draggable=false;
+craft.setAttribute('aria-hidden','true');
 spaceCanvas.after(craft);
 const foreCanvas=document.createElement('canvas');
 foreCanvas.id='fore';
