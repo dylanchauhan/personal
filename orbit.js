@@ -137,7 +137,7 @@ exhaust.className='ship-exhaust';exhaust.hidden=true;
 exhaust.setAttribute('aria-hidden','true');
 for(let i=0;i<4;i++){const jet=document.createElement('i');jet.style.setProperty('--jet-angle',((i-1.5)*7)+'deg');exhaust.append(jet);}
 craft.after(exhaust);
-function boostIntegral(t){const u=Math.max(0,Math.min(4,t));return .4*(u-u*u/8);}
+function boostIntegral(t){const u=Math.max(0,Math.min(4,t));return .9*(u-u*u/8);}
 function boostShip(){if(journey||location.hash==='#about'||reduced)return;boostOffset+=boostIntegral(elapsed-boostStart);boostStart=elapsed;draw();}
 function shipContains(x,y){if(!shipPose||craft.hidden||journey||location.hash==='#about')return false;return Math.hypot((x-shipPose.x)/shipPose.scaleX,y-shipPose.y)<=shipPose.half*.92;}
 
