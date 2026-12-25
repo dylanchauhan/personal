@@ -55,7 +55,7 @@ function render(now){
   const a=mode===2?0:mode===1?.37*Math.sin(gaitPhase)*blend:(outer?.74:.57)*strideAngle;
   const step=mode===2?0:Math.max(0,Math.cos(gaitPhase))*blend;
   const radial=mode===2?[1.32,-.68,.68,-1.32][i]*open:0;
-  const center=[x,mode===2?0:mode===1?2.65*(1-Math.cos(a))-step*.12:-lift*(outer?.10:.075)-step*(outer?.20:.15),mode===2?[.24,-.38,.38,-.24][i]*open:mode===1?2.65*Math.sin(a):Math.sin(a)*(outer?.54:.48)];
+  const center=[x,mode===2?0:mode===1?2.65*(1-Math.cos(a))-step*.12:-lift*(outer?.10:.05)-step*(outer?.20:.10),mode===2?[.24,-.38,.38,-.24][i]*open:mode===1?2.65*Math.sin(a):Math.sin(a)*(outer?.54:.48)];
   const local=v=>add(rx(v,a+radial),center);
   const X=.395,Y=2.65,Z=.36;
   const verts=[[-X,-Y,-Z],[X,-Y,-Z],[X,Y,-Z],[-X,Y,-Z],[-X,-Y,Z],[X,-Y,Z],[X,Y,Z],[-X,Y,Z]].map(local);
