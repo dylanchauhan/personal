@@ -33,7 +33,7 @@ function render(now){
  const spin=mode===2?2*pi*(p-Math.sin(2*pi*p)/(2*pi)):0;
  const open=mode===2?Math.sin(pi*p)**2:0;
  const yaw=0;
- const global=v=>mode===1?rx(ry(v,-.48*blend),.12):rx(v,.12-spin);
+ const global=v=>rx(v,.12-spin);
  const polys=[];
  let front=null;
  const project=v=>{const advance=0;const k=Math.min(w/5.5,h/7.1)*12/(12-v[2]-advance);return [w/2+v[0]*k,h/2+v[1]*k]};
