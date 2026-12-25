@@ -135,7 +135,7 @@ let boostStart=-Infinity, boostOffset=0;
 const exhaust=document.createElement('div');
 exhaust.className='ship-exhaust';exhaust.hidden=true;
 exhaust.setAttribute('aria-hidden','true');
-for(let i=0;i<4;i++){const jet=document.createElement('i');jet.style.setProperty('--jet-angle',((i-1.5)*7)+'deg');exhaust.append(jet);}
+for(let i=0;i<4;i++){const jet=document.createElement('i');jet.style.setProperty('--jet-angle',(i*90+25)+'deg');exhaust.append(jet);}
 craft.after(exhaust);
 function boostIntegral(t){const u=Math.max(0,Math.min(4,t));return .9*(u-u*u/8);}
 function boostShip(){if(journey||location.hash==='#about'||reduced)return;boostOffset+=boostIntegral(elapsed-boostStart);boostStart=elapsed;draw();}
@@ -269,12 +269,8 @@ function orbitShip(w,h,x,y,width,angle,approach,capture=0) {
   const rot=elapsed*.68+capture**2*1.98+capture**3*6.75;
   craft.style.transform=`translate3d(${px}px,${py}px,0) scale(${size/256}) scaleX(${scaleX}) rotate(${rot}rad)`;
   shipPose={x:px, y:py, half:size/2, scaleX, rot};
-  // Exhaust points opposite the projected orbital tangent, independently of hull spin.
-  const vx=-major*Math.sin(a)*Math.cos(bank)-minor*Math.cos(a)*Math.sin(bank);
-  const vy=minor*Math.cos(a)*Math.cos(bank)-major*Math.sin(a)*Math.sin(bank);
-  const rear=Math.atan2(-vy,-vx);
-  exhaust.style.transform=`translate3d(${px}px,${py}px,0) scale(${size/256}) rotate(${rear}rad)`;
-  exhaust.style.opacity=String(Math.pow(boostLevel,.65));
+  exhaust.style.transform=craft.style.transform;
+  exhaust.style.opacity=String(Math.pow(boostLevel,1.5)*.95);
   exhaust.hidden=boostLevel<=0;
   return depth;
 }
