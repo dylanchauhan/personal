@@ -992,4 +992,4 @@ html button::selection,html button *::selection,html #fall::selection,html .esca
 @keyframes jet-flicker {from{opacity:.75;scale:.92 1}to{opacity:1;scale:1.08 .85}}
 
 
-.ship-exhaust i::before {left:77px;top:-11px;width:72px;height:22px;background:radial-gradient(ellipse at 12% 50%,#fff 0%,#fff 8%,#ffe0a5 14%,#b8eaff 23%,#539cff 37%,rgba(42,104,255,.65) 55%,transparent 77%);filter:drop-shadow(0 0 10px #397bff) drop-shadow(0 0 4px #82caff);}
+.ship-exhaust i::before {left:77px;top:-11px;width:72px;height:22px;background:radial-gradient(ellipse at 12% 50%,#fff 0%,#fff 8%,#ffe0a5 13%,#ffad55 20%,#ff8738 25%,#b8eaff 32%,#539cff 43%,rgba(42,104,255,.65) 55%,transparent 77%);filter:drop-shadow(0 0 10px #397bff) drop-shadow(0 0 4px #82caff);}
