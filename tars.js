@@ -33,10 +33,10 @@ function render(now){
  const spin=mode===2?2*pi*(p-Math.sin(2*pi*p)/(2*pi)):0;
  const open=mode===2?Math.sin(pi*p)**2:0;
  const yaw=0;
- const global=v=>rx(v,.12-spin);
+ const global=v=>mode===1?rx(ry(v,-.48*blend),.12):rx(v,.12-spin);
  const polys=[];
  let front=null;
- const project=v=>{const advance=mode===1?.75*ease(p)*ease((1-p)/.18):0;const k=Math.min(w/5.5,h/7.1)*12/(12-v[2]-advance);return [w/2+v[0]*k,h/2+v[1]*k]};
+ const project=v=>{const advance=0;const k=Math.min(w/5.5,h/7.1)*12/(12-v[2]-advance);return [w/2+v[0]*k,h/2+v[1]*k]};
  function poly(points,color,detail=false){
   const v=points.map(global),n=normalize(cross(sub(v[1],v[0]),sub(v[2],v[0])));
   if(!detail && n[2]<=0)return;
@@ -52,10 +52,10 @@ function render(now){
   // Sequential gait: each of the four columns advances a quarter-cycle apart.
   const gaitPhase=phase-(mode===0?(outer?0:pi):i*pi/2);
   const strideAngle=Math.sin(gaitPhase)*blend;
-  const a=mode===2?0:mode===1?.72*Math.sin(gaitPhase)*blend:.64*strideAngle;
+  const a=mode===2?0:mode===1?.37*Math.sin(gaitPhase)*blend:.64*strideAngle;
   const step=mode===2?0:Math.max(0,Math.cos(gaitPhase))*blend;
   const radial=mode===2?[1.32,-.68,.68,-1.32][i]*open:0;
-  const center=[x,mode===2?0:mode===1?2.65*(Math.cos(a)-1)-step*.32:-lift*.10-step*.20,mode===2?[.24,-.38,.38,-.24][i]*open:mode===1?Math.sin(a)*.82:Math.sin(a)*.48];
+  const center=[x,mode===2?0:mode===1?2.65*(1-Math.cos(a))-step*.12:-lift*.10-step*.20,mode===2?[.24,-.38,.38,-.24][i]*open:mode===1?2.65*Math.sin(a):Math.sin(a)*.48];
   const local=v=>add(rx(v,a+radial),center);
   const X=.395,Y=2.65,Z=.36;
   const verts=[[-X,-Y,-Z],[X,-Y,-Z],[X,Y,-Z],[-X,Y,-Z],[-X,-Y,Z],[X,-Y,Z],[X,Y,Z],[-X,Y,Z]].map(local);
