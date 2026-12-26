@@ -17,12 +17,12 @@ svg {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; 
 #space {z-index:0}
 .craft {position:absolute; top:-128px; left:-128px; width:256px; height:256px; pointer-events:none; will-change:transform; z-index:1}
 .ranger {position:absolute; left:0; top:0; width:28px; height:auto; pointer-events:none; will-change:transform; z-index:1; transform-origin:50% 50%}
-#fore {pointer-events:none; z-index:2}
+#fore {width:448px;height:448px;pointer-events:none; z-index:2}
 .destination,#fall {z-index:3}
 .entrance,.outside article,.outside .craft-stage {display:none}
 .orbit {overflow:clip}
 #space.fallback {background:url(lens.jpg) center/100% auto no-repeat}
-.outside {min-height:max(560px,100svh)}
+.outside {min-height:100vh;min-height:100dvh}
 .outside .entrance {display:block; text-align:center}
 .destination,#fall {position:absolute; left:50%; transform:translateX(-50%)}
 .destination,#fall {text-transform:uppercase; letter-spacing:.18em}
@@ -57,8 +57,9 @@ h1:focus {outline:none}
   font:500 clamp(15px,1.12vw,19px)/1.55 Space,monospace;
   color:#f3efe6;
 }
-.links {display:flex; flex-wrap:wrap; gap:18px 22px; margin-top:28px}
+.links {display:flex; flex-wrap:wrap; gap:4px; margin:17px -11px 0}
 .links a {
+  width:44px; height:44px;
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -73,6 +74,7 @@ h1:focus {outline:none}
   justify-content:center;
   width:fit-content;
   margin-top:calc(min(46vw, 720px) * 0.04 - 34px);
+  min-height:44px;
   padding:9px 18px;
   border:1px solid #ffe3bb92;
   border-radius:100px;
@@ -102,8 +104,8 @@ h1:focus {outline:none}
   gap:0;
 }
 #portrait {
-  width:min(46vw,720px);
-  height:min(46vw,720px);
+  width:min(46vw,72svh,720px);
+  height:min(46vw,72svh,720px);
   object-fit:contain;
   pointer-events:none;
   animation:spin 28s linear infinite;
@@ -874,6 +876,7 @@ h1:focus {outline:none}
   .escape {margin-top:calc(min(68vw, 340px) * 0.13 - 34px)}
   .orbit:not(.outside) article {margin-top:0; margin-bottom:8px}
   body.orbit:not(.outside) {padding-bottom:40px}
+  .orbit:not(.outside) :is(.place,.credit,.copyright) {position:absolute}
   .crew {
     position:relative;
     left:auto;
@@ -884,9 +887,9 @@ h1:focus {outline:none}
   #fall {top:auto; bottom:8%; height:auto; width:auto}
 }
 @media(max-width:540px) {
-  .destination {font-size:clamp(39.33px,11.95632vw,53.751px); letter-spacing:.02em; text-indent:.02em}
+  .destination {font-size:min(10.4vw,53px); letter-spacing:.02em; text-indent:.02em}
   .place,.copyright,.credit {font-size:11px}
-  .craft-stage {margin:10px auto 2px}
+  .craft-stage {margin:clamp(10px,3svh,36px) auto 18px}
   #portrait {
     width:min(52vw,210px);
     height:min(52vw,210px);
@@ -993,3 +996,20 @@ html button::selection,html button *::selection,html #fall::selection,html .esca
 
 
 .ship-exhaust i::before {left:77px;top:-11px;width:72px;height:22px;background:radial-gradient(ellipse at 12% 50%,#fff 0%,#fff 5%,#fff1cf 8%,#ffb34f 12%,#ff8b32 19%,#ff7427 27%,#ffb46a 31%,#b8eaff 36%,#539cff 46%,rgba(42,104,255,.65) 55%,transparent 77%);filter:drop-shadow(0 0 10px #397bff) drop-shadow(0 0 4px #82caff);}
+
+@media (max-width:360px) {
+  .place,.credit,.copyright {font-size:10px}
+  .place {left:8px}
+}
+@media (max-height:560px) {
+  .destination {top:5%;font-size:min(6vw,8svh)}
+  #fall {bottom:10%}
+  #fall span {padding:11px 22px;font-size:12px}
+  .outside :is(.place,.credit,.copyright) {font-size:11px;bottom:6px}
+}
+@media (min-width:801px) and (min-aspect-ratio:6/5) and (max-height:680px) {
+  .orbit:not(.outside) :is(.place,.credit,.copyright,.crew) {position:absolute}
+}
+@media (prefers-reduced-motion:reduce) {
+  #portrait {animation:none}
+}

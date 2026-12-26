@@ -17,7 +17,8 @@ function travel(destination) {
   body.classList.add(returning ? 'returning' : 'falling');
   if(returning) body.style.setProperty('--return-ui','0');
   document.querySelector(returning ? 'article' : '.entrance').inert = true;
-  draw();
+  resize();
+  startOrbit();
 }
 function enter() {
   if (location.hash === '#about' || journey) return;
@@ -64,21 +65,26 @@ escapeLink.onclick = event => {
   travel('#orbit');
 };
 let width, height;
-let quality=.85, frameAverage=16.7, sampleCount=0, lastQualityChange=0;
+let quality=1, frameAverage=16.7, sampleCount=0, lastQualityChange=0;
 function resizeBuffers(){
   if(!width||!height)return;
-  const scale=Math.min(devicePixelRatio||1,3840/Math.max(width,height),Math.sqrt(3686400/(width*height)))*quality;
+  const scale=Math.min(devicePixelRatio||1,3840/Math.max(width,height),Math.sqrt(8294400/(width*height)))*quality;
   const bw=Math.round(width*scale),bh=Math.round(height*scale);
-  if(spaceCanvas.width!==bw||spaceCanvas.height!==bh){spaceCanvas.width=bw;spaceCanvas.height=bh;foreCanvas.width=bw;foreCanvas.height=bh;}
+  if(spaceCanvas.width!==bw||spaceCanvas.height!==bh){spaceCanvas.width=bw;spaceCanvas.height=bh;}
 }
 
 function resize() {
   width = body.clientWidth;
   height = body.clientHeight;
-  resizeBuffers();
+  if (journey || location.hash !== "#about") resizeBuffers();
   draw();
 }
 function draw() {
+  if (!journey && location.hash === '#about') {
+    craft.hidden = foreCanvas.hidden = exhaust.hidden = true;
+    holeTarget = null;
+    return;
+  }
   let t = 0;
   let capture = 0;
   if (journey) {
@@ -105,18 +111,31 @@ function draw() {
   if (journey && !journey.returning && t >= .923) finishJourney();
   else if (journey && journey.returning && t === 1) finishJourney();
 }
+function startOrbit() {
+  if (frame || reduced || document.hidden || (!journey && location.hash === '#about')) return;
+  last = lastQualityChange = performance.now();
+  sampleCount = 0;
+  frameAverage = 16.7;
+  frame = requestAnimationFrame(animate);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  } else startOrbit();
+});
 function animate(now) {
   const dt=Math.max(0,now-last);
   last=now;
   elapsed+=dt/1000;
-  if(dt>3&&dt<100&&!document.hidden){
+  if(dt>3&&dt<500&&!document.hidden){
     frameAverage=frameAverage*.94+dt*.06;
     sampleCount++;
-    if(sampleCount>20&&now-lastQualityChange>1200){
-      if(frameAverage>17.8&&quality>.45){
+    if(sampleCount>30&&now-lastQualityChange>1200){
+      if(frameAverage>18.5&&quality>.45){
         quality=Math.max(.45,quality-.12);resizeBuffers();lastQualityChange=now;sampleCount=0;
-      }else if(frameAverage<16.9&&quality<1&&now-lastQualityChange>20000){
-        quality=Math.min(1,quality+.05);resizeBuffers();lastQualityChange=now;sampleCount=0;
+      }else if(frameAverage<16.9&&quality<1&&now-lastQualityChange>8000){
+        quality=Math.min(1,quality+.1);resizeBuffers();lastQualityChange=now;sampleCount=0;
       }
     }
   }
@@ -136,13 +155,9 @@ function update() {
   body.classList.toggle('arriving', reveal && location.hash === '#about');
   for (const node of document.querySelectorAll('[inert]')) node.inert = false;
   resize();
-  if (reduced) {
-    cancelAnimationFrame(frame);
-    frame = 0;
-  } else if (!frame) {
-    last = performance.now();
-    frame = requestAnimationFrame(animate);
-  }
+  cancelAnimationFrame(frame);
+  frame = 0;
+  startOrbit();
 }
 window.onhashchange = () => {
   update();

@@ -16,13 +16,13 @@ uniform sampler2D sky, gas, grain;
 uniform vec2 size, center;
 uniform float clock, width, angle, dive, fade, diskOnly, shipPass;
 uniform sampler2D ship;
-uniform vec2 buffer;
+uniform vec2 buffer, origin;
 
 void main() {
   // The foreground pass draws only the ship quad, so the screen position
   // comes from the fragment rather than the fullscreen triangle.
   vec2 screen = shipPass>.5
-    ? vec2(gl_FragCoord.x, buffer.y-gl_FragCoord.y)*size/buffer
+    ? origin + vec2(gl_FragCoord.x, buffer.y-gl_FragCoord.y)*448./buffer
     : uv*size;
   vec2 p = (screen-center)/width;
   float cosA=cos(angle), sinA=sin(angle);
@@ -47,7 +47,7 @@ void main() {
   col+=vec3(.78,.84,.92)*smoothstep(.985,1.,seed.x)*max(0.,1.-dot(delta,delta)*64.)*smoothstep(.14,.18,r)*.55;
 
   vec3 plasma=vec3(0.);
-  if (abs(p.x)<.54 && abs(p.y)<.32) {
+  if (abs(p.x)<.456 && abs(p.y)<.257 && dive<=.001 || abs(p.x)<.54 && abs(p.y)<.32 && dive>.001) {
     float band = p.y-.042;
     float plane = 1.-smoothstep(.007,.036+abs(p.x)*.14,abs(band));
     float radial = mix(r,length(vec2(p.x*.38,band*2.7)),plane);
@@ -94,7 +94,7 @@ void main() {
 const spaceCanvas=document.querySelector('#space');
 const craft=document.createElement('img');
 // Keep the entire Endurance and its docked Ranger together.
-const dockedShip='ship.webp?v=dock1';
+const dockedShip='ship.webp';
 craft.src=dockedShip;
 craft.alt='';
 craft.className='craft';
@@ -216,9 +216,10 @@ function initGPU(canvas, diskOnly) {
         shipUploaded=gl.getError()===gl.NO_ERROR ? shipKey : '';
         if(!shipUploaded) return;
       }
-      const sx=gl.drawingBufferWidth/w, sy=gl.drawingBufferHeight/h;
+      const sx=gl.drawingBufferWidth/448;
+      gl.uniform2f(uniform('origin'),shipPose.x-224,shipPose.y-224);
       gl.uniform2f(uniform('viewport'), gl.drawingBufferWidth, gl.drawingBufferHeight);
-      gl.uniform2f(uniform('shipCenter'), shipPose.x*sx, shipPose.y*sy);
+      gl.uniform2f(uniform('shipCenter'), 224*sx, 224*sx);
       gl.uniform1f(uniform('halfSize'), shipPose.half*sx);
       gl.uniform1f(uniform('scaleX'), shipPose.scaleX);
       gl.uniform1f(uniform('rot'), shipPose.rot);
@@ -275,7 +276,7 @@ function orbitShip(w,h,x,y,width,angle,approach,capture=0) {
   return depth;
 }
 
-let lastSpaceDraw=-Infinity, lastSpaceKey='';
+
 function drawOrbit(w,h,t,capture=0) {
   // naturalWidth is set before the JPEG finishes decoding. Uploading then
   // fails with INVALID_VALUE and leaves the accretion texture black.
@@ -284,14 +285,14 @@ function drawOrbit(w,h,t,capture=0) {
     gpu=initGPU(spaceCanvas,false);
     spaceCanvas.classList.toggle('fallback',gpu===null);
   }
-  if(foreGpu===undefined) foreGpu=initGPU(foreCanvas,true);
+
   const mobile=matchMedia('(max-width:800px),(max-aspect-ratio:6/5)').matches;
   const returning=journey?.returning;
   const inside=location.hash==='#about';
   // Stay on the homepage framing for the whole fall so the camera can finish inside the shadow.
   const outside=journey ? (returning?smooth(.22,.94,t):1) : Number(!inside);
   const profileY=mobile ? (82+Math.min(335,Math.max(155,innerHeight*.27)))*.55+14 : h*.49;
-  const full=Math.min(w*.75,h*.99);
+  const full=Math.min(w*(mobile?.96:.75),h*.99);
   const profileWidth=mobile ? Math.min(w*1.14,530) : w*.74;
   let width=profileWidth*(1-outside)+full*outside;
   let x=w*(mobile ? .5 : .76-.26*outside);
@@ -317,10 +318,7 @@ function drawOrbit(w,h,t,capture=0) {
     fade=1-smooth(.80,.86,t);
   }
   if(gpu) {
-    const key=[w,h,spaceCanvas.width,spaceCanvas.height,inside,!!journey].join(':');
-    // Keep the lightweight spacecraft transform on every display frame; the slow-moving background can render independently.
-    const interval=journey?0:1/30;
-    if(key!==lastSpaceKey||elapsed-lastSpaceDraw>=interval-.001){gpu(w,h,x,y,width,angle,dive,fade);lastSpaceDraw=elapsed;lastSpaceKey=key;}
+    gpu(w,h,x,y,width,angle,dive,fade);
   }
   else {
     spaceCanvas.style.transform=`translate(${x-w/2}px,${y-h/2}px) rotate(${angle}rad) scale(${width/w})`;
@@ -339,7 +337,14 @@ function drawOrbit(w,h,t,capture=0) {
     const cover=leaving?0:smooth(.55,.88,-depth)*(returning?arrival:1);
     foreCanvas.style.visibility=cover>.01?'visible':'hidden';
     foreCanvas.style.opacity=String(cover);
-    if(foreGpu && cover>.01) foreGpu(w,h,x,y,width,angle,dive,fade);
+    if(cover>.01) {
+      // A 448px square fits the rotated 285px ship even at maximum magnification.
+      const side=Math.ceil(448*spaceCanvas.width/w);
+      if(foreCanvas.width!==side) foreCanvas.width=foreCanvas.height=side;
+      foreCanvas.style.transform=`translate3d(${shipPose.x-224}px,${shipPose.y-224}px,0)`;
+      if(foreGpu===undefined) foreGpu=initGPU(foreCanvas,true);
+      if(foreGpu) foreGpu(w,h,x,y,width,angle,dive,fade);
+    }
   } else {
     foreCanvas.style.opacity='0';
   }

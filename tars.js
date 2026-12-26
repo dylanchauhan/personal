@@ -18,8 +18,8 @@ const grain=document.createElement('canvas');grain.width=128;grain.height=128;co
 let start=null;
 function render(now){
  if(!canvas.isConnected)return;
- requestAnimationFrame(render);
  if(location.hash!=='#about') {start=null;return;}
+ if(!reduced)pending=requestAnimationFrame(render);
  if(start===null)start=now;
  const dpr=Math.min(3,devicePixelRatio||1),w=canvas.clientWidth,h=canvas.clientHeight;
  if(!w||!h)return;
@@ -90,5 +90,12 @@ function render(now){
  if(f.decals.length){ctx.save();ctx.clip();for(const d of f.decals){ctx.beginPath();d.v.forEach((v,i)=>{const q=project(v);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();ctx.fillStyle='rgb('+d.color.join(',')+')';ctx.fill();}ctx.restore();}
  }
 }
-requestAnimationFrame(render);
+let pending;
+function restart(){
+ cancelAnimationFrame(pending);
+ pending=requestAnimationFrame(render);
+}
+window.addEventListener('hashchange',restart);
+if(reduced)window.addEventListener('resize',restart);
+restart();
 })();
