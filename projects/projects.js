@@ -95,6 +95,7 @@ sync().catch(() => {}); // Keep the built-in list when GitHub is unreachable.
 const sky = document.getElementById('sky');
 function drawSky() {
   const w = sky.clientWidth, h = sky.clientHeight, scale = Math.min(devicePixelRatio, 3);
+  if (w < 64 || !h) return; // Skip collapsed canvases during navigation.
   sky.width = w * scale;
   sky.height = h * scale;
   const ctx = sky.getContext('2d');

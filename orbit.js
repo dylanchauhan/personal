@@ -46,7 +46,7 @@ void main() {
   // phones and while the adaptive renderer changes resolution.
   float pixel=length(dFdx(p));
   float r=max(length(p),0.0001);
-  float critical=.123;
+  float critical=.132;
   float gap = abs(r-critical);
   // Deflect the star field toward the photon sphere, with additional
   // inverted images close to the shadow as the camera falls.
@@ -58,62 +58,53 @@ void main() {
   float lum = dot(stars, vec3(.30,.52,.18));
   stars = mix(vec3(lum), stars, .28);
   stars = pow(max(stars, 0.), vec3(1.55)) * .52;
-  vec3 col = stars * smoothstep(.118,.126,r);
+  vec3 col = stars * smoothstep(.128,.135,r);
   vec2 cell=skyUV*vec2(640.,360.);
   vec2 seed=textureLod(grain,(floor(cell)+.5)/512.,0.).rg;
   vec2 delta=fract(cell)-(.28+.44*seed);
   col+=vec3(.78,.84,.92)*smoothstep(.985,1.,seed.x)*max(0.,1.-dot(delta,delta)*64.)*smoothstep(.14,.18,r)*.55;
 
-  // Apparent radius of the far side varies with azimuth. The high-order
-  // image below the shadow is narrower than the primary image above.
-  float ax=abs(p.x), ay=abs(p.y);
-  float plane=.018-.069*p.x*p.x;
-  float mid=abs(p.y-plane);
-  float az=p.y/r;
-  float arc=r-.158+.010*az-.063*exp2(-ay*49.);
-  float blur=abs(arc);
-  float halo=exp2(-blur*30.)*.23+exp2(-gap*28.)*.068;
-  halo+=exp2(-mid*28.-ax*6.)*.22+exp2(-r*7.5)*.20;
-  halo*=.14+.86*smoothstep(.035,.145,r);
   vec3 plasma=vec3(0.);
-  if(r<.29 || (ax<.55 && ay<.089)) {
+  float ax=abs(p.x),ay=abs(p.y);
+  // Soft scattered light surrounding the image of the far side.
+  float plane=.052-.15*p.x*p.x;
+  float arc=r-.168+.011*p.y/r;
+  float glow=.2*exp2(-abs(arc)*25.)+.072*exp2(-abs(arc)*9.);
+  glow+=.20*exp2(-abs(plane-p.y)*22.-ax*4.);
+  glow*=smoothstep(.025,.154,r)*(1.-smoothstep(.35,.68,r));
+  if (ax<.51 && ay<.285) {
     float phase=atan(p.y+.00001,p.x)/6.283185;
-    float ring=max(.00038,.74*pixel);
-    float rim=1.23*gaussian(gap/ring)+.38*exp2(-gap*300.);
-    float intensity=rim;
-    if(blur<.104){
-      float z=arc/(.017-.004*az);
-      float flow=structure(vec2(abs(phase)+clock*.017,arc),pixel);
-      float veil=(1.-smoothstep(.071,.104,blur))*smoothstep(.121,.147,r);
-      intensity+=veil*(gaussian(z)*1.47+gaussian(z*2.4)*1.19+gaussian(z*.48)*.23)*flow;
-    }
-    // Foreshortened front face. The material stretches into long curved
-    // filaments close to the shadow and winds into cooler eddies at its tips.
-    if(ay<.089 && ax<.55) {
-      float edge=1.-smoothstep(.295,.545,ax);
-      float temp=exp2(-ax*5.3);
-      vec2 planeUV=vec2(p.x*.070,p.y+.002);
-      float d=length(planeUV);
-      float behind=smoothstep(.144,.236,ax);
-      float swirl=atan(planeUV.y,abs(planeUV.x)+.0001)*sign(p.x);
-      float radial=d+behind*(.0008*sin(swirl*6.+clock*.44+d*263.)+.0013*sin(swirl*2.1-clock*.65+d*172.));
-      float flow=structure(vec2(.63*p.x+clock*.047+swirl*.20*behind,radial*1.47),1.55*pixel);
-      float z=(d-.024)/(.0073+.014*ax);
-      float band=gaussian(z)*2.2+gaussian(z*2.)*1.7+gaussian(z*.53)*.42;
-      float visible=mix(smoothstep(-.002,.011,p.y),1.,behind);
-      vec2 dust=textureLod(grain,vec2(.023*swirl+.012*clock,radial*3.1),log2(1587.*pixel)).rg;
-      float eddies=exp2((dust.x+dust.y-1.)*1.28*behind);
-      intensity+=edge*temp*band*flow*visible*eddies*(1.-smoothstep(.063,.089,ay));
-    }
+    float waist=1.-smoothstep(.012,.042+.10*ax,abs(p.y-plane));
+    float radial=mix(r,length(vec2(p.x*.37,(p.y-.005)*2.15)),waist);
+    float speed=.057/(.4+radial*3.);
+    float u=mix(phase,p.x*.78,waist);
+    vec2 flow=vec2(u+clock*speed,radial*1.74);
+    float strands=structure(flow,pixel*1.4);
+    float distort=textureLod(grain,flow*vec2(.1,.6),0.).g-.5;
+    vec2 dir=mix(p/r,vec2(.6,1.),waist);
+    vec2 q=p+dir*(distort*.0011+.00033*(strands-1.))*smoothstep(.001,.013,gap);
+    // Compress the foreground vertically and preserve the circular photon rim.
+    q.y+=.015*waist*(1.-smoothstep(.04,.19,ax));
+    vec2 st=q*vec2(1.,1.777778)+.5;
+    vec3 gasLight=textureLod(gas,st,max(.0,log2(3050.*pixel))).rgb;
+    float taper=(1.-smoothstep(.37,.498,ax))*(1.-smoothstep(.219,.278,ay));
+    float lower=smoothstep(.045,.125,p.y);
+    float energy=(.93+.76*lower)*(1.-.52*p.x+.39*dive);
+    float fine=clamp(.81+.19*strands,.68,1.9);
+    vec3 radiance=gasLight*energy*fine;
+    // Forward scattering in the thin foreground layer hides the far rim.
+    float band=gaussian((p.y-.046+.12*p.x*p.x)/.019);
+    radiance+=vec3(1.,.86,.64)*band*.28*(1.-smoothstep(.035,.24,ax));
+    float rim=gaussian(gap/max(.00038,.64*pixel));
+    radiance+=vec3(1.,.91,.72)*(.25*rim+.06*exp(-gap*280.))*(1.-waist);
     if(dive>.001) {
       float wrap=-log(max(.0002,gap));
-      intensity+=textureLod(gas,vec2(phase+clock*.014,wrap*.29),0.).r*dive*exp(-gap*39.)*.8;
+      radiance+=textureLod(gas,vec2(phase+clock*.014,wrap*.29),0.).rgb*dive*exp(-gap*39.)*.8;
     }
-    // White-hot core and warm, less dense outer lanes. Shoulder roll-off
-    // keeps structure visible through highlights as the camera approaches.
-    plasma=1.-exp(-intensity*(1.-.53*p.x+.52*dive)*vec3(1.62,.94,.61));
+    plasma=taper*(1.-exp(-pow(radiance,vec3(1.56))*vec3(3.48,2.53,2.07)));
   }
-  col+=plasma+vec3(1.,.79,.63)*halo*(1.-.72*plasma);
+  col*=1.-.93*smoothstep(.03,.48,plasma.r);
+  col+=plasma+vec3(1.,.75,.55)*glow*(1.-plasma);
   if (diskOnly>.5) {
     // The near disk sits in front, but the craft stays faintly visible through the glow.
     float glow=max(plasma.r,max(plasma.g,plasma.b));
@@ -202,7 +193,13 @@ function initGPU(canvas, diskOnly) {
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.uniform1i(uniform(name),index);
-    if(image) gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+    if(image) {
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+      if(index===1){
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+      }
+    }
     else {
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,512,512,0,gl.RG,gl.UNSIGNED_BYTE,grainSeed);
       gl.generateMipmap(gl.TEXTURE_2D);
@@ -329,12 +326,12 @@ function drawOrbit(w,h,t,capture=0) {
   // Stay on the homepage framing for the whole fall so the camera can finish inside the shadow.
   const outside=journey ? (returning?smooth(.22,.94,t):1) : Number(!inside);
   const profileY=mobile ? (82+Math.min(335,Math.max(155,innerHeight*.27)))*.55+14 : h*.49;
-  const full=Math.min(w*(w<=540 && h>w ? 1.19 : mobile ? .96 : .75),h*.99);
+  const full=Math.min(w*(w<=540 && h>w ? 1.09 : mobile ? .96 : .75),h*1.08);
   const profileWidth=mobile ? Math.min(w*1.14,530) : w*.74;
   let width=profileWidth*(1-outside)+full*outside;
   let x=w*(mobile ? .5 : .76-.26*outside);
   let y=profileY*(1-outside)+h*.505*outside;
-  let angle=-.28+.038*Math.sin(elapsed*.34);
+  let angle=-.31+.024*Math.sin(elapsed*.34);
   let fade=1,dive=0;
   if (returning) {
     // Tangential near miss: the bright rim sweeps across the camera.
