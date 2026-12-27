@@ -292,7 +292,7 @@ function drawOrbit(w,h,t,capture=0) {
   // Stay on the homepage framing for the whole fall so the camera can finish inside the shadow.
   const outside=journey ? (returning?smooth(.22,.94,t):1) : Number(!inside);
   const profileY=mobile ? (82+Math.min(335,Math.max(155,innerHeight*.27)))*.55+14 : h*.49;
-  const full=Math.min(w*(mobile?.96:.75),h*.99);
+  const full=Math.min(w*(w<=540 && h>w ? 1.19 : mobile ? .96 : .75),h*.99);
   const profileWidth=mobile ? Math.min(w*1.14,530) : w*.74;
   let width=profileWidth*(1-outside)+full*outside;
   let x=w*(mobile ? .5 : .76-.26*outside);
