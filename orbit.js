@@ -14,9 +14,7 @@ in vec2 uv;
 out vec4 color;
 uniform sampler2D sky, gas, grain;
 uniform vec2 size, center;
-uniform float clock, width, angle, dive, fade, diskOnly, shipPass;
-uniform sampler2D ship;
-uniform vec2 buffer, origin;
+uniform float clock, width, angle, dive, fade;
 
 // Advect filaments along orbital paths. A bounded warp keeps
 // long-running simulations from shearing out the small-scale details.
@@ -34,11 +32,7 @@ float gaussian(float x) {return exp2(-x*x);}
 
 
 void main() {
-  // The foreground pass draws only the ship quad, so the screen position
-  // comes from the fragment rather than the fullscreen triangle.
-  vec2 screen = shipPass>.5
-    ? origin + vec2(gl_FragCoord.x, buffer.y-gl_FragCoord.y)*448./buffer
-    : uv*size;
+  vec2 screen=uv*size;
   vec2 p = (screen-center)/width;
   float cosA=cos(angle), sinA=sin(angle);
   p=mat2(cosA,-sinA,sinA,cosA)*p;
@@ -76,13 +70,14 @@ void main() {
     float phase=atan(p.y+.00001,p.x)/6.283185;
     float waist=1.-smoothstep(.012,.042+.10*ax,abs(p.y-plane));
     float radial=mix(r,length(vec2(p.x*.37,(p.y-.005)*2.15)),waist);
-    float speed=.057/(.4+radial*3.);
+    float speed=.076/(.4+radial*3.);
     float u=mix(phase,p.x*.78,waist);
-    vec2 flow=vec2(u+clock*speed,radial*1.74);
+    float eddy=sin(17.*u+radial*126.-clock*1.65);
+    vec2 flow=vec2(u+clock*speed+.008*eddy,radial*1.74+.0011*eddy);
     float strands=structure(flow,pixel*1.4);
     float distort=textureLod(grain,flow*vec2(.1,.6),0.).g-.5;
     vec2 dir=mix(p/r,vec2(.6,1.),waist);
-    vec2 q=p+dir*(distort*.0011+.00033*(strands-1.))*smoothstep(.001,.013,gap);
+    vec2 q=p+dir*(distort*.00134+.00039*(strands-1.))*smoothstep(.001,.013,gap);
     // Compress the foreground vertically and preserve the circular photon rim.
     q.y+=.015*waist*(1.-smoothstep(.04,.19,ax));
     vec2 st=q*vec2(1.,1.777778)+.5;
@@ -90,7 +85,7 @@ void main() {
     float taper=(1.-smoothstep(.37,.498,ax))*(1.-smoothstep(.219,.278,ay));
     float lower=smoothstep(.045,.125,p.y);
     float energy=(.93+.76*lower)*(1.-.52*p.x+.39*dive);
-    float fine=clamp(.81+.19*strands,.68,1.9);
+    float fine=clamp(.77+.23*strands,.68,1.9);
     vec3 radiance=gasLight*energy*fine;
     // Forward scattering in the thin foreground layer hides the far rim.
     float band=gaussian((p.y-.046+.12*p.x*p.x)/.019);
@@ -105,55 +100,34 @@ void main() {
   }
   col*=1.-.93*smoothstep(.03,.48,plasma.r);
   col+=plasma+vec3(1.,.75,.55)*glow*(1.-plasma);
-  if (diskOnly>.5) {
-    // The near disk sits in front, but the craft stays faintly visible through the glow.
-    float glow=max(plasma.r,max(plasma.g,plasma.b));
-    float upperArc=(1.-smoothstep(-.10,-.055,p.y))*smoothstep(.13,.17,r);
-    float alpha=smoothstep(.008,.10,glow)*.68*upperArc;
-    if (shipPass>.5) alpha*=texture(ship, uv).a;
-    color=vec4(col*fade, alpha);
-  } else color=vec4(col*fade,1.);
+  color=vec4(col*fade,1.);
 }`;
 
 const spaceCanvas=document.querySelector('#space');
-const craft=document.createElement('img');
-// Keep the entire Endurance and its docked Ranger together.
-const dockedShip='ship.webp';
-craft.src=dockedShip;
-craft.alt='';
+const craft=document.createElement('canvas');
+craft.width=craft.height=384;
+let shipRenderer;
+function loadShip(){
+  shipRenderer=window.createEndurance?.(craft) || null;
+  craft.style.background=shipRenderer?'':'url(ship.webp) center/contain no-repeat';
+}
+craft.addEventListener('webglcontextlost',e=>e.preventDefault());
+craft.addEventListener('webglcontextrestored',()=>{loadShip();draw()});
+loadShip();
 craft.className='craft';
 craft.draggable=false;
 craft.setAttribute('aria-hidden','true');
 spaceCanvas.after(craft);
-const foreCanvas=document.createElement('canvas');
-foreCanvas.id='fore';
-foreCanvas.setAttribute('aria-hidden','true');
-craft.after(foreCanvas);
 const grainSeed=new Uint8Array(512*512*2);
 for(let i=0;i<grainSeed.length;i++) grainSeed[i]=Math.random()*256;
 let holeTarget=null;
 const plates={};
+let platesReady=false;
 for (const name of ['deepfield','lens']) {
   const image=new Image();
   image.src=`${name}.jpg`;
   plates[name]=image;
 }
-const maskVertex = `#version 300 es
-uniform vec2 viewport, shipCenter;
-uniform float halfSize, scaleX, rot;
-out vec2 uv;
-void main() {
-  vec2 corners[6] = vec2[](vec2(-1.,-1.), vec2(1.,-1.), vec2(-1.,1.), vec2(-1.,1.), vec2(1.,-1.), vec2(1.,1.));
-  vec2 corner = corners[gl_VertexID];
-  // v=0 is the top of the image, and local -y is the top of the ship.
-  uv = vec2(corner.x*.5+.5, corner.y*.5+.5);
-  float cs=cos(rot), sn=sin(rot);
-  // Match the craft transform: rotate, then scaleX, then uniform scale.
-  vec2 turned = vec2(cs*corner.x - sn*corner.y, sn*corner.x + cs*corner.y);
-  turned.x *= scaleX;
-  vec2 screen = shipCenter + turned*halfSize;
-  gl_Position = vec4(screen.x/viewport.x*2.-1., 1.-screen.y/viewport.y*2., 0., 1.);
-}`;
 let shipPose=null;
 let boostStart=-Infinity, boostOffset=0;
 const exhaust=document.createElement('div');
@@ -165,12 +139,12 @@ function boostIntegral(t){const u=Math.max(0,Math.min(4,t));return .9*(u-u*u/8);
 function boostShip(){if(journey||location.hash==='#about'||reduced)return;boostOffset+=boostIntegral(elapsed-boostStart);boostStart=elapsed;draw();}
 function shipContains(x,y){if(!shipPose||craft.hidden||journey||location.hash==='#about')return false;return Math.hypot((x-shipPose.x)/shipPose.scaleX,y-shipPose.y)<=shipPose.half*.92;}
 
-let gpu, foreGpu;
-function initGPU(canvas, diskOnly) {
-  const gl=canvas.getContext('webgl2',{alpha:diskOnly,antialias:false,depth:false,stencil:false,premultipliedAlpha:diskOnly});
+let gpu;
+function initGPU(canvas) {
+  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,premultipliedAlpha:false});
   if (!gl) return null;
   const program=gl.createProgram();
-  for(const [type,source] of [[gl.VERTEX_SHADER,diskOnly?maskVertex:vertex],[gl.FRAGMENT_SHADER,fragment]]) {
+  for(const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
     const shader=gl.createShader(type);
     gl.shaderSource(shader,source);
     gl.compileShader(shader);
@@ -195,6 +169,7 @@ function initGPU(canvas, diskOnly) {
     gl.uniform1i(uniform(name),index);
     if(image) {
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+      if(gl.getError()!==gl.NO_ERROR){uploadFailed=true;return;}
       if(index===1){
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
@@ -212,53 +187,11 @@ function initGPU(canvas, diskOnly) {
   texture(0,'sky',plates.deepfield);
   texture(1,'gas',plates.lens);
   texture(2,'grain');
-  if(uploadFailed) return undefined;
-  const uniforms=['size','center','clock','width','angle','dive','fade','diskOnly'].map(uniform);
-  gl.uniform1f(uniforms[7], diskOnly?1:0);
-  gl.uniform1f(uniform('shipPass'), diskOnly?1:0);
-  let shipUploaded='';
-  if(diskOnly) {
-    gl.enable(gl.BLEND);
-    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.clearColor(0,0,0,0);
-    gl.activeTexture(gl.TEXTURE3);
-    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-    gl.uniform1i(uniform('ship'),3);
-  } else {
-    // The shared fragment declares the ship sampler even when this pass never reads it.
-    gl.activeTexture(gl.TEXTURE3);
-    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,0]));
-    gl.uniform1i(uniform('ship'),3);
-  }
+  if(uploadFailed) return null;
+  const uniforms=['size','center','clock','width','angle','dive','fade'].map(uniform);
   return (w,h,x,y,width,angle,dive,fade)=>{
     gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
     gl.useProgram(program);
-    if(diskOnly) {
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      if(!shipPose || !craft.complete || !craft.naturalWidth) return;
-      gl.activeTexture(gl.TEXTURE3);
-      const shipKey=craft.currentSrc||craft.src;
-      if(shipUploaded!==shipKey) {
-        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,craft);
-        shipUploaded=gl.getError()===gl.NO_ERROR ? shipKey : '';
-        if(!shipUploaded) return;
-      }
-      const sx=gl.drawingBufferWidth/448;
-      gl.uniform2f(uniform('origin'),shipPose.x-224,shipPose.y-224);
-      gl.uniform2f(uniform('viewport'), gl.drawingBufferWidth, gl.drawingBufferHeight);
-      gl.uniform2f(uniform('shipCenter'), 224*sx, 224*sx);
-      gl.uniform1f(uniform('halfSize'), shipPose.half*sx);
-      gl.uniform1f(uniform('scaleX'), shipPose.scaleX);
-      gl.uniform1f(uniform('rot'), shipPose.rot);
-      gl.uniform2f(uniform('buffer'), gl.drawingBufferWidth, gl.drawingBufferHeight);
-    }
     gl.uniform2f(uniforms[0],w,h);
     gl.uniform2f(uniforms[1],x,y);
     gl.uniform1f(uniforms[2],elapsed);
@@ -266,46 +199,53 @@ function initGPU(canvas, diskOnly) {
     gl.uniform1f(uniforms[4],angle);
     gl.uniform1f(uniforms[5],dive);
     gl.uniform1f(uniforms[6],fade);
-    gl.drawArrays(gl.TRIANGLES,0,diskOnly?6:3);
+    gl.drawArrays(gl.TRIANGLES,0,3);
   };
 }
 spaceCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;});
 spaceCanvas.addEventListener('webglcontextrestored',()=>{gpu=undefined;draw();});
-foreCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();foreGpu=null;});
-foreCanvas.addEventListener('webglcontextrestored',()=>{foreGpu=undefined;draw();});
-
 function smooth(a,b,v) {
   const t=Math.max(0,Math.min(1,(v-a)/(b-a)));
   return t*t*(3-2*t);
 }
 
 function orbitShip(w,h,x,y,width,angle,approach,capture=0) {
-  // Keep the projected ellipse beyond even the outermost luminous dust.
-  // Solve Kepler's equation so angular velocity peaks at the near pass.
-  const narrow=w<1.42*h;
-  const e=narrow?.035:.09;
   const age=elapsed-boostStart;
   const boostLevel=journey?0:Math.max(0,1-age/4);
+  const e=w<h ? .045 : .115;
+  const major=Math.min(w*(w<h ? .386 : .382),width*.62);
+  const minor=Math.min(h*.252,width*.324);
+  // Project a Kepler ellipse with the hole at its focus. Perspective
+  // magnification, apparent speed and the direction of flight share one orbit.
   const mean=3.34+(elapsed+boostOffset+boostIntegral(age))*.36+approach**2*3.2+2.6*capture**2;
-  let a=mean;
-  for(let i=0;i<3;i++) a-=(a-e*Math.sin(a)-mean)/(1-e*Math.cos(a));
-  const depth=Math.sin(a);
-  const diameter=Math.min(285,Math.max(50,width*.146))*(1+.14*depth)*.9;
-  const major=Math.min(w*.405,width*.62);
-  const minor=Math.min(h*.252,width*.32);
-  const radius=1-capture**1.65;
-  const dx=major*(Math.cos(a)-e)*radius, dy=minor*depth*radius;
-  const bank=angle*.76;
-  const px=x+dx*Math.cos(bank)-dy*Math.sin(bank);
-  const py=y+dy*Math.cos(bank)+dx*Math.sin(bank);
-  const size=diameter*(1-.88*smooth(.55,1,capture));
-  craft.style.opacity=(1-smooth(.76,1,capture))*(1-smooth(.02,.4,approach));
-  const scaleX=.88+.11*Math.cos(a);
-  const rot=elapsed*.68+capture**2*1.98+capture**3*6.75;
-  craft.style.transform=`translate3d(${px}px,${py}px,0) scale(${size/256}) scaleX(${scaleX}) rotate(${rot}rad)`;
-  shipPose={x:px, y:py, half:size/2, scaleX, rot};
-  exhaust.style.transform=craft.style.transform;
-  exhaust.style.opacity=String(Math.pow(boostLevel,1.5)*.95);
+  const bank=angle*.74;
+  const c=Math.cos(bank),s=Math.sin(bank);
+  function position(M,entry) {
+    let a=M;
+    for(let i=0;i<4;i++)a-=(a-e*Math.sin(a)-M)/(1-e*Math.cos(a));
+    const depth=Math.sin(a);
+    const magnification=1/(1-.18*depth);
+    const radius=(1-entry**1.65)*magnification;
+    const dx=major*(Math.cos(a)-e)*radius, dy=minor*depth*radius;
+    return {x:x+dx*c-dy*s,y:y+dy*c+dx*s,depth,magnification,a};
+  }
+  const point=position(mean,capture);
+  const {x:px,y:py,depth,magnification,a}=point;
+  // Differentiate the projected trajectory, including the inward spiral.
+  const next=position(mean+.001*(.36*(1+.9*boostLevel)+2.6*capture),Math.min(1,capture+(journey&&!journey.returning ? .0005 : 0)));
+  const heading=Math.atan2(next.y-py,next.x-px);
+  const size=Math.min(304,Math.max(62,width*.171))*magnification*(1-.88*smooth(.55,1,capture));
+  const tilt=Math.acos(.82*Math.cos(a));
+  const roll=elapsed*.46+capture**2*1.3;
+  const lightAngle=Math.atan2(y-py,x-px);
+  if(shipRenderer && capture<1)shipRenderer({heading,tilt,roll,lightAngle});
+  const opacity=(1-smooth(.76,1,capture))*(1-smooth(.02,.4,approach));
+  craft.style.opacity=String(opacity*(1-.10*smooth(.32,.98,-depth)));
+  const placement=`translate3d(${px}px,${py}px,0) scale(${size/256})`;
+  craft.style.transform=placement+(shipRenderer?'':` rotate(${heading+2.35}rad)`);
+  shipPose={x:px,y:py,half:size/2,scaleX:1,heading,tilt,roll};
+  exhaust.style.transform=placement+` rotate(${heading+roll}rad)`;
+  exhaust.style.opacity=String(boostLevel**1.5*.95);
   exhaust.hidden=boostLevel<=0;
   return depth;
 }
@@ -314,10 +254,11 @@ function orbitShip(w,h,x,y,width,angle,approach,capture=0) {
 function drawOrbit(w,h,t,capture=0) {
   // naturalWidth is set before the JPEG finishes decoding. Uploading then
   // fails with INVALID_VALUE and leaves the accretion texture black.
-  if(!plates.lens.complete || !plates.lens.naturalWidth || !plates.deepfield.complete || !plates.deepfield.naturalWidth) return;
+  if(!platesReady || !plates.lens.complete || !plates.lens.naturalWidth || !plates.deepfield.complete || !plates.deepfield.naturalWidth) return;
   if(gpu===undefined) {
-    gpu=initGPU(spaceCanvas,false);
+    gpu=initGPU(spaceCanvas);
     spaceCanvas.classList.toggle('fallback',gpu===null);
+    if(gpu){spaceCanvas.style.removeProperty('transform');spaceCanvas.style.removeProperty('opacity');}
   }
 
   const mobile=matchMedia('(max-width:800px),(max-aspect-ratio:6/5)').matches;
@@ -360,27 +301,13 @@ function drawOrbit(w,h,t,capture=0) {
   }
   holeTarget = outside>.99 && !journey ? {x, y, width: full, angle} : null;
   craft.hidden=returning ? t<.65 : outside<.99;
-  foreCanvas.hidden=craft.hidden;
+
   if(craft.hidden) exhaust.hidden=true;
   if(!craft.hidden) {
     const leaving=!!journey && !returning;
-    const depth=orbitShip(w,h,x,y,full,angle,returning?0:t,leaving?capture:0);
+    orbitShip(w,h,x,y,full,angle,returning?0:t,leaving?capture:0);
     const arrival=returning?smooth(.65,.96,t):1;
     if(returning) craft.style.opacity=String(arrival);
-    // The capture animation is always in front of the disk; rear occlusion applies only to idle orbit.
-    const cover=leaving?0:smooth(.55,.88,-depth)*(returning?arrival:1);
-    foreCanvas.style.visibility=cover>.01?'visible':'hidden';
-    foreCanvas.style.opacity=String(cover);
-    if(cover>.01) {
-      // A 448px square fits the rotated 285px ship even at maximum magnification.
-      const side=Math.ceil(448*spaceCanvas.width/w);
-      if(foreCanvas.width!==side) foreCanvas.width=foreCanvas.height=side;
-      foreCanvas.style.transform=`translate3d(${shipPose.x-224}px,${shipPose.y-224}px,0)`;
-      if(foreGpu===undefined) foreGpu=initGPU(foreCanvas,true);
-      if(foreGpu) foreGpu(w,h,x,y,width,angle,dive,fade);
-    }
-  } else {
-    foreCanvas.style.opacity='0';
   }
 }
 

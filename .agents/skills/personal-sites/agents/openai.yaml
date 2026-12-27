@@ -1,0 +1,4 @@
+interface:
+  display_name: "Personal Sites"
+  short_description: "Build responsive portfolios with measured animation"
+  default_prompt: "Use $personal-sites to build or refine a responsive static portfolio and verify its links, appearance, and animation performance."

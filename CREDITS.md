@@ -2,7 +2,7 @@
 
 Optical references: [NASA Goddard's plunge and near-miss visualizations](https://svs.gsfc.nasa.gov/14576) by Jeremy Schnittman and Brian Powell. The renderer is an artistic approximation; no NASA video frames are used.
 
-The orbiting ship is an original render of a ring spacecraft, not a film frame.
+The ring spacecraft uses a procedural WebGL2 mesh, panel textures and dynamic shadows in both views, with the supplied screenshots as visual references.
 
 The small craft that leaves the ring is the lander already docked in that ring render, not a film frame.
 

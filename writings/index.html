@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#030303">
+  <title>Writings — Dylan Chauhan</title>
+  <link rel="icon" href="https://dylanchauhan.com/favicon-32.png" sizes="32x32">
+  <link rel="preload" href="https://dylanchauhan.com/space.ttf" as="font" type="font/ttf" crossorigin>
+  <style>
+@font-face {font-family:Space;src:url(https://dylanchauhan.com/space.ttf) format("truetype");font-weight:500;font-display:swap}
+:root {color-scheme:dark;--gold:#ffdcaa;--line:#ffdaab38}
+* {box-sizing:border-box}
+body {margin:0;background:#030303;color:#fff8eb;font:500 16px Space,system-ui,sans-serif}
+#sky {position:absolute;inset:0 0 auto;width:100%;height:clamp(250px,32vw,470px);pointer-events:none}
+main {width:min(86%,980px);margin:auto;position:relative}
+a {color:inherit;text-decoration:none}
+a:focus-visible {outline:2px solid var(--gold);outline-offset:5px}
+nav,footer {display:flex;align-items:center;color:var(--gold);text-transform:uppercase;letter-spacing:.17em;font-size:12px}
+nav {justify-content:space-between;padding-top:clamp(18px,4vh,40px)}
+nav a,footer a {display:inline-flex;align-items:center;min-height:44px;gap:.6em}
+nav span {font:normal 18px system-ui}
+nav a:hover,footer a:hover {color:white}
+h1 {font:500 clamp(36px,11.3vw,86px)/1 Space,system-ui;margin:clamp(40px,6vw,84px) 0 clamp(32px,4vw,56px) -.045em;color:var(--gold);letter-spacing:-.04em;text-shadow:0 0 30px #ffb56122}
+
+footer {justify-content:center;padding:38px 0 52px}
+h2 {font:500 clamp(23px,3vw,31px)/1.18 Space,system-ui;margin:0;letter-spacing:-.02em;text-wrap:balance}
+p {font:400 17px/1.6 system-ui,sans-serif;margin:.7em 0 0;color:#d7d2cb;text-wrap:pretty;overflow-wrap:anywhere}
+@media(max-width:660px){
+ main {width:88%}
+ nav,footer {font-size:10px;letter-spacing:.14em}
+ footer {padding:28px 0 38px}
+ p {font-size:16px}
+}
+
+article {border-block:1px solid var(--line);padding:clamp(28px,5vw,58px) 0}
+article h2 {font-size:clamp(27px,4vw,44px)}
+#text {max-width:68ch;margin-top:26px}
+p {font-size:clamp(17px,1.6vw,19px);line-height:1.76;margin-top:1.15em;white-space:pre-line}
+  h3 {margin:1.7em 0 .6em;font:500 clamp(20px,3vw,25px)/1.3 Space,system-ui;color:var(--gold)}
+    </style>
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <main>
+    <nav>
+      <a href="https://dylanchauhan.com/#about"><span aria-hidden="true">←</span> Dylan Chauhan</a>
+      <a href="https://github.com/dylanchauhan">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+    <h1>Writings</h1>
+    <article>
+      <h2>Lessons from 1st semester</h2>
+      <div id="text"></div>
+    </article>
+    <script>
+    function renderArticle(paragraphs) {
+      const lines = paragraphs.filter(line => line.trim()).map(line => {
+        const p = document.createElement(/^\d\. /.test(line) ? 'h3' : 'p');
+        p.textContent = line;
+        return p;
+      });
+      document.getElementById('text').replaceChildren(...lines);
+    }
+    </script>
+    <script src="./article.js" defer></script>
+    <footer><a href="https://dylanchauhan.com/#orbit">Return to orbit</a></footer>
+  </main>
+  <script>
+const sky = document.getElementById('sky');
+function drawSky() {
+  const w = sky.clientWidth, h = sky.clientHeight, scale = Math.min(devicePixelRatio, 3);
+  if (w < 64 || !h) return; // Skip collapsed canvases during navigation.
+  if(w<64 || !h) return;
+  sky.width = w * scale;
+  sky.height = h * scale;
+  const ctx = sky.getContext('2d');
+  if (!ctx) return;
+  ctx.scale(scale,scale);
+  let seed = 42;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let i=0; i<w*h/390; i++) {
+    const x=random()*w, y=random()*h;
+    ctx.fillStyle='rgba(255,246,228,'+(.15+.82*random())*(1-y/h)+')';
+    ctx.beginPath();
+    ctx.arc(x,y,.24+.82*random()**4,0,2*Math.PI);
+    ctx.fill();
+  }
+  const radius=w*.72, x=w*1.15, y=h*.35+radius;
+  const limb=ctx.createRadialGradient(x,y,0,x,y,radius+90);
+  for (const [dist,color] of [[-radius,'#030303'],[-45,'#030303'],[-7,'#271a1088'],[-1,'#e3a36a'],[0,'#fff0cb'],[2,'#d1854faa'],[7,'#d1854f52'],[28,'#ffb35c1a'],[90,'#eb7e2300']]) {
+    limb.addColorStop((radius+dist)/(radius+90),color);
+  }
+  ctx.fillStyle=limb;
+  ctx.fillRect(0,0,w,h);
+  ctx.globalCompositeOperation='destination-in';
+  const fade=ctx.createLinearGradient(0,0,0,h);
+  fade.addColorStop(.32,'black');
+  fade.addColorStop(.78,'transparent');
+  ctx.fillStyle=fade;
+  ctx.fillRect(0,0,w,h);
+}
+drawSky();
+window.addEventListener('resize',drawSky);
+  </script>
+</body>
+</html>

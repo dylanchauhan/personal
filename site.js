@@ -44,7 +44,7 @@ function finishJourney() {
       }, 420);
     }));
   };
-  // The portrait is predecoded on startup; never block the reveal on it.
+
   setTimeout(show, 80);
 }
 fall.onclick = enter;
@@ -66,6 +66,7 @@ escapeLink.onclick = event => {
 };
 let width, height;
 let quality=1, frameAverage=16.7, sampleCount=0, lastQualityChange=0;
+let targetInterval=1000/60, fixedCadence=0;
 function resizeBuffers(){
   if(!width||!height)return;
   const scale=Math.min(devicePixelRatio||1,3840/Math.max(width,height),Math.sqrt(8294400/(width*height)))*quality;
@@ -81,7 +82,7 @@ function resize() {
 }
 function draw() {
   if (!journey && location.hash === '#about') {
-    craft.hidden = foreCanvas.hidden = exhaust.hidden = true;
+    craft.hidden = exhaust.hidden = true;
     holeTarget = null;
     return;
   }
@@ -100,7 +101,7 @@ function draw() {
   if(journey?.returning) body.style.setProperty('--return-ui',String(smooth(.70,1,t)));
   drawOrbit(width, height, t, capture);
   if(journey && !journey.returning && !journey.revealing && t<.86){
-    const a=4.455*(1-smooth(0,.86,t));
+    const a=5.12325*(1-smooth(0,.86,t));
     const q=performance.now()/1000*(7.2/journey.duration);
     body.style.setProperty('--shake-x', (a*(.65*Math.sin(q*41)+.35*Math.sin(q*73)))+'px');
     body.style.setProperty('--shake-y', (a*(.65*Math.cos(q*37)+.35*Math.sin(q*61)))+'px');
@@ -129,12 +130,18 @@ function animate(now) {
   last=now;
   elapsed+=dt/1000;
   if(dt>3&&dt<500&&!document.hidden&&!body.classList.contains("booting")){
+    // A stable 30 Hz browser clock also happens on an empty page on battery.
+    // Keep native detail in this case. Resume the 60 Hz budget immediately
+    // when the browser begins requesting faster frames.
+    fixedCadence=Math.abs(dt-1000/30)<1 ? fixedCadence+1 : 0;
+    if(fixedCadence>=25) targetInterval=1000/30;
+    if(dt<22) targetInterval=1000/60;
     frameAverage=frameAverage*.94+dt*.06;
     sampleCount++;
     if(sampleCount>30&&now-lastQualityChange>1200){
-      if(frameAverage>18.5&&quality>.45){
+      if(frameAverage>targetInterval*1.11&&quality>.45){
         quality=Math.max(.45,quality-.12);resizeBuffers();lastQualityChange=now;sampleCount=0;
-      }else if(frameAverage<16.9&&quality<1&&now-lastQualityChange>8000){
+      }else if(frameAverage<targetInterval*1.02&&quality<1&&now-lastQualityChange>8000){
         quality=Math.min(1,quality+.1);resizeBuffers();lastQualityChange=now;sampleCount=0;
       }
     }
@@ -142,7 +149,30 @@ function animate(now) {
   if(!document.hidden)draw();
   frame = requestAnimationFrame(animate);
 }
+let portraitFrame, profileRenderer;
+function spinPortrait(now) {
+  if (location.hash !== '#about' || document.hidden) return;
+  const side = Math.min(1536, Math.round(portrait.clientWidth * Math.min(devicePixelRatio || 1, 3)));
+  if (side && side!==portrait.width) portrait.width=portrait.height=side;
+  if (profileRenderer===undefined) profileRenderer=window.createEndurance?.(portrait) || null;
+  if (!profileRenderer) {
+    portrait.style.background='url(ship.webp) center/contain no-repeat';
+    return;
+  }
+  const t=reduced?0:now/1000;
+  profileRenderer({heading:-2.4+.23*Math.sin(.17*t),roll:t*.224,tilt:.64+.16*Math.sin(t*.24),lightAngle:-.91});
+  if (!reduced) portraitFrame=requestAnimationFrame(spinPortrait);
+}
+function refreshPortrait(){
+  cancelAnimationFrame(portraitFrame);
+  if(location.hash==='#about'&&!document.hidden)portraitFrame=requestAnimationFrame(spinPortrait);
+}
+portrait.addEventListener('webglcontextlost',event=>event.preventDefault());
+portrait.addEventListener('webglcontextrestored',()=>{profileRenderer=undefined;refreshPortrait()});
+document.addEventListener('visibilitychange',refreshPortrait);
+if(reduced)window.addEventListener('resize',refreshPortrait);
 function update() {
+  refreshPortrait();
   journey = null;
   body.style.removeProperty('--return-ui');
   const veiled = body.classList.contains('veiled');
@@ -165,15 +195,17 @@ window.onhashchange = () => {
   (location.hash === '#about' ? document.querySelector('h1') : fall).focus({preventScroll: true});
 };
 window.onresize = resize;
-for (const image of Object.values(plates)) image.onload = draw;
-craft.onload = draw;
-if (portrait.decode) portrait.decode().catch(() => {});
+
 update();
 
 
 // Decode the first scene before revealing it; never leave the page hidden on an asset error.
-const bootAssets=[...Object.values(plates),craft];
-const ready=Promise.allSettled(bootAssets.map(img=>img.decode?img.decode():Promise.resolve()));
+const bootAssets=Object.values(plates);
+const ready=Promise.allSettled(bootAssets.map(img=>img.decode ? img.decode() :
+  new Promise(resolve=>{if(img.complete)resolve();else img.onload=img.onerror=resolve}))).then(()=>{
+  platesReady=true;
+  draw();
+});
 Promise.race([ready,new Promise(resolve=>setTimeout(resolve,1800))]).then(()=>{
  requestAnimationFrame(()=>{draw();requestAnimationFrame(()=>{
   body.classList.remove('booting');body.classList.add('boot-reveal');
@@ -186,9 +218,3 @@ const localClock=document.querySelector('#local-clock');
 const localTimeFormat=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});
 function updateLocalClock(){localClock.textContent=localTimeFormat.format(new Date());}
 updateLocalClock();setInterval(updateLocalClock,1000);
-
-// Keep the same-origin copy usable while a resolver or certificate is pending.
-const projectHost = 'https://projects.dylanchauhan.com/';
-fetch(projectHost, {method:'HEAD',credentials:'omit'}).then(response => {
-  if (response.ok) document.querySelector('.projects-link').href = projectHost;
-}).catch(() => {});

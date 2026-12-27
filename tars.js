@@ -71,35 +71,69 @@
     };
   }
 
+  // The spin in the reference advances three revolutions, but not as a
+  // single wheel. Angles are unwrapped degrees, sampled at 100 ms intervals
+  // from 11.50 s. Each display rail takes its own turn carrying the load.
+  const outside = [0, 3, 10, 24, 42, 72, 113, 150, 181, 211, 265,
+    330, 359, 435, 491, 530, 568, 621, 685, 726, 765, 830,
+    885, 916, 945, 990, 1035, 1061, 1074, 1080, 1080];
+  const green = [0, 0, 0, 0, 4, 15, 32, 51, 83, 125, 168,
+    190, 230, 315, 348, 379, 450, 515, 542, 589, 656, 714,
+    744, 790, 850, 890, 914, 945, 992, 1030, 1063, 1074, 1080, 1080];
+  const cyan = [0, 0, 0, 0, 0, 0, 0, 4, 17, 40, 69,
+    105, 146, 193, 222, 270, 311, 353, 414, 461, 507, 567,
+    624, 678, 721, 808, 848, 871, 900, 945, 988, 1021, 1047, 1073, 1080, 1080];
+
+  function angleAt(keys, sample) {
+    if (sample<=0) return 0;
+    if (sample>=keys.length-1) return -3*tau;
+    // Monotone cubic interpolation preserves the planted pauses and
+    // avoids introducing backwards rotation between measured poses.
+    const i=Math.floor(sample), u=sample-i;
+    const a=keys[i], b=keys[i+1], d=b-a;
+    const before=a-(keys[i-1] ?? a), after=(keys[i+2] ?? b)-b;
+    const m0=before ? 2*d*before/(d+before) : 0;
+    const m1=after ? 2*d*after/(d+after) : 0;
+    return -(a+d*u*u*(3-2*u)+u*(1-u)*((1-u)*m0-u*m1))*PI/180;
+  }
+
+  function rollPose(s) {
+    const time=(s-.18)*10;
+    const pair=angleAt(outside,time);
+    const angles=[pair,angleAt(green,time),angleAt(cyan,time),pair];
+    const legs=[];
+    let reach=0;
+    // The rails share a shaft but the two inner blocks pivot slightly
+    // off-center. Their tips therefore trace different contact arcs.
+    const axle=[0,-.095,.095,0];
+    for (let i=0;i<4;i++) {
+      const angle=angles[i], c=cos(angle), a=sin(angle);
+      const y=axle[i]*(1-c), z=-axle[i]*a;
+      legs.push({angle,y,z});
+      reach=max(reach,y+half*abs(c)+depth*.5*abs(a));
+    }
+    // Follow the rolling contact point, allowing a brief airborne
+    // interval as each planted end hands off to the next.
+    const spread=ease((s-.18)/.72)*ease((3.72-s)/.7);
+    const lift=spread*.18*sin(pair)**2;
+    for(const leg of legs) leg.y+=min(.20,half-reach)-lift;
+    return {legs,yaw:.47+.19*spread};
+  }
+
   function pose(t) {
     const paired = t < 4.9;
     const rolling = !paired && t < 8.8;
     const legs = [];
     let yaw = .47;
-    if (rolling) {
-      const s = t-4.9;
-      // Outer rails lead by a quarter turn. The center pair catches
-      // up after the last contact, bringing the screens back to front.
-      const unfold = ease((s-.15)/.49), close = ease((s-3.17)/.53);
-      const turn = (s-.64)/2.53;
-      const roll = turn<=0 ? 0 : turn>=1 ? 1 :
-        turn - .83*sin(tau*turn)/tau;
-      const outer = -PI*(.5*unfold+3.5*roll);
-      const inner = -PI*(3.5*roll+.5*close);
-      const radius = a => half*abs(cos(a)) + .5*depth*abs(sin(a));
-      const y = half - max(radius(outer),radius(inner));
-      yaw += .23*(unfold-close);
-      for (const angle of [outer,inner,inner,outer]) legs.push({angle,y,z:0});
-    } else {
-      const s = paired ? t : t-8.8;
-      const span = paired ? 4.9 : 4.5;
-      const gain = ease(s/.34)*ease((span-s)/.36);
-      const cycle = s/(paired ? 1.56 : 1.42);
-      yaw += gain*(paired ? -.042 : .065)*sin(tau*cycle);
-      for (let i=0;i<4;i++) {
-        const delay = paired ? (i===0 || i===3 ? 0 : .5) : i/4;
-        legs.push(step(1+cycle-delay, paired ? .5 : .25, paired ? 1.52 : 1.23, gain));
-      }
+    if (rolling) return rollPose(t-4.9);
+    const s = paired ? t : t-8.8;
+    const span = paired ? 4.9 : 4.5;
+    const gain = ease(s/.34)*ease((span-s)/.36);
+    const cycle = s/1.56;
+    yaw += gain*(paired ? -.042 : .065)*sin(tau*cycle);
+    for (let i=0;i<4;i++) {
+      const delay = paired ? (i===0 || i===3 ? 0 : .5) : i/4;
+      legs.push(step(1+cycle-delay, paired ? .5 : .25, paired ? 1.52 : 1.47, gain));
     }
     return {legs,yaw};
   }

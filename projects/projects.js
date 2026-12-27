@@ -66,7 +66,7 @@ function row(repo) {
 }
 
 function render(repos) {
-  const rank = name => featured.includes(name) ? featured.indexOf(name) : featured.length;
+  const rank = name => featured.includes(name.toLowerCase()) ? featured.indexOf(name.toLowerCase()) : featured.length;
   repos.sort((a,b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
   const rows = repos.map(row);
   if (rows.length === listing.children.length && rows.every((node,i) => node.isEqualNode(listing.children[i]))) return;
@@ -81,7 +81,7 @@ async function sync() {
     const data = await response.json();
     if (!Array.isArray(data)) return;
     for (const repo of data) {
-      if (repo.private === false && repo.owner?.login === owner && ![owner, 'projects-site'].includes(repo.name)) projects.push(repo);
+      if (repo.private === false && repo.owner?.login === owner && ![owner, 'projects-site', 'experiences-site', 'writings-site'].includes(repo.name)) projects.push(repo);
     }
     if (data.length < 100) break;
   }
