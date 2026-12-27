@@ -1077,3 +1077,26 @@ html button::selection,html button *::selection,html #fall::selection,html .esca
   .crew .tars {height:60px;width:45px;margin:0}
   .orbit:not(.outside) :is(.place,.credit,.copyright) {position:absolute;font-size:11px}
 }
+
+/* Profile navigation mirrors the footer credit. */
+.projects-link {
+  position:absolute;z-index:5;top:6px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;justify-content:center;
+  min-height:44px;padding:0 16px;color:#e4caa7;font-size:16px;
+  text-decoration:none;text-underline-offset:5px;
+}
+.projects-link:is(:hover,:focus-visible) {color:#fff8eb;text-decoration:underline}
+.outside .projects-link {display:none}
+:is(.returning,.veiled) .projects-link {visibility:hidden}
+@media (max-width:800px),(max-aspect-ratio:6/5) {
+  .projects-link {position:relative;display:flex;width:max-content;left:auto;top:auto;transform:none;margin:0 auto;font-size:14px}
+  .craft-stage {margin-top:0}
+}
+@media (max-width:540px) and (orientation:portrait) {
+  .craft-stage {height:clamp(88px,15svh,154px)}
+  #portrait {height:min(30vw,14svh);width:min(30vw,14svh)}
+}
+@media (orientation:landscape) and (max-height:540px) {
+  .projects-link {position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:14px}
+  body.orbit:not(.outside) {padding-top:44px}
+}

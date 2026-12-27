@@ -128,7 +128,7 @@ function animate(now) {
   const dt=Math.max(0,now-last);
   last=now;
   elapsed+=dt/1000;
-  if(dt>3&&dt<500&&!document.hidden){
+  if(dt>3&&dt<500&&!document.hidden&&!body.classList.contains("booting")){
     frameAverage=frameAverage*.94+dt*.06;
     sampleCount++;
     if(sampleCount>30&&now-lastQualityChange>1200){
@@ -186,3 +186,9 @@ const localClock=document.querySelector('#local-clock');
 const localTimeFormat=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});
 function updateLocalClock(){localClock.textContent=localTimeFormat.format(new Date());}
 updateLocalClock();setInterval(updateLocalClock,1000);
+
+// Keep the same-origin copy usable while a resolver or certificate is pending.
+const projectHost = 'https://projects.dylanchauhan.com/';
+fetch(projectHost, {method:'HEAD',credentials:'omit'}).then(response => {
+  if (response.ok) document.querySelector('.projects-link').href = projectHost;
+}).catch(() => {});

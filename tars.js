@@ -1,101 +1,165 @@
-// Standalone articulated mesh renderer. No external dependencies.
-(()=>{
-const canvas=document.querySelector('#tars-model'),ctx=canvas.getContext('2d');
-if(!ctx)return;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const pi=Math.PI, mix=(a,b,t)=>a+(b-a)*t, ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
-const rx=(p,a)=>[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*Math.cos(a)];
-const ry=(p,a)=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],-p[0]*Math.sin(a)+p[2]*Math.cos(a)];
-const rz=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a),p[2]];
-const add=(a,b)=>a.map((v,i)=>v+b[i]);
-const sub=(a,b)=>a.map((v,i)=>v-b[i]);
-const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
-const normalize=a=>a.map(v=>v/(Math.hypot(...a)||1));
-const faces=[[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[0,1,5,4],[3,7,6,2]];
-const light=normalize([-3,-5,8]);
-const grain=document.createElement('canvas');grain.width=128;grain.height=128;const gc=grain.getContext('2d');let seed=73;const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};for(let x=0;x<128;x++){const a=rand();gc.fillStyle=a>.5?'rgba(255,255,255,'+((a-.5)*.20)+')':'rgba(0,0,0,'+((.5-a)*.20)+')';gc.fillRect(x,0,1,128);}for(let j=0;j<3500;j++){gc.fillStyle=rand()>.5?'rgba(255,255,255,.07)':'rgba(0,0,0,.07)';gc.fillRect(rand()*128,rand()*128,1,1+rand()*5);}
-let start=null;
-function render(now){
- if(!canvas.isConnected)return;
- if(location.hash!=='#about') {start=null;return;}
- if(!reduced)pending=requestAnimationFrame(render);
- if(start===null)start=now;
- const dpr=Math.min(3,devicePixelRatio||1),w=canvas.clientWidth,h=canvas.clientHeight;
- if(!w||!h)return;
- if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
- const time=reduced?0:((now-start)/1000)%12;
- // Two locomotion clips and a four-arm tumbling clip, blended at neutral endpoints.
- const mode=Math.floor(time/4),p=(time%4)/4,blend=ease(p/.16)*ease((1-p)/.16);
- const phase=p*4*pi, swing=Math.sin(phase)*blend;
- const stride=Math.sin(phase), lift=Math.abs(stride)*blend;
- const spin=mode===2?2*pi*(p-Math.sin(2*pi*p)/(2*pi)):0;
- const open=mode===2?Math.sin(pi*p)**2:0;
- const yaw=0;
- const global=v=>rx(v,.12-spin);
- const polys=[];
- let front=null;
- const project=v=>{const advance=0;const k=Math.min(w/5.5,h/7.1)*12/(12-v[2]-advance);return [w/2+v[0]*k,h/2+v[1]*k]};
- function poly(points,color,detail=false){
-  const v=points.map(global),n=normalize(cross(sub(v[1],v[0]),sub(v[2],v[0])));
-  if(!detail && n[2]<=0)return;
-  const shade=detail?1:.34+.58*Math.max(0,dot(n,light))+.22*Math.pow(Math.max(0,dot(n,normalize([-1,-2,5]))),8);
-  const item={v,z:v.reduce((s,q)=>s+q[2],0)/v.length,color:color.map(x=>Math.min(255,Math.round(x*shade))),detail,decals:[]};
-  if(detail){if(front)front.decals.push(item);return;}
-  polys.push(item);return item;
- }
- for(let i=0;i<4;i++){
-  const x=(i-1.5)*.82;
-  const outer=i===0||i===3;
-  // Paired gait: outer pair advances together, then inner pair.
-  // Sequential gait: each of the four columns advances a quarter-cycle apart.
-  const gaitPhase=(mode===1?phase*1.5:phase)-(mode===0?(outer?0:pi):i*pi/2);
-  const strideAngle=Math.sin(gaitPhase)*blend;
-  const a=mode===2?0:mode===1?.37*Math.sin(gaitPhase)*blend:.64*strideAngle;
-  const step=mode===2?0:Math.max(0,Math.cos(gaitPhase))*blend;
-  const radial=mode===2?[1.32,-.68,.68,-1.32][i]*open:0;
-  const center=[x,mode===2?0:mode===1?2.65*(1-Math.cos(a))-step*.12:-lift*.10-step*.20,mode===2?[.24,-.38,.38,-.24][i]*open:mode===1?2.65*Math.sin(a):Math.sin(a)*.48];
-  const local=v=>add(rx(v,a+radial),center);
-  const X=.395,Y=2.65,Z=.36;
-  const verts=[[-X,-Y,-Z],[X,-Y,-Z],[X,Y,-Z],[-X,Y,-Z],[-X,-Y,Z],[X,-Y,Z],[X,Y,Z],[-X,Y,Z]].map(local);
-  front=null;
-  faces.forEach((f,j)=>{const face=poly(f.map(k=>verts[k]),j===1?[194,195,197]:[139,141,145]);if(j===1)front=face;});
-  const panel=(x0,y0,x1,y1,color,z=.366)=>poly([[x0,y0,Z],[x1,y0,Z],[x1,y1,Z],[x0,y1,Z]].map(local),color,true);
-  for(const y of [-1.95,-1.12,.2,1.32,2.05])panel(-X,y,X,y+.018,[95,99,105]);
-  for(let j=0;j<36;j++){const xx=-.37+j*.0205;const k=145+Math.round(26*(.5+.5*Math.sin(j*17.1)));panel(xx,-2.63,xx+.003,2.63,[k,k+2,k+4],.361);}
-  panel(-.395,-2.65,-.375,2.65,[208,211,214],.363);
-  panel(.375,-2.65,.395,2.65,[85,89,94]);
-  panel(-.375,-2.65,.375,-2.62,[224,225,227]);
-  panel(-.375,2.62,.375,2.65,[77,80,84]);
-  if(i===1||i===2){
-   panel(-.37,-1.88,.37,-.91,[89,91,94]);
-   panel(-.35,-1.86,.35,-.93,[40,43,46]);
-   panel(-.33,-1.83,.33,-.96,[9,16,20],.371);
-   panel(-.32,-1.82,.32,-1.80,[79,91,98]);
-   panel(-.32,-.99,.32,-.97,[32,45,49]);
-   for(let j=0;j<5;j++)panel(-.27,-1.70+j*.12,-.27+(.26+.15*Math.sin(j*2+i)),-1.66+j*.12,i===1?[53,149,190]:[61,170,132],.374);
-   panel(-.34,1.37,.34,2.02,[48,51,56]);
-   panel(-.28,1.43,.28,1.96,[29,32,36],.374);
+// Four rigid columns, drawn back-to-front with an orthographic camera.
+// Bake material details once; each visible face then needs one affine blit.
+(() => {
+  const canvas = document.querySelector('#tars-model');
+  const ctx = canvas?.getContext('2d');
+  if (!ctx) return;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const {sin, cos, PI, abs, max, min} = Math;
+  const tau = 2 * PI;
+  const ease = x => (x = max(0, min(1, x)), x*x*(3 - 2*x));
+  const rail = .82, width = .804, height = 5.42, depth = .75;
+  const half = height / 2;
+
+  function material(id) {
+    const plate = document.createElement('canvas');
+    plate.width = 64;
+    plate.height = id === 'cap' ? 64 : 432;
+    const g = plate.getContext('2d'), h = plate.height;
+    let seed = 247 + (Number(id) || 0);
+    const random = () => (seed = (seed*1664525 + 1013904223) >>> 0) / 4294967296;
+    const rect = (color, ...args) => {g.fillStyle = color; g.fillRect(...args);};
+    const gradient = g.createLinearGradient(0, 0, 78, h * .025);
+    ['#babbbf','#e9e5df','#9f9d9d','#b4b3b5','#dedbd6','#888990'].forEach(
+      (color,i) => gradient.addColorStop(i/5,color));
+    rect(gradient,0,0,64,h);
+    for (let i=0; i<1300; i++) {
+      rect(random()>.48 ? '#fff2' : '#12172827', random()*64, random()*h-28, .7, random()*100);
+    }
+    if (id !== 'cap') {
+      for (const y of [39,76,150,228,312,356,394]) {
+        rect('#24232799',0,y,64,1.6);
+        rect('#fff9',0,y+1.6,64,1);
+      }
+      if (id === 'side') {
+        for(const x of [12,51]) rect('#20212588',x,0,1.4,h);
+        for(const y of [116,216]) {
+          g.fillStyle='#68686a'; g.beginPath(); g.arc(32,y,15,0,tau); g.fill();
+          g.fillStyle='#a7a5a6'; g.beginPath(); g.arc(32,y,11,0,tau); g.fill();
+        }
+      }
+      if (id===1 || id===2) {
+        rect('#0d1014',0,78,64,71);
+        rect('#111011',0,229,64,82);
+        for (let j=0;j<10;j++) {
+          rect(id===1 ? '#6bc983' : '#48a4bc',6,86+j*5.6,14+random()*37,2);
+        }
+        if (id===1) {
+          g.save(); g.translate(39,222); g.rotate(-PI/2);
+          g.fillStyle='#a8631d'; g.font='bold 24px monospace'; g.fillText('TARS',0,0); g.restore();
+        }
+      }
+    }
+    rect('#fff9',0,0,2,h); rect('#444247',62,0,2,h);
+    rect('#fffc',0,0,64,2); rect('#4b4948',0,h-2,64,2);
+    return plate;
   }
-  if(i===1){
-   // Gold stencil lettering as mesh decals.
-   const letters=[[[0,0,3,0],[1,0,1,4]],[[0,4,0,0],[0,0,3,0],[3,0,3,4],[0,2,3,2]],[[0,4,0,0],[0,0,3,0],[3,0,3,2],[0,2,3,2],[1,2,3,4]],[[0,0,3,0],[0,0,0,2],[0,2,3,2],[3,2,3,4],[0,4,3,4]]];
-   letters.forEach((lines,j)=>lines.forEach(([a,b,c,d])=>{const k=.095,x0=-.26,y0=-.65+j*.43;const dx=c-a,dy=d-b,len=Math.hypot(dx,dy)||1,ox=-dy/len*.027,oy=dx/len*.027;poly([[x0+a*k+ox,y0+b*k+oy,.375],[x0+c*k+ox,y0+d*k+oy,.375],[x0+c*k-ox,y0+d*k-oy,.375],[x0+a*k-ox,y0+b*k-oy,.375]].reverse().map(local),[172,134,77],true)}));
+  const panels = [0,1,2,3].map(material);
+  const back = material('back'), edge = material('side'), cap = material('cap');
+
+  // The camera follows the chassis. A planted foot travels backwards
+  // relative to it; only the swinging foot rises and advances.
+  function step(phase, swing, reach, gain) {
+    const u = phase % 1, passing = u < swing;
+    const progress = passing ? ease(u/swing) : 1-(u-swing)/(1-swing);
+    const lift = passing ? sin(PI*u/swing)**2 : 0;
+    const axle = -1.58;
+    const angle = Math.asin((2*progress-1)*reach*gain/(half-axle));
+    return {
+      angle, z: -axle*sin(angle),
+      y: half*(1-cos(angle)) - depth*.5*abs(sin(angle)) - .36*lift*gain
+    };
   }
- }
- polys.sort((a,b)=>a.z-b.z);
- for(const f of polys){ctx.beginPath();f.v.forEach((v,i)=>{const q=project(v);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();if(f.detail){ctx.fillStyle='rgb('+f.color.join(',')+')';}else{const q=f.v.map(project),xs=q.map(v=>v[0]),ys=q.map(v=>v[1]);const g=ctx.createLinearGradient(Math.min(...xs),Math.min(...ys),Math.max(...xs)+.01,Math.max(...ys)+.01);for(const [at,k] of [[0,.72],[.18,1.16],[.42,.91],[.65,1.24],[1,.75]])g.addColorStop(at,'rgb('+f.color.map(v=>Math.min(255,Math.round(v*k))).join(',')+')');ctx.fillStyle=g;}ctx.fill();
- if(!f.detail){ctx.save();ctx.clip();const pattern=ctx.createPattern(grain,'repeat');if(pattern){ctx.fillStyle=pattern;ctx.fillRect(0,0,w,h);}ctx.restore();}
- if(f.decals.length){ctx.save();ctx.clip();for(const d of f.decals){ctx.beginPath();d.v.forEach((v,i)=>{const q=project(v);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();ctx.fillStyle='rgb('+d.color.join(',')+')';ctx.fill();}ctx.restore();}
- }
-}
-let pending;
-function restart(){
- cancelAnimationFrame(pending);
- pending=requestAnimationFrame(render);
-}
-window.addEventListener('hashchange',restart);
-if(reduced)window.addEventListener('resize',restart);
-restart();
+
+  function pose(t) {
+    const paired = t < 4.9;
+    const rolling = !paired && t < 8.8;
+    const legs = [];
+    let yaw = .47;
+    if (rolling) {
+      const s = t-4.9;
+      // Outer rails lead by a quarter turn. The center pair catches
+      // up after the last contact, bringing the screens back to front.
+      const unfold = ease((s-.15)/.49), close = ease((s-3.17)/.53);
+      const turn = (s-.64)/2.53;
+      const roll = turn<=0 ? 0 : turn>=1 ? 1 :
+        turn - .83*sin(tau*turn)/tau;
+      const outer = -PI*(.5*unfold+3.5*roll);
+      const inner = -PI*(3.5*roll+.5*close);
+      const radius = a => half*abs(cos(a)) + .5*depth*abs(sin(a));
+      const y = half - max(radius(outer),radius(inner));
+      yaw += .23*(unfold-close);
+      for (const angle of [outer,inner,inner,outer]) legs.push({angle,y,z:0});
+    } else {
+      const s = paired ? t : t-8.8;
+      const span = paired ? 4.9 : 4.5;
+      const gain = ease(s/.34)*ease((span-s)/.36);
+      const cycle = s/(paired ? 1.56 : 1.42);
+      yaw += gain*(paired ? -.042 : .065)*sin(tau*cycle);
+      for (let i=0;i<4;i++) {
+        const delay = paired ? (i===0 || i===3 ? 0 : .5) : i/4;
+        legs.push(step(1+cycle-delay, paired ? .5 : .25, paired ? 1.52 : 1.23, gain));
+      }
+    }
+    return {legs,yaw};
+  }
+
+  function draw(t) {
+    const {legs,yaw} = pose(t);
+    const W=canvas.width, H=canvas.height;
+    const k=min(W/6.55,H/7.05);
+    const cy=cos(yaw), sy=sin(yaw), sp=.19, cp=Math.sqrt(1-sp*sp);
+    ctx.resetTransform();
+    ctx.clearRect(0,0,W,H);
+    // x, y and z are the projected basis vectors. Their third component
+    // is view depth and determines which cap and broad face are visible.
+    const X=[cy,-sy*sp,-sy*cp];
+    for (let i=3;i>=0;i--) {
+      const {angle,y,z} = legs[i], x=(i-1.5)*rail;
+      const c=cos(angle), s=sin(angle);
+      const Y=[sy*s,cp*c+sp*cy*s,cp*cy*s-sp*c];
+      const Z=[sy*c,-cp*s+sp*cy*c,cp*cy*c+sp*s];
+      const cx=W*.5+k*(cy*x+sy*z);
+      const dy=H*.49+k*(cp*y+sp*(cy*z-sy*x));
+      function face(texture, axis, offset, across, u, along, v, light) {
+        const a=across[0]*u*k, b=across[1]*u*k;
+        const c=along[0]*v*k, d=along[1]*v*k;
+        if(abs(a*d-b*c)<.1) return;
+        ctx.setTransform(a,b,c,d,cx+axis[0]*offset*k,dy+axis[1]*offset*k);
+        ctx.drawImage(texture,-.5,-.5,1,1);
+        ctx.fillStyle=light>1 ? '#fff9ee' : '#07090e';
+        ctx.globalAlpha=min(.8,abs(1-light));
+        ctx.fillRect(-.5,-.5,1,1);
+        ctx.globalAlpha=1;
+      }
+      const front=Z[2]>=0;
+      const sheen=.48+.44*abs(Z[2])+.26*Math.pow(max(0,cos(angle-.27)),35);
+      face(edge,X,-width/2,Z,depth,Y,height,.47+.1*abs(s));
+      face(front ? panels[i] : back,Z,front ? depth/2 : -depth/2,X,width,Y,height,sheen);
+      face(cap,Y,Y[2]>0 ? half : -half,X,width,Z,depth,.56+.54*abs(c));
+    }
+  }
+
+  let pending, start;
+  function render(now) {
+    if (document.hidden || location.hash!=='#about' || !canvas.isConnected) return;
+    const dpr=min(3,max(2,devicePixelRatio||1));
+    const w=Math.round(canvas.clientWidth*dpr), h=Math.round(canvas.clientHeight*dpr);
+    if (w && h) {
+      if (canvas.width!==w || canvas.height!==h) {canvas.width=w; canvas.height=h;}
+      if (start==null) start=now;
+      draw(motion.matches ? 0 : ((now-start)/1000)%13.3);
+    }
+    if (!motion.matches) pending=requestAnimationFrame(render);
+  }
+  function restart() {
+    cancelAnimationFrame(pending);
+    if(location.hash!=='#about') {start=null;return;}
+    pending=requestAnimationFrame(render);
+  }
+  window.addEventListener('hashchange',restart);
+  document.addEventListener('visibilitychange',restart);
+  motion.addEventListener('change',restart);
+  window.addEventListener('resize',restart);
+  restart();
 })();

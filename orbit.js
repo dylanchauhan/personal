@@ -18,6 +18,21 @@ uniform float clock, width, angle, dive, fade, diskOnly, shipPass;
 uniform sampler2D ship;
 uniform vec2 buffer, origin;
 
+// Advect filaments along orbital paths. A bounded warp keeps
+// long-running simulations from shearing out the small-scale details.
+float structure(vec2 q, float footprint) {
+  float lod=log2(512.*footprint);
+  vec2 curl = textureLod(grain,q*vec2(.044,.26),lod-1.95).rg-.5;
+  q.y+=curl.x*.0035;
+  vec2 clouds=textureLod(grain,q*vec2(.123,.65),lod-.62).rg-.5;
+  q.y+=clouds.x*.0013;
+  vec2 wisps=textureLod(grain,q*vec2(.051,1.67),lod+.74).rg-.5;
+  float threads=textureLod(grain,q*vec2(.081,3.16),lod+1.66).r-.5;
+  return exp2(1.04*curl.y+1.04*clouds.y+wisps.x*1.38+threads*1.06+wisps.y*.90);
+}
+float gaussian(float x) {return exp2(-x*x);}
+
+
 void main() {
   // The foreground pass draws only the ship quad, so the screen position
   // comes from the fragment rather than the fullscreen triangle.
@@ -27,8 +42,11 @@ void main() {
   vec2 p = (screen-center)/width;
   float cosA=cos(angle), sinA=sin(angle);
   p=mat2(cosA,-sinA,sinA,cosA)*p;
+  // Match the filter footprint to the actual drawing buffer on high-DPI
+  // phones and while the adaptive renderer changes resolution.
+  float pixel=length(dFdx(p));
   float r=max(length(p),0.0001);
-  float critical=.133;
+  float critical=.123;
   float gap = abs(r-critical);
   // Deflect the star field toward the photon sphere, with additional
   // inverted images close to the shadow as the camera falls.
@@ -40,47 +58,62 @@ void main() {
   float lum = dot(stars, vec3(.30,.52,.18));
   stars = mix(vec3(lum), stars, .28);
   stars = pow(max(stars, 0.), vec3(1.55)) * .52;
-  vec3 col = stars * smoothstep(.129,.139,r);
+  vec3 col = stars * smoothstep(.118,.126,r);
   vec2 cell=skyUV*vec2(640.,360.);
   vec2 seed=textureLod(grain,(floor(cell)+.5)/512.,0.).rg;
   vec2 delta=fract(cell)-(.28+.44*seed);
   col+=vec3(.78,.84,.92)*smoothstep(.985,1.,seed.x)*max(0.,1.-dot(delta,delta)*64.)*smoothstep(.14,.18,r)*.55;
 
+  // Apparent radius of the far side varies with azimuth. The high-order
+  // image below the shadow is narrower than the primary image above.
+  float ax=abs(p.x), ay=abs(p.y);
+  float plane=.018-.069*p.x*p.x;
+  float mid=abs(p.y-plane);
+  float az=p.y/r;
+  float arc=r-.158+.010*az-.063*exp2(-ay*49.);
+  float blur=abs(arc);
+  float halo=exp2(-blur*30.)*.23+exp2(-gap*28.)*.068;
+  halo+=exp2(-mid*28.-ax*6.)*.22+exp2(-r*7.5)*.20;
+  halo*=.14+.86*smoothstep(.035,.145,r);
   vec3 plasma=vec3(0.);
-  if (abs(p.x)<.456 && abs(p.y)<.257 && dive<=.001 || abs(p.x)<.54 && abs(p.y)<.32 && dive>.001) {
-    float band = p.y-.042;
-    float plane = 1.-smoothstep(.007,.036+abs(p.x)*.14,abs(band));
-    float radial = mix(r,length(vec2(p.x*.38,band*2.7)),plane);
-    float phase = atan(p.y+.00001,p.x)/6.283185;
-    float speed=clock*.103/(.336+radial*2.80);
-    vec2 flow=vec2(mix(phase,p.x*.56,plane)+speed, radial*3.);
-    vec2 turbulence=textureLod(grain,flow*vec2(.172,.764),0.).rg-.5;
-    float filament=textureLod(grain,vec2(flow.x*.0392,radial*1.975+turbulence.x*.0024),0.).r;
-    float filament2=textureLod(grain,vec2(flow.x*.044+clock*.009, radial*2.73),0.).r;
-    float streaks=textureLod(grain,vec2(flow.x*.062, radial*2.8),0.).r;
-    float lanes=.5+.5*sin((radial*16.4+filament*2.1+flow.x*1.05)*6.283185);
-    float detail=(filament-.5)*.424+(filament2-.5)*.168+(streaks-.5)*.071+turbulence.x*.14+(lanes-.5)*.075;
-    vec2 offset=normalize(p+vec2(.0001))*(detail*.0034);
-    offset=mix(offset,vec2(.0062*turbulence.y,.0023*detail),plane);
-    // The approaching disk brightens and shifts toward white.
-    vec2 st=(p+offset)*vec2(1.,1.777778)+.5;
-    plasma=textureLod(gas,st,0.).rgb;
-    float edge=(1.-smoothstep(.335,.456,abs(p.x)))*(1.-smoothstep(.213,.257,abs(p.y)));
-    float doppler=1.-.46*p.x+.099*sin(phase*6.283+clock*1.56);
-    plasma*=edge*doppler*(.972+detail*1.13+.42*dive);
-    plasma*=1.+.09*sin(clock*3.8+radial*32.-phase*9.);
-    plasma*=mix(vec3(1.05,.96,.88),vec3(1.05,1.08,1.15),dive);
-    float ring = abs(length(p-vec2(0,.003))-.133);
-    float sharp = max(.00023,.62/width);
-    float ringFlow=.96+.064*sin(phase*14.7+clock*1.24)+.029*(filament-.5);
-    plasma+=vec3(1.,.84,.58)*ringFlow*(.492*exp(-ring/sharp)+.126*exp(-ring*240.));
-    if(dive>.001) {
-      float wrap = -log(max(.0002,gap));
-      vec2 image=vec2(phase+clock*.014,wrap*.29);
-      plasma+=textureLod(gas,image,0.).rgb*dive*exp(-gap*39.)*.8;
+  if(r<.29 || (ax<.55 && ay<.089)) {
+    float phase=atan(p.y+.00001,p.x)/6.283185;
+    float ring=max(.00038,.74*pixel);
+    float rim=1.23*gaussian(gap/ring)+.38*exp2(-gap*300.);
+    float intensity=rim;
+    if(blur<.104){
+      float z=arc/(.017-.004*az);
+      float flow=structure(vec2(abs(phase)+clock*.017,arc),pixel);
+      float veil=(1.-smoothstep(.071,.104,blur))*smoothstep(.121,.147,r);
+      intensity+=veil*(gaussian(z)*1.47+gaussian(z*2.4)*1.19+gaussian(z*.48)*.23)*flow;
     }
-    col+=plasma;
+    // Foreshortened front face. The material stretches into long curved
+    // filaments close to the shadow and winds into cooler eddies at its tips.
+    if(ay<.089 && ax<.55) {
+      float edge=1.-smoothstep(.295,.545,ax);
+      float temp=exp2(-ax*5.3);
+      vec2 planeUV=vec2(p.x*.070,p.y+.002);
+      float d=length(planeUV);
+      float behind=smoothstep(.144,.236,ax);
+      float swirl=atan(planeUV.y,abs(planeUV.x)+.0001)*sign(p.x);
+      float radial=d+behind*(.0008*sin(swirl*6.+clock*.44+d*263.)+.0013*sin(swirl*2.1-clock*.65+d*172.));
+      float flow=structure(vec2(.63*p.x+clock*.047+swirl*.20*behind,radial*1.47),1.55*pixel);
+      float z=(d-.024)/(.0073+.014*ax);
+      float band=gaussian(z)*2.2+gaussian(z*2.)*1.7+gaussian(z*.53)*.42;
+      float visible=mix(smoothstep(-.002,.011,p.y),1.,behind);
+      vec2 dust=textureLod(grain,vec2(.023*swirl+.012*clock,radial*3.1),log2(1587.*pixel)).rg;
+      float eddies=exp2((dust.x+dust.y-1.)*1.28*behind);
+      intensity+=edge*temp*band*flow*visible*eddies*(1.-smoothstep(.063,.089,ay));
+    }
+    if(dive>.001) {
+      float wrap=-log(max(.0002,gap));
+      intensity+=textureLod(gas,vec2(phase+clock*.014,wrap*.29),0.).r*dive*exp(-gap*39.)*.8;
+    }
+    // White-hot core and warm, less dense outer lanes. Shoulder roll-off
+    // keeps structure visible through highlights as the camera approaches.
+    plasma=1.-exp(-intensity*(1.-.53*p.x+.52*dive)*vec3(1.62,.94,.61));
   }
+  col+=plasma+vec3(1.,.79,.63)*halo*(1.-.72*plasma);
   if (diskOnly>.5) {
     // The near disk sits in front, but the craft stays faintly visible through the glow.
     float glow=max(plasma.r,max(plasma.g,plasma.b));
@@ -170,7 +203,11 @@ function initGPU(canvas, diskOnly) {
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.uniform1i(uniform(name),index);
     if(image) gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
-    else gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,512,512,0,gl.RG,gl.UNSIGNED_BYTE,grainSeed);
+    else {
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,512,512,0,gl.RG,gl.UNSIGNED_BYTE,grainSeed);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    }
     if(gl.getError()!==gl.NO_ERROR) uploadFailed=true;
   }
   let uploadFailed=false;
@@ -297,7 +334,7 @@ function drawOrbit(w,h,t,capture=0) {
   let width=profileWidth*(1-outside)+full*outside;
   let x=w*(mobile ? .5 : .76-.26*outside);
   let y=profileY*(1-outside)+h*.505*outside;
-  let angle=-.21+.038*Math.sin(elapsed*.34);
+  let angle=-.28+.038*Math.sin(elapsed*.34);
   let fade=1,dive=0;
   if (returning) {
     // Tangential near miss: the bright rim sweeps across the camera.
