@@ -22,6 +22,10 @@ export default {
     const upstream = await fetch(target, {headers, method:request.method, redirect:'manual'});
     const response = new Response(upstream.body, upstream);
     response.headers.set('X-Portfolio-Source', 'personal/' + section);
+    // Keep HTML, including the contact link, identical to the Pages source.
+    if (upstream.headers.get('Content-Type')?.includes('text/html')) {
+      response.headers.set('Cache-Control', 'public, max-age=60, no-transform');
+    }
     return response;
   }
 };
