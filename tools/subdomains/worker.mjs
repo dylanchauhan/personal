@@ -1,11 +1,15 @@
-// Each listed hostname reads its folder from the single public Pages origin.
-export const sections = ['bio', 'projects', 'writings', 'experiences'];
 const domain = 'dylanchauhan.com';
 export default {
   async fetch(request) {
     const url = new URL(request.url);
-    const section = sections.find(name => url.hostname === name + '.' + domain);
-    if (!section) return new Response('Unknown host', {status: 404});
+    const section = url.hostname.split('.')[0];
+    // Only one DNS-safe folder name. Never proxy the apex or internal directories.
+    if (url.hostname !== section + '.' + domain ||
+        !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(section) ||
+        ['www','tools','work','outputs'].includes(section) ||
+        /%(?:2f|5c|25)/i.test(url.pathname)) {
+      return new Response('Unknown page', {status:404});
+    }
     if (!['GET','HEAD'].includes(request.method)) {
       return new Response(null, {status: 405, headers: {Allow:'GET, HEAD'}});
     }
@@ -15,15 +19,23 @@ export default {
     const target = new URL('https://' + domain);
     target.pathname = (shared ? '' : '/' + section) + url.pathname;
     target.search = url.search;
+    // Only folders containing a public index.html are subpages.
+    if (!shared && url.pathname !== '/' && url.pathname !== '/index.html') {
+      const index = await fetch('https://' + domain + '/' + section + '/index.html', {
+        method:'HEAD', redirect:'manual'
+      });
+      if (!index.ok) return new Response('Unknown page', {status:404});
+    }
     const headers = new Headers();
     for (const name of ['If-None-Match','If-Modified-Since','Range']) {
       if (request.headers.has(name)) headers.set(name, request.headers.get(name));
     }
     const upstream = await fetch(target, {headers, method:request.method, redirect:'manual'});
     const response = new Response(upstream.body, upstream);
+    if (upstream.status === 404) response.headers.set('Cache-Control','no-store');
     response.headers.set('X-Portfolio-Source', 'personal/' + section);
     // Keep HTML, including the contact link, identical to the Pages source.
-    if (upstream.headers.get('Content-Type')?.includes('text/html')) {
+    if (upstream.ok && upstream.headers.get('Content-Type')?.includes('text/html')) {
       response.headers.set('Cache-Control', 'public, max-age=60, no-transform');
     }
     return response;

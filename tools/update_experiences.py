@@ -15,13 +15,16 @@ import pdfplumber
 # A changed entry automatically reverts to the updated text extracted from the PDF.
 summaries = {
     '31106e6cbd2abb57': [
-        'I modeled paths for intercepting satellite debris using multi-body dynamics and analyzed ways to reduce collision risk in low Earth orbit. I worked alongside aerospace and defense engineers in Sunnyvale through Lockheed Martin’s STEM internship.'
+        'I modeled satellite debris interception paths using multi-body dynamics and analyzed how to mitigate the risk of satellite collisions in low Earth orbit (LEO).',
+        'I participated in Lockheed Martin’s STEM internship in Sunnyvale, where I worked alongside aerospace and defense engineers. I gained hands-on exposure to mission-driven engineering and the development process behind defense systems. I also gained technical experience in SolidWorks, AutoCAD, MATLAB, and Python.'
     ],
     'b1421e2e33e21e75': [
-        'I used NASA’s JunoCam images to study how vortices form on Jupiter with Dr. Ramanakumar Sankar. I analyzed the data in Python and MATLAB and wrote “Drivers of Transient Vortices in the Jovian Atmosphere.”'
+        'I worked with Dr. Ramanakumar Sankar to study vortex formation on Jupiter using NASA’s JunoCam data. I conducted the analysis in Python and MATLAB and deepened my understanding of fluid dynamics and zonal wind gradients.',
+        'I wrote a research paper titled “Drivers of Transient Vortices in the Jovian Atmosphere,” to be published in Icarus, the International Journal of Planetary Science.'
     ],
     '9a86f312c127cdaa': [
-        'I worked with Dr. Daniel V. Cotton to map carbon monoxide in the atmosphere of Venus. I processed Hubble observations using polarimetry and modeled them in ImageJ and Polaris. I also built an online archive of the institute’s research newsletters dating back to 1978.'
+        'I collaborated with Dr. Daniel V. Cotton on a project to map the distribution of carbon monoxide in Venus’ atmosphere. I processed Hubble Space Telescope data using polarimetry and modeled the observations in ImageJ and Polaris.',
+        'I studied light behavior, optics, and planetary atmospheres. I also catalogued MIRA’s research newsletters dating back to 1978 and coded an online database for them.'
     ],
 }
 date = r"[A-Za-z]{3,9}\.? +\d{4}"
