@@ -122,7 +122,8 @@ void main() {
 const spaceCanvas=document.querySelector('#space');
 const craft=document.createElement('img');
 // Keep the entire Endurance and its docked Ranger together.
-const dockedShip='endurance-flat.webp?v=4';
+const dockedShip='endurance-flat.webp?v=5';
+if (bioHost) craft.fetchPriority='low';
 craft.src=dockedShip;
 craft.alt='';
 craft.className='craft';
@@ -139,6 +140,7 @@ let holeTarget=null;
 const plates={};
 for (const name of ['deepfield','lens']) {
   const image=new Image();
+  if (bioHost) image.fetchPriority='low';
   image.src=`${name}.jpg`;
   plates[name]=image;
 }

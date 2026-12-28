@@ -20,7 +20,7 @@ summaries = {
     ],
     'b1421e2e33e21e75': [
         'I worked with Dr. Ramanakumar Sankar to study vortex formation on Jupiter using NASA’s JunoCam data. I conducted the analysis in Python and MATLAB and deepened my understanding of fluid dynamics and zonal wind gradients.',
-        'I wrote a research paper titled “Drivers of Transient Vortices in the Jovian Atmosphere,” to be published in Icarus, the International Journal of Planetary Science.'
+        'I composed a research paper titled “Drivers of Transient Vortices in the Jovian Atmosphere,” to be published in Icarus, the International Journal of Planetary Science.'
     ],
     '9a86f312c127cdaa': [
         'I collaborated with Dr. Daniel V. Cotton on a project to map the distribution of carbon monoxide in Venus’ atmosphere. I processed Hubble Space Telescope data using polarimetry and modeled the observations in ImageJ and Polaris.',

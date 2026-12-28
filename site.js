@@ -187,7 +187,7 @@ function spinPortrait(now) {
   if (side && side!==portrait.width) portrait.width=portrait.height=side;
   if (profileRenderer===undefined) profileRenderer=window.createEndurance?.(portrait) || null;
   if (!profileRenderer) {
-    portrait.style.background='url(endurance-flat.webp?v=4) center/contain no-repeat';
+    portrait.style.background='url(endurance-flat.webp?v=5) center/contain no-repeat';
     return;
   }
   const t=reduced?0:now/1000;
@@ -206,7 +206,9 @@ if(reduced){
   window.visualViewport?.addEventListener('resize',refreshPortrait);
 }
 function update() {
-  refreshPortrait();
+  // Paint navigation and text before compiling the portrait shaders.
+  if (inBio() && profileRenderer===undefined) requestAnimationFrame(refreshPortrait);
+  else refreshPortrait();
   journey = null;
   body.style.removeProperty('--return-ui');
   const veiled = body.classList.contains('veiled');

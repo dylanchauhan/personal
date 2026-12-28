@@ -280,23 +280,46 @@
     }
     // Ranger. Local +Y is the flight deck and +Z is the forward axis.
     const rangerStart=data.length;
-    const shell=[.89,.90,.89], carbon=[.095,.105,.128];
+    // Compensate for the fixed view's blue shadow on the ceramic upper hull.
+    const shell=flat?[1.278,1.1303,.918]:[.90,.89,.85];
+    const carbon=[.095,.105,.128];
     const deck=(z,w,y,b)=>[
       [-w*.76,y,z],[w*.76,y,z],[w,y-.17,z],[w-.04,b+.13,z],
       [w*.78,b,z],[-w*.78,b,z],[-w+.04,b+.13,z],[-w,y-.17,z]
     ];
     const cabin=[0,0,2.5];
-    loft([deck(.94,1.23,.53,-.56),deck(1.4,1.62,.76,-.58),
+    const fuselage=[deck(.94,1.23,.53,-.56),deck(1.4,1.62,.76,-.58),
       deck(2.14,1.56,.84,-.55),deck(3.12,1.32,.69,-.49),
-      deck(5.17,.68,.085,-.34),deck(5.31,.56,.018,-.27)],
-      cabin,shell,[-1,2,7,-1,4,-1,7,2],carbon);
+      deck(5.17,.68,.085,-.34),deck(5.31,.56,.018,-.27)];
+    // Carry the heat shield up the flanks, with a narrow flush ceramic chine.
+    face(fuselage[0],cabin,carbon);
+    face(fuselage.at(-1),cabin,carbon);
+    for(let i=1;i<fuselage.length;i++){
+      const a=fuselage[i-1],b=fuselage[i];
+      for(let j=0;j<8;j++){
+        const k=(j+1)%8,upper=j<2||j===7;
+        face([a[j],b[j],b[k],a[k]],cabin,upper?shell:carbon,[-1,2,7,-1,4,-1,7,2][j]);
+      }
+      for(const j of [2,7]){
+        const lower=p=>[p[0],p[1]-.07,p[2]];
+        face([a[j],b[j],lower(b[j]),lower(a[j])],cabin,steel);
+      }
+    }
     // Swept dark belly, ceramic leading edges and inset trailing vents.
     for(const sign of [-1,1]){
       const wing=[[sign*.58,-.17,5.2],[sign*2.04,-.17,1.16],[sign*.91,-.17,1.13]];
       loft([wing,wing.map(([x,y,z])=>[x,y-.235,z])],[sign*1.15,-.29,2],carbon,[],dark);
-      tube(wing[1],wing[0],.074,grey,.032,8);
-      tube([sign*1.59,.58,1.41],[sign*1.3,.526,3.1],.04,steel);
-      tube([sign*1.3,.526,3.1],[sign*.665,-.08,5.17],.032,steel,.017);
+      tube(wing[1],wing[0],.048,steel,.024,8);
+      const aft=fuselage[1][sign>0?2:7];
+      const lip=[sign*1.953,-.17,1.4];
+      face([aft,lip,wing[1],[sign*1.41,.24,1.16]],cabin,carbon);
+      face([[sign*1.41,.24,1.16],wing[1],wing[2]],cabin,dark);
+      // Swept shoulder panels join the wing to the cabin along the full length.
+      for(let i=2;i<=4;i++){
+        const edge=p=>[sign*(.58+1.46*(5.2-p[2])/4.04),-.17,p[2]];
+        const j=sign>0?2:7,a=fuselage[i-1][j],b=fuselage[i][j];
+        face([a,b,edge(b),edge(a)],cabin,carbon,7);
+      }
       box(sign*1.32,-.24,1.09,.98,.28,.32,black);
       for(let k=0;k<7;k++)box(sign*(.92+k*.126),-.24,.92,.041,.23,.044,grey);
       for(let k=0;k<4;k++)box(sign*(.38+.21*k),-.581,1.77,.15,.047,.58,steel);
@@ -313,18 +336,20 @@
     for(const sign of [-1,1]){
       // Paired trapezoidal windshields and the smaller outboard quarter lights.
       for(const [x,z,w,h,rake] of [
-        [.27,1.85,.18,.13,.05],[.81,1.89,.103,.09,.31],
-        [.28,2.48,.205,.229,.19],[.74,2.45,.119,.175,.35],
+        [.32,1.87,.145,.095,.18],[.81,1.89,.085,.074,.31],
+        [.26,2.48,.168,.216,.30],[.69,2.45,.106,.159,.41],
         [1.025,2.37,.063,.098,.44],[.92,2.78,.069,.091,.36],
         [.207,2.93,.136,.082,.12],[.58,2.91,.095,.088,.26],
-        [.245,3.38,.165,.169,.24],[.67,3.29,.079,.091,.33]
+        [.213,3.38,.138,.186,.29],[.62,3.32,.068,.108,.39]
       ]){
         const skew=-sign*rake;
         inset(sign*x,z,w+.016,h+.016,skew,steel,.009);
         inset(sign*x,z,w,h,skew,[.043,.082,.105],.018);
         inset(sign*x-skew*h*.66,z-h*.66,w*.79,.009,skew,[.23,.31,.35],.023);
       }
-      for(let k=0;k<6;k++)inset(sign*(.78+.05*k),1.56,.013,.081,0,dark,.012);
+      inset(sign*.87,1.69,.181,.093,.06*sign,carbon,.012);
+      for(let k=0;k<4;k++)inset(sign*(.745+.082*k),1.69,.009,.082,0,grey,.019);
+      for(let k=0;k<6;k++)inset(sign*(.78+.05*k),1.531,.013,.055,0,dark,.012);
       for(const z of [3.91,4.07,4.61,4.79]){
         for(const x of [.11,.36]) inset(sign*x,z,.012,.012,0,steel,.011);
       }
