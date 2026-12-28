@@ -43,6 +43,7 @@ header span {display:block;font-size:12px;text-transform:uppercase;letter-spacin
  header span {display:inline;margin:0;font-size:11px}
  header span::before {content:' · ';margin:0 .35em}
 }
+  a {touch-action:manipulation}
   </style>
   <link rel="preconnect" href="https://bio.dylanchauhan.com/">
   <link rel="prefetch" href="https://bio.dylanchauhan.com/" as="document">
@@ -119,7 +120,8 @@ function drawSky() {
   ctx.fillStyle=fade;
   ctx.fillRect(0,0,w,h);
 }
-drawSky();
+// Draw decoration after the links and headings have painted.
+requestAnimationFrame(() => requestAnimationFrame(drawSky));
 window.addEventListener('resize',drawSky);
   </script>
 </body>

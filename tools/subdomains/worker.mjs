@@ -1,6 +1,6 @@
 const domain = 'dylanchauhan.com';
 export default {
-  async fetch(request) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const section = url.hostname.split('.')[0];
     // Only one DNS-safe folder name. Never proxy the apex or internal directories.
@@ -26,6 +26,15 @@ export default {
       });
       if (!index.ok) return new Response('Unknown page', {status:404});
     }
+    // Cache only canonical public portfolio documents. Preview URLs, assets,
+    // ranges and future folders keep their existing origin behavior.
+    const portfolio = ['bio','projects','writings','experiences'].includes(section)
+      && url.pathname === '/' && !url.search && !request.headers.has('Range');
+    const cacheable = portfolio && request.method === 'GET';
+    if (cacheable) {
+      const hit = await caches.default.match(request);
+      if (hit) return hit;
+    }
     const headers = new Headers();
     for (const name of ['If-None-Match','If-Modified-Since','Range']) {
       if (request.headers.has(name)) headers.set(name, request.headers.get(name));
@@ -37,6 +46,15 @@ export default {
     // Keep HTML, including the contact link, identical to the Pages source.
     if (upstream.ok && upstream.headers.get('Content-Type')?.includes('text/html')) {
       response.headers.set('Cache-Control', 'public, max-age=60, no-transform');
+    }
+    if (portfolio && upstream.status === 200 &&
+        upstream.headers.get('Content-Type')?.includes('text/html') &&
+        !upstream.headers.has('Set-Cookie')) {
+      // Start the portfolio response's own lifetime, independent of Pages' asset TTL.
+      response.headers.delete('Age');
+      response.headers.delete('Expires');
+      response.headers.set('Cache-Control','public, max-age=120, s-maxage=45, no-transform');
+      if (cacheable) ctx.waitUntil(caches.default.put(request, response.clone()));
     }
     return response;
   }
