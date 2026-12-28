@@ -176,7 +176,7 @@
 
   let pending, start;
   function render(now) {
-    if (document.hidden || location.hash!=='#about' || !canvas.isConnected) return;
+    if (document.hidden || !inBio() || !canvas.isConnected) return;
     const dpr=min(3,max(2,devicePixelRatio||1));
     const w=Math.round(canvas.clientWidth*dpr), h=Math.round(canvas.clientHeight*dpr);
     if (w && h) {
@@ -188,7 +188,7 @@
   }
   function restart() {
     cancelAnimationFrame(pending);
-    if(location.hash!=='#about') {start=null;return;}
+    if(!inBio()) {start=null;return;}
     pending=requestAnimationFrame(render);
   }
   window.addEventListener('hashchange',restart);

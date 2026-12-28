@@ -6,9 +6,21 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let elapsed = 0, last, frame;
 let journey = null;
 let reveal = false;
+function navigate(destination) {
+  if (bioHost || location.hostname==='dylanchauhan.com') {
+    location.assign(destination==='#about'?'https://bio.dylanchauhan.com/':'https://dylanchauhan.com/');
+  } else location.hash=destination;
+}
+function normalizeRoute(){
+  if(location.hostname!=='dylanchauhan.com' && !bioHost)return;
+  if(location.hash==='#about'&&!bioHost)location.replace('https://bio.dylanchauhan.com/');
+  else if(location.hash==='#orbit'||location.hash==='#about')history.replaceState(null,'','/');
+}
+normalizeRoute();
+window.addEventListener('pageshow',e=>{if(e.persisted){body.classList.remove('veiled');reveal=false;update()}});
 function travel(destination) {
   if (reduced) {
-    location.hash = destination;
+    navigate(destination);
     return;
   }
   if (journey) return;
@@ -21,21 +33,22 @@ function travel(destination) {
   startOrbit();
 }
 function enter() {
-  if (location.hash === '#about' || journey) return;
+  if (inBio() || journey) return;
   travel('#about');
 }
 function finishJourney() {
   if (!journey || journey.revealing) return;
   const destination = journey.destination;
   if (destination !== '#about') {
-    location.hash = destination;
+    journey.revealing = true;
+    navigate(destination);
     return;
   }
   journey.revealing = true;
   body.classList.add('veiled');
   const show = () => {
     reveal = true;
-    location.hash = '#about';
+    navigate('#about');
     requestAnimationFrame(() => requestAnimationFrame(() => {
       body.classList.remove('veiled');
       setTimeout(() => {
@@ -53,7 +66,7 @@ spaceCanvas.addEventListener('click', event => {
   if (holeContains(event.clientX, event.clientY)) enter();
 });
 spaceCanvas.addEventListener('pointermove', event => {
-  const over = holeContains(event.clientX, event.clientY) && location.hash !== '#about' && !journey;
+  const over = holeContains(event.clientX, event.clientY) && !inBio() && !journey;
   spaceCanvas.style.cursor = over || shipContains(event.clientX,event.clientY) ? 'pointer' : 'default';
   body.classList.toggle('hole-hover', over);
 });
@@ -77,11 +90,11 @@ function resizeBuffers(){
 function resize() {
   width = body.clientWidth;
   height = body.clientHeight;
-  if (journey || location.hash !== "#about") resizeBuffers();
+  if (journey || !inBio()) resizeBuffers();
   draw();
 }
 function draw() {
-  if (!journey && location.hash === '#about') {
+  if (!journey && inBio()) {
     craft.hidden = exhaust.hidden = true;
     holeTarget = null;
     return;
@@ -113,7 +126,7 @@ function draw() {
   else if (journey && journey.returning && t === 1) finishJourney();
 }
 function startOrbit() {
-  if (frame || reduced || document.hidden || (!journey && location.hash === '#about')) return;
+  if (frame || reduced || document.hidden || (!journey && inBio())) return;
   last = lastQualityChange = performance.now();
   sampleCount = 0;
   frameAverage = 16.7;
@@ -151,8 +164,8 @@ function animate(now) {
 }
 let portraitFrame, profileRenderer;
 function spinPortrait(now) {
-  if (location.hash !== '#about' || document.hidden) return;
-  const side = Math.min(1536, Math.round(portrait.clientWidth * Math.min(devicePixelRatio || 1, 3)));
+  if (!inBio() || document.hidden) return;
+  const side = Math.min(1536, Math.round(portrait.clientWidth * Math.min(Math.max(2,devicePixelRatio || 1), 3)));
   if (side && side!==portrait.width) portrait.width=portrait.height=side;
   if (profileRenderer===undefined) profileRenderer=window.createEndurance?.(portrait) || null;
   if (!profileRenderer) {
@@ -165,7 +178,7 @@ function spinPortrait(now) {
 }
 function refreshPortrait(){
   cancelAnimationFrame(portraitFrame);
-  if(location.hash==='#about'&&!document.hidden)portraitFrame=requestAnimationFrame(spinPortrait);
+  if(inBio()&&!document.hidden)portraitFrame=requestAnimationFrame(spinPortrait);
 }
 portrait.addEventListener('webglcontextlost',event=>event.preventDefault());
 portrait.addEventListener('webglcontextrestored',()=>{profileRenderer=undefined;refreshPortrait()});
@@ -179,10 +192,10 @@ function update() {
   const booting=body.classList.contains('booting');
   body.className = 'orbit';
   body.classList.toggle('booting',booting);
-  body.classList.toggle('outside', location.hash !== '#about');
+  body.classList.toggle('outside', !inBio());
   body.classList.toggle('paused', reduced);
   body.classList.toggle('veiled', veiled);
-  body.classList.toggle('arriving', reveal && location.hash === '#about');
+  body.classList.toggle('arriving', reveal && inBio());
   for (const node of document.querySelectorAll('[inert]')) node.inert = false;
   resize();
   cancelAnimationFrame(frame);
@@ -190,9 +203,10 @@ function update() {
   startOrbit();
 }
 window.onhashchange = () => {
+  normalizeRoute();
   update();
   window.scrollTo(0, 0);
-  (location.hash === '#about' ? document.querySelector('h1') : fall).focus({preventScroll: true});
+  (inBio() ? document.querySelector('h1') : fall).focus({preventScroll: true});
 };
 window.onresize = resize;
 
@@ -200,7 +214,7 @@ update();
 
 
 // Decode the first scene before revealing it; never leave the page hidden on an asset error.
-const bootAssets=Object.values(plates);
+const bootAssets=[craft,...Object.values(plates)];
 const ready=Promise.allSettled(bootAssets.map(img=>img.decode ? img.decode() :
   new Promise(resolve=>{if(img.complete)resolve();else img.onload=img.onerror=resolve}))).then(()=>{
   platesReady=true;

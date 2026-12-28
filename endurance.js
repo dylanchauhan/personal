@@ -373,7 +373,10 @@
     float detail=dot(edge*max(vec3(0.),1.-spacing*1.9),smoothstep(vec3(.001),vec3(.01),spacing));
     paint*=1.-.085*detail;
     float ndl=max(0.,dot(n,light));
-    float visibility=texture(shadow,shadowPos-vec3(0,0,.0011+.0024*(1.-ndl)));
+    vec3 lookup=shadowPos-vec3(0,0,.0015+.003*(1.-ndl));
+    vec2 tap=.65/vec2(textureSize(shadow,0));
+    float visibility=.25*(texture(shadow,lookup+vec3(tap,0))+texture(shadow,lookup-vec3(tap,0))
+      +texture(shadow,lookup+vec3(tap.x,-tap.y,0))+texture(shadow,lookup+vec3(-tap.x,tap.y,0)));
     float glint=max(0.,dot(n,normalize(light+vec3(0,0,1))));
     float rim=pow(1.-clamp(n.z,0.,1.),3.);
     float sky=max(0.,dot(n,vec3(.11,.83,.54)));
@@ -422,7 +425,7 @@
     const transform=gl.getUniformLocation(program,'transform'),light=gl.getUniformLocation(program,'light');
     // Render a light-space depth map before the visible pass. The smaller
     // map keeps the cost proportional to the on-screen spacecraft.
-    const side=canvas.id==="portrait"?1024:384;
+    const side=canvas.id==="portrait"?2048:384;
     const depthPass=gl.getUniformLocation(program,'depthPass');
     const sunBasis=gl.getUniformLocation(program,'sunBasis');
     const depthTexture=gl.createTexture(), target=gl.createFramebuffer();

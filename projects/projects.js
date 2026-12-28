@@ -81,7 +81,7 @@ async function sync() {
     const data = await response.json();
     if (!Array.isArray(data)) return;
     for (const repo of data) {
-      if (repo.private === false && repo.owner?.login === owner && ![owner, 'projects-site', 'experiences-site', 'writings-site'].includes(repo.name)) projects.push(repo);
+      if (repo.private === false && repo.owner?.login === owner && ![owner, 'projects-site', 'experiences-site', 'writings-site', 'bio-site'].includes(repo.name)) projects.push(repo);
     }
     if (data.length < 100) break;
   }
