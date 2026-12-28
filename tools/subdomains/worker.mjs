@@ -1,4 +1,5 @@
 const domain = 'dylanchauhan.com';
+const htmlCache = 'public, max-age=120, s-maxage=45, no-transform';
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -33,7 +34,12 @@ export default {
     const cacheable = portfolio && request.method === 'GET';
     if (cacheable) {
       const hit = await caches.default.match(request);
-      if (hit) return hit;
+      if (hit) {
+        // Cloudflare may apply the zone browser TTL when reading from cache.
+        const cached = new Response(hit.body, hit);
+        cached.headers.set('Cache-Control',htmlCache);
+        return cached;
+      }
     }
     const headers = new Headers();
     for (const name of ['If-None-Match','If-Modified-Since','Range']) {
@@ -53,7 +59,7 @@ export default {
       // Start the portfolio response's own lifetime, independent of Pages' asset TTL.
       response.headers.delete('Age');
       response.headers.delete('Expires');
-      response.headers.set('Cache-Control','public, max-age=120, s-maxage=45, no-transform');
+      response.headers.set('Cache-Control',htmlCache);
       if (cacheable) ctx.waitUntil(caches.default.put(request, response.clone()));
     }
     return response;
