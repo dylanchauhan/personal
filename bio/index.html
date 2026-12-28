@@ -11,11 +11,11 @@
   <link rel="preload" href="space.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="lens.jpg" as="image">
   <link rel="preload" href="deepfield.jpg" as="image">
-  <link rel="stylesheet" href="style.css?v=20261227m">
+  <link rel="stylesheet" href="style.css?v=20261228a">
   <link rel="author" href="CREDITS.md" title="Visual credits">
-  <script src="endurance.js?v=20261227m" defer></script>
-  <script src="orbit.js?v=20261227m" defer></script>
-  <script src="site.js?v=20261227m" defer></script>
+  <script src="endurance.js?v=20261228a" defer></script>
+  <script src="orbit.js?v=20261228a" defer></script>
+  <script src="site.js?v=20261228a" defer></script>
   <script src="tars.js?v=20261227l" defer></script>
   <style>body.outside #profile-credit,body:not(.outside) #local-clock,body:not(.outside) #home-credit {display:none}</style>
 </head>
@@ -52,7 +52,9 @@
       </div>
     </article>
     <div class="craft-stage">
-      <canvas id="portrait" aria-label="Rotating 3D model of Endurance"></canvas>
+      <button class="ship-view" type="button" aria-label="Enlarge Endurance" aria-haspopup="dialog">
+        <canvas id="portrait" aria-label="Rotating 3D model of Endurance"></canvas>
+      </button>
       <a class="escape" href="https://dylanchauhan.com/">Return to Orbit</a>
     </div>
   </main>
@@ -62,6 +64,9 @@
   </div>
   <p class="credit"><span id="local-clock"></span></p>
   <p class="copyright">2026</p>
+  <dialog id="inspection" aria-label="Endurance close-up">
+    <button class="close-view" type="button" aria-label="Close Endurance close-up">×</button>
+  </dialog>
   <div id="veil" aria-hidden="true"></div>
 </body>
 </html>

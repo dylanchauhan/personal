@@ -9,10 +9,11 @@
   const cross = ([x,y,z],[a,b,c]) => [y*c-z*b,z*a-x*c,x*b-y*a];
   let mesh, atlas;
 
-  function buildAtlas(){
+  function buildAtlas(canvasForExport){
     const canvas = document.createElement('canvas');
-    canvas.width=1024; canvas.height=1024;
-    const ctx=canvas.getContext('2d');
+    const scale=canvasForExport || innerWidth>=900 ? 4 : 2;
+    canvas.width=canvas.height=1024*scale;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
     const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
     let seed=437;
     const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
@@ -22,7 +23,7 @@
       rect(x+1,y+h-3,w-2,2,'#11213760');
     }
     for(let t=0;t<8;t++){
-      ctx.setTransform(1,0,0,1,512*(t%2),256*(t>>1));
+      ctx.setTransform(scale,0,0,scale,512*scale*(t%2),256*scale*(t>>1));
       rect(0,0,512,256,'#71767c');
       for(let x=0;x<8;x++)for(let y=0;y<4;y++){
         const c=207+41*rand();
@@ -92,16 +93,19 @@
         rect(x,y,rand()*17,rand()*4,rand()>.5?'#ffffff44':'#21252d30');
       }
     }
-    const map=ctx.getImageData(0,0,1024,1024);
-    for(let i=0;i<map.data.length;i+=4){
-      const lum=(rand()-.5)*29;
-      for(let k=0;k<3;k++)map.data[i+k]+=lum;
+    // Add patina in strips so a 4K atlas never needs a second full CPU copy.
+    for(let top=0;top<canvas.height;top+=128){
+      const map=ctx.getImageData(0,top,canvas.width,128);
+      for(let i=0;i<map.data.length;i+=4){
+        const lum=(rand()-.5)*18;
+        for(let k=0;k<3;k++)map.data[i+k]+=lum;
+      }
+      ctx.putImageData(map,0,top);
     }
-    ctx.putImageData(map,0,0);
     return canvas;
   }
 
-  function buildMesh(){
+  function buildMesh(flat=false){
     const data=[];
     const pale=[1,.99,.96], grey=[.74,.75,.76], steel=[.40,.45,.50], dark=[.145,.17,.20], black=[.054,.061,.068];
     let basis=[[1,0,0],[0,1,0],[0,0,1]];
@@ -274,41 +278,76 @@
       }
       for(let k=0;k<5;k++)box(-.77+.38*k,side*2.01,-.28,.23,.07,.26,black);
     }
-    // Ranger fuselage, swept shoulders, heat shielding and raised cockpit.
-    const hull=(z,w,h,dy)=>bevel(w,h,Math.min(h*.66,.22)).map(([x,y])=>[x,y+dy,z]);
-    loft([hull(.95,1.42,.58,0),hull(2.35,1.28,.66,.09),hull(3.66,.81,.39,.06),hull(5.45,.58,.10,-.15)],
-      [0,0,2.2],grey,[6,-1,7,-1,3,-1,7],dark);
-    for(const s of [-1,1]){
-      const wing=[[s*.54,-.21,5.45],[s*1.97,-.21,1.21],[s*.68,-.21,1.21]];
-      loft([wing,wing.map(([x,y,z])=>[x,y-.22,z])],[s,-.31,2.25],dark,[],steel);
-      box(s*1.18,-.22,1.18,.84,.24,.36,black);
-      for(let i=0;i<3;i++) box(s*(.36+i*.25),.685,1.77,.18,.06,.57,black);
-    }
-    loft([hull(2.23,.78,.27,.64),hull(2.96,.74,.26,.56),hull(3.64,.42,.14,.36)],[0,.57,2.79],dark,[4,-1,5,-1,5],steel);
-    // Heat shield seams, nose fairing and recessed cockpit windows.
-    for(const side of [-1,1]){
-      tube([side*1.84,-.18,1.27],[side*.57,-.18,5.4],.064,grey,.026,6);
-      tube([side*1.24,.38,2.32],[side*.54,-.05,5.40],.042,steel,.026,6);
-      box(side*1.35,-.07,1.59,.48,.3,.52,steel,6);
-      for(let k=0;k<3;k++) {
-        const z=2.40+.33*k;
-        box(side*(.63-.055*k),.69-.11*k,z,.33,.20,.233,black);
-      }
-      for(let k=0;k<4;k++)box(side*(.34+.21*k),-.587,1.84,.143,.055,.61,steel);
-    }
-    // Faceted glazing follows the sloping foredeck.
+    // Ranger. Local +Y is the flight deck and +Z is the forward axis.
+    const rangerStart=data.length;
+    const shell=[.89,.90,.89], carbon=[.095,.105,.128];
+    const deck=(z,w,y,b)=>[
+      [-w*.76,y,z],[w*.76,y,z],[w,y-.17,z],[w-.04,b+.13,z],
+      [w*.78,b,z],[-w*.78,b,z],[-w+.04,b+.13,z],[-w,y-.17,z]
+    ];
+    const cabin=[0,0,2.5];
+    loft([deck(.94,1.23,.53,-.56),deck(1.4,1.62,.76,-.58),
+      deck(2.14,1.56,.84,-.55),deck(3.12,1.32,.69,-.49),
+      deck(5.17,.68,.085,-.34),deck(5.31,.56,.018,-.27)],
+      cabin,shell,[-1,2,7,-1,4,-1,7,2],carbon);
+    // Swept dark belly, ceramic leading edges and inset trailing vents.
     for(const sign of [-1,1]){
-      const pane=(u,v)=>[sign*(.036+u*(.77-.31*v)),.98-.52*v,2.63+v*1.03];
-      for(let j=0;j<3;j++){
-        const u=j/3+.018, v=(j+1)/3-.018;
-        face([pane(u,.12),pane(v,.12),pane(v,.86),pane(u,.86)],[0,0,2.76],[.075,.145,.19]);
+      const wing=[[sign*.58,-.17,5.2],[sign*2.04,-.17,1.16],[sign*.91,-.17,1.13]];
+      loft([wing,wing.map(([x,y,z])=>[x,y-.235,z])],[sign*1.15,-.29,2],carbon,[],dark);
+      tube(wing[1],wing[0],.074,grey,.032,8);
+      tube([sign*1.59,.58,1.41],[sign*1.3,.526,3.1],.04,steel);
+      tube([sign*1.3,.526,3.1],[sign*.665,-.08,5.17],.032,steel,.017);
+      box(sign*1.32,-.24,1.09,.98,.28,.32,black);
+      for(let k=0;k<7;k++)box(sign*(.92+k*.126),-.24,.92,.041,.23,.044,grey);
+      for(let k=0;k<4;k++)box(sign*(.38+.21*k),-.581,1.77,.15,.047,.58,steel);
+      tube([sign*.49,-.145,5.30],[sign*.49,-.145,5.34],.032,[1.3,1.46,1.6]);
+    }
+    // Project each bevelled cockpit pane onto the actual slope of its hull panel.
+    const roof=z=>z<2.14?.76+(z-1.4)*.08/.74:
+      z<3.12?.84-(z-2.14)*.15/.98:.69-(z-3.12)*.605/2.05;
+    function inset(x,z,w,h,slant,paint,offset){
+      const pts=bevel(w,h,Math.min(.045,w*.32,h*.32)).map(([a,b])=>
+        [x+a+slant*b,roof(z+b)+offset,z+b]);
+      face(pts,cabin,paint);
+    }
+    for(const sign of [-1,1]){
+      // Paired trapezoidal windshields and the smaller outboard quarter lights.
+      for(const [x,z,w,h,rake] of [
+        [.27,1.85,.18,.13,.05],[.81,1.89,.103,.09,.31],
+        [.28,2.48,.205,.229,.19],[.74,2.45,.119,.175,.35],
+        [1.025,2.37,.063,.098,.44],[.92,2.78,.069,.091,.36],
+        [.207,2.93,.136,.082,.12],[.58,2.91,.095,.088,.26],
+        [.245,3.38,.165,.169,.24],[.67,3.29,.079,.091,.33]
+      ]){
+        const skew=-sign*rake;
+        inset(sign*x,z,w+.016,h+.016,skew,steel,.009);
+        inset(sign*x,z,w,h,skew,[.043,.082,.105],.018);
+        inset(sign*x-skew*h*.66,z-h*.66,w*.79,.009,skew,[.23,.31,.35],.023);
       }
-      for(let k=0;k<4;k++)tube(pane(k/3,.08),pane(k/3,.89),.023,grey,.02,5);
-      for(let k=0;k<5;k++){
-        const z=1.47+k*.32, x=sign*(1.77-.34*(z-1.47));
-        tube([x,-.19,z],[x-sign*.48,-.19,z],.018,grey,.018,5);
+      for(let k=0;k<6;k++)inset(sign*(.78+.05*k),1.56,.013,.081,0,dark,.012);
+      for(const z of [3.91,4.07,4.61,4.79]){
+        for(const x of [.11,.36]) inset(sign*x,z,.012,.012,0,steel,.011);
       }
-      tube([sign*.48,-.15,5.41],[sign*.48,-.15,5.48],.047,[1.3,1.46,1.6]);
+      inset(sign*.31,4.12,.055,.096,0,grey,.009);
+      inset(sign*.31,4.12,.042,.08,0,shell,.014);
+      for(const z of [3.16,3.69,4.43,5.02]){
+        const w=(1.32-(z-3.12)*.64/2.05)*.76;
+        tube([sign*.004,roof(z)+.004,z],[sign*w,roof(z)+.004,z],.009,steel,.009,5);
+      }
+      for(const x of [.16,.79]){
+        const a=sign*x;
+        tube([a,roof(3.69)+.005,3.69],[a*.66,roof(5.15)+.005,5.15],.008,steel,.008,5);
+      }
+    }
+    inset(0,1.515,.34,.082,0,dark,.012);
+    for(let i=-4;i<=4;i++)inset(i*.07,1.515,.012,.072,0,grey,.017);
+    // The homepage is a single baked exposure. Present the cockpit to the camera.
+    if(flat)for(let i=rangerStart;i<data.length;i+=11){
+      for(const j of [i,i+3]){
+        const y=data[j+1],z=data[j+2];
+        data[j+1]=.8*y-.6*z;
+        data[j+2]=.6*y+.8*z+(j===i?1.1:0);
+      }
     }
     // Recessed thruster apertures and independently fastened side plating.
     for(let i=0;i<12;i++){
@@ -366,6 +405,10 @@
     if(depthPass){color=vec4(1.);return;}
     vec3 paint=base;
     if(uv.x>=0.) paint*=texture(panels,uv,.45).rgb;
+    if(local.z>.93 && local.z<5.32 && abs(local.x)<2.1 && uv.x<0. && base.r>.6){
+      vec2 panelUV=local.xz*vec2(.037,.056);
+      paint*=mix(vec3(1.),texture(panels,vec2(.24,.27)+panelUV*vec2(1.,.65),.5).rgb,.24);
+    }
     // Panel seams use the mipmapped atlas. Procedural subpixel lines alias as the hull turns.
     float ndl=max(0.,dot(n,light));
     vec3 lookup=shadowPos-vec3(0,0,.0015+.003*(1.-ndl));
@@ -387,7 +430,7 @@
     color=vec4(lit-excess+.21*(1.-exp(-excess*4.76)),1.);
   }`;
 
-  window.createEndurance = canvas => {
+  window.createEndurance = (canvas,flat=false) => {
     const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,depth:true,stencil:false});
     if(!gl)return null;
     const program=gl.createProgram();
@@ -402,8 +445,8 @@
     gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null;
     gl.useProgram(program);
-    mesh??=buildMesh();
-    atlas??=buildAtlas();
+    mesh??=buildMesh(flat);
+    atlas??=buildAtlas(flat);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);
     for(let i=0;i<4;i++){
@@ -420,7 +463,7 @@
     const transform=gl.getUniformLocation(program,'transform'),light=gl.getUniformLocation(program,'light');
     // Render a light-space depth map before the visible pass. The smaller
     // map keeps the cost proportional to the on-screen spacecraft.
-    const side=canvas.id==="portrait"?2048:384;
+    const side=flat?4096:2048;
     const depthPass=gl.getUniformLocation(program,'depthPass');
     const sunBasis=gl.getUniformLocation(program,'sunBasis');
     const depthTexture=gl.createTexture(), target=gl.createFramebuffer();

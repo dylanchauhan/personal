@@ -162,18 +162,36 @@ function animate(now) {
   if(!document.hidden)draw();
   frame = requestAnimationFrame(animate);
 }
+const inspection=document.querySelector('#inspection');
+const opener=document.querySelector('.ship-view');
+if (inspection && opener) {
+  opener.onclick=()=>{
+    inspection.append(portrait);
+    inspection.showModal();
+    refreshPortrait();
+  };
+  inspection.onclick=()=>inspection.close();
+  inspection.onclose=()=>{
+    opener.append(portrait);
+    refreshPortrait();
+    opener.focus({preventScroll:true});
+  };
+}
 let portraitFrame, profileRenderer;
 function spinPortrait(now) {
   if (!inBio() || document.hidden) return;
-  const side = Math.min(1536, Math.round(portrait.clientWidth * Math.min(Math.max(2,devicePixelRatio || 1), 3)));
+  // Pinch zoom changes visualViewport.scale without resizing the CSS box.
+  const zoom=window.visualViewport?.scale || 1;
+  const density=Math.max(2,devicePixelRatio || 1)*zoom;
+  const side=inspection?.open ? 4096 : Math.min(4096,Math.ceil(portrait.clientWidth*density/64)*64);
   if (side && side!==portrait.width) portrait.width=portrait.height=side;
   if (profileRenderer===undefined) profileRenderer=window.createEndurance?.(portrait) || null;
   if (!profileRenderer) {
-    portrait.style.background='url(ship.webp) center/contain no-repeat';
+    portrait.style.background='url(endurance-flat.webp?v=4) center/contain no-repeat';
     return;
   }
   const t=reduced?0:now/1000;
-  profileRenderer({heading:-2.4+.23*Math.sin(.17*t),roll:t*.224,tilt:.64+.16*Math.sin(t*.24),lightAngle:-.91});
+  profileRenderer({heading:-2.4+.23*Math.sin(.17*t),roll:t*.224-1.57,tilt:.64+.16*Math.sin(t*.24),lightAngle:-.91});
   if (!reduced) portraitFrame=requestAnimationFrame(spinPortrait);
 }
 function refreshPortrait(){
@@ -183,7 +201,10 @@ function refreshPortrait(){
 portrait?.addEventListener('webglcontextlost',event=>event.preventDefault());
 portrait?.addEventListener('webglcontextrestored',()=>{profileRenderer=undefined;refreshPortrait()});
 document.addEventListener('visibilitychange',refreshPortrait);
-if(reduced)window.addEventListener('resize',refreshPortrait);
+if(reduced){
+  window.addEventListener('resize',refreshPortrait);
+  window.visualViewport?.addEventListener('resize',refreshPortrait);
+}
 function update() {
   refreshPortrait();
   journey = null;

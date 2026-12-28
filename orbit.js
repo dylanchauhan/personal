@@ -122,7 +122,7 @@ void main() {
 const spaceCanvas=document.querySelector('#space');
 const craft=document.createElement('img');
 // Keep the entire Endurance and its docked Ranger together.
-const dockedShip='endurance-flat.webp?v=3';
+const dockedShip='endurance-flat.webp?v=4';
 craft.src=dockedShip;
 craft.alt='';
 craft.className='craft';
