@@ -1091,16 +1091,16 @@ html button::selection,html button *::selection,html #fall::selection,html .esca
 .booting #fore {opacity:0}
 .orbit:not(.outside) .crew {
   position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));
-  width:max-content;height:76px;transform:translateX(-50%);margin:0;
+  width:max-content;height:44px;transform:translateX(-50%);margin:0;
   align-items:center;gap:6px;flex-direction:row;
 }
 .craft-stage .escape {pointer-events:auto;padding:0 17px;font-size:12px}
-.orbit .crew .tars {width:78px;height:84px;margin:0;top:0;transform:none}
+.orbit .crew .tars {width:52px;height:56px;margin:0;top:0;transform:none}
 @media(max-width:540px) {
   .sections {padding-inline:3vw;letter-spacing:-.035em}
 }
 @media(max-width:800px),(max-aspect-ratio:6/5),(max-height:540px) {
-  body.orbit:not(.outside) {padding-bottom:calc(114px + env(safe-area-inset-bottom))}
+  body.orbit:not(.outside) {padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 }
 @media(max-width:360px) {
   .sections {display:flex;justify-content:space-between}

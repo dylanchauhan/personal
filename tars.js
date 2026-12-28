@@ -43,15 +43,15 @@
       }
       if (id===1 || id===2) {
         rect('#0d1014',0,78,64,71);
-        rect('#111011',0,294,64,62);
+        rect('#111011',0,331,64,47);
         for (let j=0;j<10;j++) {
           rect(id===1 ? '#6bc983' : '#48a4bc',6,86+j*5.6,14+random()*37,2);
         }
         if (id===1) {
-          g.save(); g.translate(32,222); g.rotate(-PI/2);
-          rect('#e7dfd1',-69,-25,138,50);
-          g.fillStyle='#783b08'; g.font='bold 48px monospace';
-          g.textAlign='center'; g.fillText('TARS',0,17,130); g.restore();
+          g.save(); g.translate(32,240); g.rotate(-PI/2);
+          rect('#fff2d8',-88,-29,176,58);
+          g.fillStyle='#502508'; g.font='bold 64px Arial';
+          g.textAlign='center'; g.fillText('TARS',0,23,170); g.restore();
         }
       }
     }
@@ -184,7 +184,7 @@
   function render(now) {
     if (document.hidden || !inBio() || !canvas.isConnected) return;
     // Keep small panel text sharp on Retina screens and during pinch zoom.
-    const dpr=min(8,max(5,(devicePixelRatio||1)*(window.visualViewport?.scale||1)));
+    const dpr=min(12,max(7.5,1.5*(devicePixelRatio||1)*(window.visualViewport?.scale||1)));
     const w=Math.round(canvas.clientWidth*dpr), h=Math.round(canvas.clientHeight*dpr);
     if (w && h) {
       if (canvas.width!==w || canvas.height!==h) {canvas.width=w; canvas.height=h;}
