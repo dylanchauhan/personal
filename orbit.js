@@ -1,5 +1,5 @@
-const bioHost=location.hostname==='bio.dylanchauhan.com';
-const inBio=()=>bioHost || location.hash==='#about';
+const bioHost=document.body.dataset.page==='bio';
+const inBio=()=>bioHost;
 let platesReady=false;
 // All distances in the shader are relative to the width of the disk.
 // This is an optical approximation, not a general relativity integrator.

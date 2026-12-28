@@ -4,12 +4,9 @@
 
 - This is the static source of https://dylanchauhan.com. GitHub Pages serves the root of `dylanchauhan/personal` on `gh-pages`. There is no production bundler, backend, framework, or package install. Serve the root locally with `python3 -m http.server 8000 --bind 127.0.0.1`. Never commit a local résumé, test browser profile, access token or scratch directory.
 - Inspect `git status --short --branch`, the remote branch and the current deployment before editing. Preserve unrelated local and remote changes. Use Git or the GitHub connector for versioned edits, and the GitHub CLI for Pages settings and build status. Review the diff and publish only requested changes, with a fast-forward push or an expected-head update. Never force push the live branch.
-- Cloudflare manages DNS. The bio and three profile links go directly to HTTPS subdomains. Each is a separate Pages deployment from the root of its own `main` branch. The corresponding directories in this repo are local copies. Updating only this repo will not update those subdomains.
-  - Shared root assets and index → `dylanchauhan/bio-site` → https://bio.dylanchauhan.com. Sync changed runtime assets to both hosts, keeping each CNAME separate.
-  - `projects/` → `dylanchauhan/projects-site` → https://projects.dylanchauhan.com
-  - `experiences/` → `dylanchauhan/experiences-site` → https://experiences.dylanchauhan.com
-  - `writings/` → `dylanchauhan/writings-site` → https://writings.dylanchauhan.com
-- When changing a subsite, compare its deployed branch first and sync the intended files at its repository root. Preserve that repository’s CNAME. Each Cloudflare subdomain is a DNS-only CNAME to `dylanchauhan.github.io`. Do not touch the apex records or detach domains for a content change. Confirm Pages build, certificate, final hostname, HTTPS 200, and live content. Bump the query revision in the HTML for changed scripts and styles.
+- Publish all five pages from this branch only. The homepage lives in index.html. Each HTTPS subdomain maps to its matching folder (bio/, projects/, experiences/, writings/). Bio shares root assets with the homepage via its base URL. Keep asset revisions in both HTML files in sync. Bump changed asset URLs for caches.
+- Cloudflare Worker personal-subdomains routes the four proxied hostnames to the matching paths at https://dylanchauhan.com. Do not change the apex DNS. Ordinary content edits only need a Pages push. Confirm each subdomain returns HTTP 200 and X-Portfolio-Source: personal/<folder> after deployment.
+- To add a subdomain, publish its folder first. Add the name to sections in tools/subdomains/worker.mjs. With Node and the official Cloudflare CLI (cf 1.4.0), run node tools/subdomains/build.mjs followed by cf deploy --prebuilt --dry-run and cf deploy --prebuilt from the same directory. Verify the route before adding a proxied CNAME pointing to dylanchauhan.com. Keep generated .cloudflare output and credentials out of Git.
 
 ## UI and animation
 
@@ -23,7 +20,7 @@
 ## Content
 
 - Projects reads the public GitHub REST API on page load. Keep Articulate, Starship and Oahu first, skip the profile and hosting repos, and keep the offline fallback useful. Use textContent and validated web URLs. Never place API credentials in client code.
-- For a new résumé, run `python3 tools/update_experiences.py /path/to/resume.pdf` with pdfplumber installed. It regenerates the marked Experience section only. Inspect the diff against the PDF, including dates and technical claims, and review new roles before publishing the generated page to the Experiences repository. There is no live access to a local PDF from Pages.
+- For a new résumé, run `python3 tools/update_experiences.py /path/to/resume.pdf` with pdfplumber installed. It regenerates the marked Experience section only. Inspect the diff against the PDF, including dates and technical claims, and review new roles before publishing the generated page in experiences/index.html. There is no live access to a local PDF from Pages.
 - Writings links directly to individual posts from its index using Projects styling. Use the author’s actual post or supplied material for future edits and keep the site’s first-person voice. Preserve the return links to the main profile.
 
 ## Verification

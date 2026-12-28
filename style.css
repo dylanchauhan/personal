@@ -28,7 +28,7 @@ svg {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; 
 .destination {top:max(82px,12%); font-size:clamp(32.775px,4.48362vw,86.526px); white-space:nowrap; letter-spacing:.23em; text-indent:.23em; text-shadow:0 0 24px #ffdb9c55}
 #fall {top:auto; bottom:8%; height:auto; width:auto; display:flex; justify-content:center; align-items:end}
 #fall span {display:flex; align-items:center; gap:16px; background:linear-gradient(125deg,#221e18ed,#090a0ee6); color:#ffebd2; border:1px solid #ffe3bb92; padding:15px 28px 15px 34px; font-size:clamp(14px,1.05vw,22px); letter-spacing:.24em; white-space:nowrap; border-radius:100px; box-shadow:0 0 36px #ffae451f,inset 0 1px 7px #ffe4c023; transition:box-shadow .3s,transform .3s}
-#fall span:before,#fall span:after {content:""; position:absolute; width:min(12vw,150px); height:1px; background:linear-gradient(90deg,transparent,#ffdeab88); right:calc(100% + 16px); opacity:0; transition:opacity .16s ease}
+#fall span:before,#fall span:after {content:""; position:absolute; top:calc(50% - .5px); width:min(12vw,150px); height:1px; background:linear-gradient(90deg,transparent,#ffdeab88); right:calc(100% + 16px); opacity:0; transition:opacity .16s ease}
 #fall span {position:relative}
 #fall span:after {left:calc(100% + 16px); transform:rotate(180deg)}
 .hole-hover #fall span {color:#fff4e4; border-color:#ffe6c0; background:linear-gradient(125deg,#2e2820f0,#141210f0); box-shadow:0 0 34px #ffb24a42,0 0 16px #ffd27a40,inset 0 0 12px #ffe2a84a}
@@ -1018,7 +1018,7 @@ html button::selection,html button *::selection,html #fall::selection,html .esca
   .destination span {display:block}
   #fall {bottom:13%}
   #fall span {font-size:12px;padding:16px 25px 16px 28px}
-  #fall span:before,#fall span:after {opacity:.85;top:50%}
+  #fall span:before,#fall span:after {opacity:.85}
   .place,.credit,.copyright {bottom:max(26px,calc(env(safe-area-inset-bottom) + 10px));color:#c1af98}
   .place {left:6vw}
   .copyright {right:6vw}

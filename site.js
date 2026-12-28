@@ -9,11 +9,11 @@ let reveal = false;
 function navigate(destination) {
   if (bioHost || location.hostname==='dylanchauhan.com') {
     location.assign(destination==='#about'?'https://bio.dylanchauhan.com/':'https://dylanchauhan.com/');
-  } else location.hash=destination;
+  } else location.assign(destination==='#about'?'/bio/':'/');
 }
 function normalizeRoute(){
-  if(location.hostname!=='dylanchauhan.com' && !bioHost)return;
-  if(location.hash==='#about'&&!bioHost)location.replace('https://bio.dylanchauhan.com/');
+  if(location.hostname==='dylanchauhan.com' && bioHost)return;
+  if(location.hash==='#about'&&!bioHost)location.replace(location.hostname==='dylanchauhan.com'?'https://bio.dylanchauhan.com/':'/bio/');
   else if(location.hash==='#orbit'||location.hash==='#about')history.replaceState(null,'','/');
 }
 normalizeRoute();
@@ -72,7 +72,7 @@ spaceCanvas.addEventListener('pointermove', event => {
 });
 spaceCanvas.addEventListener('pointerleave', () => body.classList.remove('hole-hover'));
 const escapeLink = document.querySelector('.escape');
-escapeLink.onclick = event => {
+if (escapeLink) escapeLink.onclick = event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey) return;
   event.preventDefault();
   travel('#orbit');
@@ -180,8 +180,8 @@ function refreshPortrait(){
   cancelAnimationFrame(portraitFrame);
   if(inBio()&&!document.hidden)portraitFrame=requestAnimationFrame(spinPortrait);
 }
-portrait.addEventListener('webglcontextlost',event=>event.preventDefault());
-portrait.addEventListener('webglcontextrestored',()=>{profileRenderer=undefined;refreshPortrait()});
+portrait?.addEventListener('webglcontextlost',event=>event.preventDefault());
+portrait?.addEventListener('webglcontextrestored',()=>{profileRenderer=undefined;refreshPortrait()});
 document.addEventListener('visibilitychange',refreshPortrait);
 if(reduced)window.addEventListener('resize',refreshPortrait);
 function update() {
