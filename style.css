@@ -53,7 +53,7 @@ h1:focus {outline:none}
 .orbit article p {
   margin:.85em 0;
   max-width:28em;
-  font:500 clamp(15px,1.12vw,19px)/1.55 Space,monospace;
+  font:500 clamp(17.25px,1.288vw,21.85px)/1.55 Space,monospace;
   color:#f3efe6;
 }
 /* The bio and action row share the same measure. */
@@ -848,7 +848,7 @@ body:not(.outside) :is(.place,.copyright) {display:none}
     text-align:center;
   }
   h1 {font-size:clamp(36px,10vw,52px)}
-  .orbit article p {margin:.7em auto; font-size:18px}
+  .orbit article p {margin:.7em auto; font-size:20.7px}
   .craft-stage {
     position:relative;
     right:auto;
@@ -880,7 +880,7 @@ body:not(.outside) :is(.place,.copyright) {display:none}
     width:min(52vw,210px);
     height:min(52vw,210px);
   }
-  .orbit article p {margin:.42em auto; font-size:16px}
+  .orbit article p {margin:.42em auto; font-size:18.4px}
   .crew {gap:6px; margin:6px auto 58px}
   .tars {
     width:66px;
@@ -1034,7 +1034,7 @@ html button::selection,html button *::selection,html #fall::selection,html .esca
   #portrait {width:min(32vw,16svh);height:min(32vw,16svh)}
   .orbit article {width:100%;text-align:left}
   .orbit article h1 {font-size:clamp(34px,10.1vw,48px);margin-bottom:.5em}
-  .orbit article p {font:400 clamp(16px,4.4vw,19px)/1.5 system-ui,sans-serif;margin:.8em 0;text-wrap:pretty;color:#e2ded9}
+  .orbit article p {font:400 clamp(18.4px,5.06vw,21.85px)/1.5 system-ui,sans-serif;margin:.8em 0;text-wrap:pretty;color:#e2ded9}
   .crew {margin:auto auto 0;left:calc(var(--credit-center) - 50%)}
   .crew .tars {margin:0;top:0;height:clamp(65px,10svh,100px);transform:none}
 }
@@ -1046,7 +1046,7 @@ html button::selection,html button *::selection,html #fall::selection,html .esca
   .orbit:not(.outside) main {display:grid;grid-template-columns:55% 41%;gap:4%;align-items:start}
   .orbit:not(.outside) article {position:relative;inset:auto;transform:none;width:100%;margin:0;text-align:left}
   .orbit article h1 {font-size:clamp(28px,4.6vw,40px)}
-  .orbit article p {font:400 16px/1.45 system-ui,sans-serif;margin:.7em 0;text-wrap:pretty}
+  .orbit article p {font:400 18.4px/1.45 system-ui,sans-serif;margin:.7em 0;text-wrap:pretty}
   .craft-stage {order:1;position:sticky;top:5svh;right:auto;transform:none;margin:0}
   #portrait {width:min(31vw,62svh);height:min(31vw,62svh)}
   .orbit:not(.outside) .crew {position:absolute;left:50%;bottom:32px;margin:0;transform:translateX(-50%)}
