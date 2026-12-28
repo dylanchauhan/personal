@@ -1,7 +1,7 @@
 'use strict';
 
 const owner = 'dylanchauhan';
-const featured = ['starship', 'articulate', 'oahu'];
+const featured = ['articulate', 'starship', 'oahu'];
 const known = [...featured, 'animator', 'demulaswap', 'personal'];
 const listing = document.getElementById('projects');
 

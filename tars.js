@@ -13,9 +13,12 @@
 
   function material(id) {
     const plate = document.createElement('canvas');
-    plate.width = 64;
-    plate.height = id === 'cap' ? 64 : 432;
-    const g = plate.getContext('2d'), h = plate.height;
+    const resolution=3;
+    plate.width = 64*resolution;
+    const h=id==='cap'?64:432;
+    plate.height=h*resolution;
+    const g = plate.getContext('2d');
+    g.scale(resolution,resolution);
     let seed = 247 + (Number(id) || 0);
     const random = () => (seed = (seed*1664525 + 1013904223) >>> 0) / 4294967296;
     const rect = (color, ...args) => {g.fillStyle = color; g.fillRect(...args);};
@@ -40,13 +43,15 @@
       }
       if (id===1 || id===2) {
         rect('#0d1014',0,78,64,71);
-        rect('#111011',0,229,64,82);
+        rect('#111011',0,294,64,62);
         for (let j=0;j<10;j++) {
           rect(id===1 ? '#6bc983' : '#48a4bc',6,86+j*5.6,14+random()*37,2);
         }
         if (id===1) {
-          g.save(); g.translate(39,222); g.rotate(-PI/2);
-          g.fillStyle='#a8631d'; g.font='bold 24px monospace'; g.fillText('TARS',0,0); g.restore();
+          g.save(); g.translate(32,222); g.rotate(-PI/2);
+          rect('#e7dfd1',-69,-25,138,50);
+          g.fillStyle='#783b08'; g.font='bold 48px monospace';
+          g.textAlign='center'; g.fillText('TARS',0,17,130); g.restore();
         }
       }
     }
@@ -144,6 +149,7 @@
     const k=min(W/6.55,H/7.05);
     const cy=cos(yaw), sy=sin(yaw), sp=.19, cp=Math.sqrt(1-sp*sp);
     ctx.resetTransform();
+    ctx.imageSmoothingQuality="high";
     ctx.clearRect(0,0,W,H);
     // x, y and z are the projected basis vectors. Their third component
     // is view depth and determines which cap and broad face are visible.
@@ -177,7 +183,8 @@
   let pending, start;
   function render(now) {
     if (document.hidden || !inBio() || !canvas.isConnected) return;
-    const dpr=min(3,max(2,devicePixelRatio||1));
+    // Keep small panel text sharp on Retina screens and during pinch zoom.
+    const dpr=min(8,max(5,(devicePixelRatio||1)*(window.visualViewport?.scale||1)));
     const w=Math.round(canvas.clientWidth*dpr), h=Math.round(canvas.clientHeight*dpr);
     if (w && h) {
       if (canvas.width!==w || canvas.height!==h) {canvas.width=w; canvas.height=h;}

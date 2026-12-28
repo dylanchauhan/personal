@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#030303">
-  <meta name="description" content="Projects by Dylan Chauhan, including Starship, Articulate and Oahu.">
+  <meta name="description" content="Projects by Dylan Chauhan, including Articulate, Starship and Oahu.">
   <title>Projects — Dylan Chauhan</title>
   <link rel="icon" href="https://dylanchauhan.com/favicon-32.png" sizes="32x32">
   <link rel="preload" href="https://dylanchauhan.com/space.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="./projects.css">
-  <script src="./projects.js?v=4" defer></script>
+  <script src="./projects.js?v=5" defer></script>
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -28,13 +28,17 @@
       <path d="M45 24A11 11 0 1 1 62 35M11 25H21M16 21H27"/>
     </symbol>
     <symbol id="animator" viewBox="0 0 80 80">
-      <path d="M13 15H66V56H13Z M13 21H66 M6 29V63H56 M34 30L48 39L34 48Z"/>
+      <defs><linearGradient id="lambda" x2="50%" y2="100%"><stop stop-color="#285675"/><stop offset="1" stop-color="#d9a33c"/></linearGradient></defs>
+      <circle cx="40" cy="40" r="32" fill="#fff" stroke="#b5ae9d"/>
+      <path d="M26 21h3q5 0 7 6l12 30q2 5 8 3M40 37 27 61" stroke="url(#lambda)" stroke-width="4.2"/>
     </symbol>
     <symbol id="demulaswap" viewBox="0 0 80 80">
       <path d="M11 40A29 29 0 0 1 62 21L67 29M67 15V29H53 M69 40A29 29 0 0 1 18 59L13 51M13 65V51H27 M40 26L50 40L40 54L30 40Z M30 40L40 44L50 40"/>
     </symbol>
     <symbol id="personal" viewBox="0 0 80 80">
-      <g transform="rotate(-23 40 40)"><circle cx="40" cy="40" r="20"/><ellipse cx="40" cy="40" rx="37" ry="7"/><ellipse cx="40" cy="40" rx="15" ry="15"/></g>
+      <g transform="translate(8 8)" stroke-width="4" stroke-linejoin="round">
+        <path d="M5 13h10q13 0 13 14v10q0 14-13 14H5zM58 16q-4-3-10-3-13 0-13 14v10q0 14 13 14 6 0 10-3"/>
+      </g>
     </symbol>
     <symbol id="repo" viewBox="0 0 80 80">
       <path d="M26 25L11 40L26 55M54 25L69 40L54 55M47 15L33 65"/>
@@ -42,14 +46,14 @@
   </svg>
   <main>
     <nav>
-      <a href="https://bio.dylanchauhan.com/"><span aria-hidden="true">←</span> Dylan Chauhan</a>
+      <a href="https://bio.dylanchauhan.com/"><span aria-hidden="true">←</span> Bio</a>
       <a href="https://github.com/dylanchauhan?tab=repositories">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
     <h1>Projects</h1>
     <ul id="projects"></ul>
     <noscript>
-      <p><a href="https://github.com/dylanchauhan/starship">Starship</a> · <a href="https://dylanchauhan.github.io/starship/">Visit site ↗</a></p>
       <p><a href="https://github.com/dylanchauhan/articulate">Articulate</a></p>
+      <p><a href="https://github.com/dylanchauhan/starship">Starship</a> · <a href="https://dylanchauhan.github.io/starship/">Visit site ↗</a></p>
       <p><a href="https://github.com/dylanchauhan/oahu">Oahu</a></p>
     </noscript>
     <footer><a href="https://dylanchauhan.com/">Return to orbit</a></footer>

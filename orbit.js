@@ -122,7 +122,7 @@ void main() {
 const spaceCanvas=document.querySelector('#space');
 const craft=document.createElement('img');
 // Keep the entire Endurance and its docked Ranger together.
-const dockedShip='endurance-flat.webp?v=2';
+const dockedShip='endurance-flat.webp?v=3';
 craft.src=dockedShip;
 craft.alt='';
 craft.className='craft';
@@ -302,7 +302,7 @@ function orbitShip(w,h,x,y,width,angle,approach,capture=0) {
   const bank=angle*.76;
   const px=x+dx*Math.cos(bank)-dy*Math.sin(bank);
   const py=y+dy*Math.cos(bank)+dx*Math.sin(bank);
-  const size=diameter*(1-.88*smooth(.55,1,capture));
+  const size=.8*diameter*(1-.88*smooth(.55,1,capture));
   craft.style.opacity=(1-smooth(.76,1,capture))*(1-smooth(.02,.4,approach));
   const scaleX=.88+.11*Math.cos(a);
   const rot=elapsed*.68+capture**2*1.98+capture**3*6.75;

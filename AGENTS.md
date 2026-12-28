@@ -22,7 +22,7 @@
 
 ## Content
 
-- Projects reads the public GitHub REST API on page load. Keep Starship, Articulate and Oahu first, skip the profile and hosting repos, and keep the offline fallback useful. Use textContent and validated web URLs. Never place API credentials in client code.
+- Projects reads the public GitHub REST API on page load. Keep Articulate, Starship and Oahu first, skip the profile and hosting repos, and keep the offline fallback useful. Use textContent and validated web URLs. Never place API credentials in client code.
 - For a new résumé, run `python3 tools/update_experiences.py /path/to/resume.pdf` with pdfplumber installed. It regenerates the marked Experience section only. Inspect the diff against the PDF, including dates and technical claims, and review new roles before publishing the generated page to the Experiences repository. There is no live access to a local PDF from Pages.
 - Writings links directly to individual posts from its index using Projects styling. Use the author’s actual post or supplied material for future edits and keep the site’s first-person voice. Preserve the return links to the main profile.
 
