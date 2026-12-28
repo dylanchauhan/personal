@@ -122,7 +122,7 @@ void main() {
 const spaceCanvas=document.querySelector('#space');
 const craft=document.createElement('img');
 // Keep the entire Endurance and its docked Ranger together.
-const dockedShip='endurance-flat.webp';
+const dockedShip='endurance-flat.webp?v=2';
 craft.src=dockedShip;
 craft.alt='';
 craft.className='craft';
@@ -294,7 +294,7 @@ function orbitShip(w,h,x,y,width,angle,approach,capture=0) {
   let a=mean;
   for(let i=0;i<3;i++) a-=(a-e*Math.sin(a)-mean)/(1-e*Math.cos(a));
   const depth=Math.sin(a);
-  const diameter=Math.min(285,Math.max(50,width*.146))*(1+.14*depth)*.9;
+  const diameter=Math.min(285,Math.max(70,width*(w<h?.19:.166)))*(1+.14*depth)*.9;
   const major=Math.min(w*.405,width*.62);
   const minor=Math.min(h*.252,width*.32);
   const radius=1-capture**1.65;

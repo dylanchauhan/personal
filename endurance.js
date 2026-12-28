@@ -180,13 +180,13 @@
           box(7.95,edge,h+.041,2.35,.027,.015,pale);
           for(const x of [6.87,7.75,8.72])box(x,edge,h+.04,.046,.112,.05,steel);
         }else{
-          box(7.18,side*.82,h+.012,.85,.073,.047,grey);
+          box(7.18,side*.82,h+.016,.85,.073,.047,grey);
           box(6.92,side*.64,h+.016,.19,.19,.04,steel);
           box(6.92,side*.64,h+.04,.107,.115,.017,black);
         }
       }
       const capZ=kind===1?-.29:0;
-      plate(tip+(kind===2?.13:.012),0,capZ,h-.19,w-.17,kind===2?steel:grey,kind===2?5:7);
+      plate(tip+(kind===2?.126:.012),0,capZ,h-.19,w-.17,kind===2?steel:grey,kind===2?5:7);
       for(const side of [-1,1]){
         // Narrow thermal louvers, plumbing and recessed corner latches.
         const y=side*(w+.018);
@@ -194,37 +194,38 @@
           [7.2,0,0],kind===1?grey:steel,kind===0?4:3);
         box(7.42,side*(w-.15),-h-.03,2.46,.056,.065,grey);
         for(const sign of [-1,1]){
-          box(6.22,side*(w-.17),sign*(h-.13),.35,.25,.26,dark);
+          // Inset the bracket so its face never shares depth with the hull.
+          box(6.22,side*(w-.17),sign*(h-.143),.35,.25,.26,dark);
           box(6.22,side*(w-.17),sign*(h+.005),.18,.106,.025,steel);
         }
       }
       if(kind===2){
-        box(tip+.06,0,0,.12,w*2,h*1.95,dark);
+        box(tip+.055,0,0,.13,w*1.986,h*1.95,dark);
         for(const y of [-.44,.44]) {
-          tube([7.7,y,-h],[7.7,y,-h-.22],.31,steel,.26);
-          tube([7.7,y,-h-.22],[7.7,y,-h-.62],.25,dark,.4);
-          tube([7.7,y,-h-.62],[7.7,y,-h-.64],.34,black);
+          tube([7.7,y,-h+.01],[7.7,y,-h-.22],.31,steel,.26);
+          tube([7.7,y,-h-.21],[7.7,y,-h-.62],.25,dark,.4);
+          tube([7.7,y,-h-.61],[7.7,y,-h-.64],.34,black);
         }
       }else if(kind===0){
         for(const s of [-1,1]){
           box(8.04,s*(w+.02),.1,2.48,.09,1.26,dark);
-          box(8.06,s*(w+.105),.1,2.38,.08,1.14,steel);
+          box(8.06,s*(w+.098),.1,2.38,.08,1.14,steel);
           for(let k=0;k<3;k++)box(6.55+k*.21,s*.35,h+.024,.13,.20,.052,dark);
         }
       }else{
-        box(7.61,0,-h-.05,2.6,1.61,.14,grey,2);
+        box(7.62,0,-h-.058,2.6,1.61,.14,grey,2);
         for(const s of [-1,1])box(7.16,s*.94,.92,1.68,.046,.055,dark);
       }
       for(const s of [-1,1]){
-        box(6.35,s*.86,-.07,.19,.16,1.35,steel);
-        tube([6.94,s*w,0],[6.94,s*1.9,0],.345,pale);
+        box(6.35,s*.86,-.07,.19,.146,1.35,steel);
+        tube([6.94,s*(w-.01),0],[6.94,s*1.88,0],.345+.002*kind,pale);
         tube([6.94,s*1.18,0],[6.94,s*1.24,0],.383,dark);
       }
       radial((i+.5)*tau/12);
       tube([7.185,0,-.49],[7.185,0,.49],.51,grey,.51,12);
       for(const s of [-1,1]){
-        tube([7.185,0,s*.49],[7.185,0,s*.56],.436,pale);
-        tube([7.185,0,s*.56],[7.185,0,s*.60],.345,dark);
+        tube([7.185,0,s*.48],[7.185,0,s*.56],.436,pale);
+        tube([7.185,0,s*.55],[7.185,0,s*.60],.345,dark);
         box(7.185,0,s*.608,.48,.42,.03,grey,4);
         for(let k=0;k<6;k++) {
           const a=k*tau/6;
@@ -237,7 +238,7 @@
       }
       if(i%3===1){
         tube([7.58,0,0],[7.86,0,0],.32,steel);
-        tube([7.86,0,0],[8.04,0,0],.36,pale,.3);
+        tube([7.85,0,0],[8.04,0,0],.36,pale,.3);
       }
     }
     radial(0);
@@ -250,12 +251,12 @@
     tube([0,0,-1.64],[0,0,1.23],.78,steel,.78,16);
     for(const z of [-1.43,-1.04,.72,1.08])tube([0,0,z],[0,0,z+.19],.93,dark,.93,16);
     tube([0,0,-1.65],[0,0,-1.78],.64,grey);
-    tube([0,0,-1.78],[0,0,-1.82],.48,black);
-    tube([0,0,-1.82],[0,0,-1.84],.27,steel);
+    tube([0,0,-1.77],[0,0,-1.82],.48,black);
+    tube([0,0,-1.81],[0,0,-1.84],.27,steel);
     for(const side of [-1,1]){
       tube([-5.87,side*.4,.29],[-1.14,side*.4,.29],.037,steel);
       box(-1.58,side*.45,.12,.82,.23,.71,steel,3);
-      tube([0,0,side*.27],[0,side*1.62,side*.27],.29,grey);
+      tube([0,-side*.01,side*.27],[0,side*1.62,side*.27],.29,grey);
     }
     // The landers have stepped, sloping shoulders and recessed docking wells.
     for(const side of [-1,1]){
@@ -364,14 +365,8 @@
   void main(){
     if(depthPass){color=vec4(1.);return;}
     vec3 paint=base;
-    if(uv.x>=0.) paint*=texture(panels,uv).rgb;
-    // Keep the finely divided heat-shield tiles anchored to the hull.
-    vec3 tile=fract(local*vec3(4.,4.,5.));
-    vec3 seam=min(tile,1.-tile);
-    vec3 spacing=max(fwidth(local)*vec3(4.,4.,5.),vec3(.001));
-    vec3 edge=1.-smoothstep(vec3(.0),vec3(.016)+spacing*.5,seam);
-    float detail=dot(edge*max(vec3(0.),1.-spacing*1.9),smoothstep(vec3(.001),vec3(.01),spacing));
-    paint*=1.-.085*detail;
+    if(uv.x>=0.) paint*=texture(panels,uv,.45).rgb;
+    // Panel seams use the mipmapped atlas. Procedural subpixel lines alias as the hull turns.
     float ndl=max(0.,dot(n,light));
     vec3 lookup=shadowPos-vec3(0,0,.0015+.003*(1.-ndl));
     vec2 tap=.65/vec2(textureSize(shadow,0));
