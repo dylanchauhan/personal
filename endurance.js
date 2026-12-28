@@ -431,7 +431,8 @@
   }`;
 
   window.createEndurance = (canvas,flat=false) => {
-    const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,depth:true,stencil:false});
+    // The live canvas supersamples at display scale. Reserve MSAA for the offline bake.
+    const gl=canvas.getContext('webgl2',{alpha:true,antialias:flat,depth:true,stencil:false});
     if(!gl)return null;
     const program=gl.createProgram();
     for(const [kind,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){

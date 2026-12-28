@@ -182,7 +182,7 @@ function spinPortrait(now) {
   if (!inBio() || document.hidden) return;
   // Pinch zoom changes visualViewport.scale without resizing the CSS box.
   const zoom=window.visualViewport?.scale || 1;
-  const density=Math.max(2,devicePixelRatio || 1)*zoom;
+  const density=2*Math.max(1,devicePixelRatio || 1)*zoom;
   const side=inspection?.open ? 4096 : Math.min(4096,Math.ceil(portrait.clientWidth*density/64)*64);
   if (side && side!==portrait.width) portrait.width=portrait.height=side;
   if (profileRenderer===undefined) profileRenderer=window.createEndurance?.(portrait) || null;
