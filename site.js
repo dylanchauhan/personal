@@ -252,9 +252,14 @@ update();
 const returnFlight = !bioHost && !reduced &&
   document.referrer.startsWith('https://bio.dylanchauhan.com/') &&
   performance.getEntriesByType('navigation')[0]?.type === 'navigate';
-const bootAssets=bioHost ? [] : [craft,...Object.values(plates)];
-const ready=Promise.allSettled(bootAssets.map(img=>img.decode ? img.decode() :
-  new Promise(resolve=>{if(img.complete)resolve();else img.onload=img.onerror=resolve}))).then(()=>{
+const bootAssets=bioHost ? [] : [craft,shipMask,...Object.values(plates)];
+const ready=Promise.allSettled(bootAssets.map(async image => {
+  if (image.decode) await image.decode();
+  else if (!image.complete) {
+    await new Promise(resolve => { image.onload = image.onerror = resolve; });
+  }
+  await prepareTexture(image);
+})).then(()=>{
   platesReady=true;
   draw();
 });

@@ -16,12 +16,21 @@ async function render() {
       const gl = canvas.getContext('webgl2');
       if (gl.drawingBufferWidth !== 4096 || gl.drawingBufferHeight !== 4096 ||
           gl.getError() !== gl.NO_ERROR) throw Error('Incomplete render');
-      return canvas.toDataURL('image/webp',.94);
+      const mask = document.createElement('canvas');
+      mask.width = mask.height = 1024;
+      const ctx = mask.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(canvas, 0, 0, 1024, 1024);
+      ctx.globalCompositeOperation = 'source-in';
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, 1024, 1024);
+      return {ship:canvas.toDataURL('image/webp',.94), mask:mask.toDataURL('image/webp')};
     });
-    if (!data.startsWith('data:image/webp;base64,') || data.length < 100000) {
+    if (!data.ship.startsWith('data:image/webp;base64,') || data.ship.length < 100000 || data.mask.length < 1000) {
       throw Error('Check the render before replacing the homepage asset');
     }
-    await fs.writeFile('endurance-flat.webp',Buffer.from(data.split(',')[1],'base64'));
+    await fs.writeFile('endurance-flat.webp',Buffer.from(data.ship.split(',')[1],'base64'));
+    await fs.writeFile('endurance-mask.webp',Buffer.from(data.mask.split(',')[1],'base64'));
   } finally {
     await browser.close();
   }

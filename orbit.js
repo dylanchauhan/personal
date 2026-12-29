@@ -169,6 +169,19 @@ function boostIntegral(t){const u=Math.max(0,Math.min(4,t));return .9*(u-u*u/8);
 function boostShip(){if(journey||inBio()||reduced)return;boostOffset+=boostIntegral(elapsed-boostStart);boostStart=elapsed;draw();}
 function shipContains(x,y){if(!shipPose||craft.hidden||journey||inBio())return false;return Math.hypot((x-shipPose.x)/shipPose.scaleX,y-shipPose.y)<=shipPose.half*.92;}
 
+// The foreground shader only needs the ship's silhouette. Keep the visible
+// 4096px artwork on the compositor and upload its smaller alpha mask to WebGL.
+const shipMask = new Image();
+if (!bioHost) shipMask.src = 'endurance-mask.webp?v=1';
+
+const preparedTextures = new Map();
+async function prepareTexture(image) {
+  if (typeof createImageBitmap !== 'function' || !image.naturalWidth) return;
+  if (image === craft || image === shipMask) return;
+  const bitmap = await createImageBitmap(image);
+  preparedTextures.set(image, bitmap);
+}
+
 let gpu, foreGpu;
 function initGPU(canvas, diskOnly) {
   const gl=canvas.getContext('webgl2',{alpha:diskOnly,antialias:false,depth:false,stencil:false,premultipliedAlpha:diskOnly});
@@ -195,7 +208,7 @@ function initGPU(canvas, diskOnly) {
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.uniform1i(uniform(name),index);
     if(image) {
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,preparedTextures.get(image) || image);
       if(index===1){
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
@@ -214,6 +227,11 @@ function initGPU(canvas, diskOnly) {
   texture(1,'gas',plates.lens);
   texture(2,'grain');
   if(uploadFailed) return undefined;
+  if (diskOnly) {
+    // Both contexts have their own copies. Restoration can reuse the decoded images.
+    for (const bitmap of preparedTextures.values()) bitmap.close();
+    preparedTextures.clear();
+  }
   const uniforms=['size','center','clock','width','angle','dive','fade','diskOnly'].map(uniform);
   gl.uniform1f(uniforms[7], diskOnly?1:0);
   gl.uniform1f(uniform('shipPass'), diskOnly?1:0);
@@ -247,7 +265,7 @@ function initGPU(canvas, diskOnly) {
       gl.activeTexture(gl.TEXTURE3);
       const shipKey=craft.currentSrc||craft.src;
       if(shipUploaded!==shipKey) {
-        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,craft);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,shipMask.naturalWidth ? shipMask : craft);
         shipUploaded=gl.getError()===gl.NO_ERROR ? shipKey : '';
         if(!shipUploaded) return;
       }
