@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#030303">
   <meta name="description" content="Projects by Dylan Chauhan, including Articulate, Starship and Oahu.">
   <title>Projects — Dylan Chauhan</title>
-  <link rel="icon" href="https://dylanchauhan.com/favicon-32.png" sizes="32x32">
+  <link rel="icon" href="https://dylanchauhan.com/favicon-32.png?v=20261229a" sizes="32x32">
   <link rel="preload" href="https://dylanchauhan.com/space.ttf" as="font" type="font/ttf" crossorigin>
   <style>
 @font-face {font-family:Space;src:url(https://dylanchauhan.com/space.ttf) format("truetype");font-weight:500;font-display:swap}
@@ -85,7 +85,7 @@ footer .links svg {
   </style>
   <link rel="preconnect" href="https://bio.dylanchauhan.com/">
   <link rel="prefetch" href="https://bio.dylanchauhan.com/" as="document">
-  <script defer src="https://dylanchauhan.com/tars.js?v=20261228f"></script>
+  <script defer src="https://dylanchauhan.com/tars.js?v=20261229a"></script>
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -157,7 +157,9 @@ const known = [...featured, 'animator', 'demulaswap', 'personal'];
 const listing = document.getElementById('projects');
 
 // Immediate first paint and fallback for offline or rate-limited GitHub requests.
+const queryForgeDescription = 'A small open language model that learns to answer questions about databases by self-improving. Uses Pytorch, GRPO reinforcement learning, SQL, and Docker.';
 const initial = [
+  ['queryforge', queryForgeDescription],
   ['starship', "SpaceX's Starship Flight 15 rendered in 4k with Blender Cycles and custom ray-tracing engine using Metal/C++.", 'https://dylanchauhan.github.io/starship/'],
   ['articulate', 'Speak like the people who inspire you. Powered by Python, ElevenLabs Scribe v3, and Databricks Streamlit.'],
   ['oahu', "A 57-second 3D flight through O'ahu, Waikīkī, and North Shore; built with GPT-6.3 Astra."],
@@ -178,7 +180,7 @@ function website(repo) {
 
 function row(repo) {
   const id = repo.name.toLowerCase();
-  const title = known.includes(id) ? repo.name[0].toUpperCase() + repo.name.slice(1) : repo.name;
+  const title = id === 'queryforge' ? 'Query Forge' : known.includes(id) ? repo.name[0].toUpperCase() + repo.name.slice(1) : repo.name;
   const li = document.createElement('li');
   const project = document.createElement('a');
   project.className = 'project';
@@ -199,7 +201,7 @@ function row(repo) {
   arrow.setAttribute('aria-hidden','true');
   name.append(arrow);
   const desc = document.createElement('p');
-  desc.textContent = repo.description?.trim() || (repo.language ? repo.language + ' project' : 'Public GitHub repository');
+  desc.textContent = id === 'queryforge' ? queryForgeDescription : repo.description?.trim() || (repo.language ? repo.language + ' project' : 'Public GitHub repository');
   copy.append(name, desc);
   project.append(icon, copy);
   li.append(project);
@@ -218,7 +220,14 @@ function row(repo) {
 
 function render(repos) {
   const rank = name => featured.includes(name.toLowerCase()) ? featured.indexOf(name.toLowerCase()) : featured.length;
-  repos.sort((a,b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
+  // New repositories precede the original hand-ordered collection.
+  repos.sort((a,b) => {
+    const originalA = known.includes(a.name.toLowerCase());
+    const originalB = known.includes(b.name.toLowerCase());
+    if (originalA !== originalB) return originalA ? 1 : -1;
+    if (!originalA) return (b.created_at || '').localeCompare(a.created_at || '');
+    return rank(a.name) - rank(b.name) || a.name.localeCompare(b.name);
+  });
   const rows = repos.map(row);
   if (rows.length === listing.children.length && rows.every((node,i) => node.isEqualNode(listing.children[i]))) return;
   listing.replaceChildren(...rows);
@@ -227,7 +236,7 @@ function render(repos) {
 async function sync() {
   const projects = [];
   for (let page = 1; ; page++) {
-    const response = await fetch('https://api.github.com/users/' + owner + '/repos?type=owner&per_page=100&page=' + page, {credentials:'omit'});
+    const response = await fetch('https://api.github.com/users/' + owner + '/repos?type=owner&sort=created&direction=desc&per_page=100&page=' + page, {credentials:'omit'});
     if (!response.ok) return;
     const data = await response.json();
     if (!Array.isArray(data)) return;

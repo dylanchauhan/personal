@@ -45,13 +45,27 @@
         rect('#0d1014',0,78,64,71);
         rect('#111011',0,331,64,47);
         for (let j=0;j<10;j++) {
-          rect(id===1 ? '#6bc983' : '#48a4bc',6,86+j*5.6,14+random()*37,2);
+          rect(id===1 ? '#48a4bc' : '#6bc983',6,86+j*5.6,14+random()*37,2);
         }
         if (id===1) {
-          g.save(); g.translate(32,240); g.rotate(-PI/2);
-          rect('#fff2d8',-88,-29,176,58);
-          g.fillStyle='#502508'; g.font='bold 64px Arial';
-          g.textAlign='center'; g.fillText('TARS',0,23,170); g.restore();
+          // The letters read upward. The adjacent copper dots follow the reference.
+          g.fillStyle='#8e4829';
+          g.save();
+          g.translate(17,232);
+          g.rotate(-PI/2);
+          g.font='bold 39px Arial';
+          g.textAlign='center';
+          g.fillText('TARS',0,14,130);
+          g.restore();
+          const dots=[[0],[1,2],[1],[0,1,2],[0],[0,1],[1,2]];
+          const rows=[177,189,207,218,247,266,278];
+          dots.forEach((columns,row)=>{
+            for(const col of columns){
+              g.beginPath();
+              g.arc(38+9*col,rows[row],2.9,0,tau);
+              g.fill();
+            }
+          });
         }
       }
     }

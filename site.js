@@ -28,7 +28,7 @@ function travel(destination) {
   journey = {destination, returning, start: performance.now(), duration: returning ? 2.6 : 4.8, revealing: false};
   body.classList.add(returning ? 'returning' : 'falling');
   if(returning) body.style.setProperty('--return-ui','0');
-  document.querySelector(returning ? 'article' : '.entrance').inert = true;
+  document.querySelector('.entrance').inert = true;
   resize();
   startOrbit();
 }
@@ -38,10 +38,11 @@ function enter() {
 }
 function finishJourney() {
   if (!journey || journey.revealing) return;
-  const destination = journey.destination;
-  if (destination !== '#about') {
-    journey.revealing = true;
-    navigate(destination);
+  if (journey.returning) {
+    journey = null;
+    body.classList.remove('returning');
+    body.style.removeProperty('--return-ui');
+    document.querySelector('.entrance').inert = false;
     return;
   }
   journey.revealing = true;
@@ -71,12 +72,6 @@ spaceCanvas.addEventListener('pointermove', event => {
   body.classList.toggle('hole-hover', over);
 });
 spaceCanvas.addEventListener('pointerleave', () => body.classList.remove('hole-hover'));
-const escapeLink = document.querySelector('.escape');
-if (escapeLink) escapeLink.onclick = event => {
-  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-  event.preventDefault();
-  travel('#orbit');
-};
 let width, height;
 let quality=1, frameAverage=16.7, sampleCount=0, lastQualityChange=0;
 let targetInterval=1000/60, fixedCadence=0;
@@ -187,11 +182,11 @@ function spinPortrait(now) {
   if (side && side!==portrait.width) portrait.width=portrait.height=side;
   if (profileRenderer===undefined) profileRenderer=window.createEndurance?.(portrait) || null;
   if (!profileRenderer) {
-    portrait.style.background='url(endurance-flat.webp?v=5) center/contain no-repeat';
+    portrait.style.background='url(endurance-flat.webp?v=6) center/contain no-repeat';
     return;
   }
   const t=reduced?0:now/1000;
-  profileRenderer({heading:-2.4+.23*Math.sin(.17*t),roll:t*.224-1.57,tilt:.64+.16*Math.sin(t*.24),lightAngle:-.91});
+  profileRenderer({heading:-2.96+.13*Math.sin(.17*t),roll:t*.224-2.65,tilt:.65+.10*Math.sin(t*.24),lightAngle:-2.22});
   if (!reduced) portraitFrame=requestAnimationFrame(spinPortrait);
 }
 function refreshPortrait(){
@@ -237,7 +232,11 @@ update();
 
 
 // Decode the first scene before revealing it; never leave the page hidden on an asset error.
-const bootAssets=[craft,...Object.values(plates)];
+// The return flight belongs to the destination so its final frame keeps running.
+const returnFlight = !bioHost && !reduced &&
+  document.referrer.startsWith('https://bio.dylanchauhan.com/') &&
+  performance.getEntriesByType('navigation')[0]?.type === 'navigate';
+const bootAssets=bioHost ? [] : [craft,...Object.values(plates)];
 const ready=Promise.allSettled(bootAssets.map(img=>img.decode ? img.decode() :
   new Promise(resolve=>{if(img.complete)resolve();else img.onload=img.onerror=resolve}))).then(()=>{
   platesReady=true;
@@ -245,7 +244,12 @@ const ready=Promise.allSettled(bootAssets.map(img=>img.decode ? img.decode() :
 });
 Promise.race([ready,new Promise(resolve=>setTimeout(resolve,1800))]).then(()=>{
  requestAnimationFrame(()=>{draw();requestAnimationFrame(()=>{
-  body.classList.remove('booting');body.classList.add('boot-reveal');
+  body.classList.remove('booting');
+  if (returnFlight) {
+    travel('#orbit');
+    return;
+  }
+  body.classList.add('boot-reveal');
   setTimeout(()=>body.classList.remove('boot-reveal'),520);
  });});
 });

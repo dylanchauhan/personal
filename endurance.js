@@ -18,7 +18,7 @@
     let seed=437;
     const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
     function panel(x,y,w,h,c){
-      rect(x,y,w,h,'#414850');rect(x+1,y+1,w-2,h-2,c);
+      rect(x,y,w,h,'#8a8e90');rect(x+1,y+1,w-2,h-2,c);
       rect(x+1,y+1,w-2,2,'#fff9');rect(x+1,y+1,2,h-2,'#fff8');
       rect(x+1,y+h-3,w-2,2,'#11213760');
     }
@@ -26,7 +26,7 @@
       ctx.setTransform(scale,0,0,scale,512*scale*(t%2),256*scale*(t>>1));
       rect(0,0,512,256,'#71767c');
       for(let x=0;x<8;x++)for(let y=0;y<4;y++){
-        const c=207+41*rand();
+        const c=226+22*rand();
         panel(x*64,y*64,65,65,'rgb('+c+','+c+','+(c-3)+')');
         for(let b=0;b<4;b++)rect(x*64+4+(b%2)*56,y*64+4+(b>>1)*56,2,2,'#71757b');
       }
@@ -35,11 +35,15 @@
           const y=19+j*116;
           panel(114,y,382,100,'#272c32');
           for(let i=0;i<9;i++){
-            rect(119+41*i,y+4,40,92,t===1?'#637280':'#a6b2ba');
+            rect(119+41*i,y+4,40,92,t===1?'#8d9eaa':'#bac6cf');
             for(let k=0;k<12;k++)rect(119+41*i,y+5+7.5*k,40,1,'#e9fbff88');
             rect(119+41*i,y+6,1,90,'#fcfeff');
           }
-          if(t===1)rect(116,y+44,377,49,'#394956d9');
+          if(t===1){
+            rect(116,y+44,377,49,'#526573bd');
+            rect(116,y+47,377,2,'#d9e4e6');
+          }
+          for(const x of [119,489])rect(x,y+5,3,89,'#b5bbc1');
         }
       }
       if(t===2){
@@ -68,6 +72,25 @@
           rect(19+29*j,25+35*k,23,27,'#242934');rect(20+29*j,26+35*k,20,6,'#526171');
         }
         rect(19,192,69,16,'#1e2731');rect(20,209,68,5,'#ba6828');
+      }
+      // Foil creases and faint grime collect at panel boundaries.
+      if(t===2 || t===7){
+        for(let k=0;k<135;k++){
+          const x=rand()*512,y=rand()*256;
+          ctx.beginPath();
+          ctx.moveTo(x,y);
+          ctx.lineTo(x+rand()*14,y+rand()*9);
+          ctx.lineTo(x+rand()*20,y-3);
+          ctx.fillStyle=k%2?'#3337310c':'#ffffff34';
+          ctx.fill();
+        }
+        for(let x=64;x<512;x+=64){
+          const stain=ctx.createLinearGradient(x-9,0,x+5,0);
+          stain.addColorStop(0,'#30363b00');
+          stain.addColorStop(.65,'#30363b16');
+          stain.addColorStop(1,'#30363b00');
+          rect(x-9,0,14,256,stain);
+        }
       }
       // Fine pressure seams, foil patches and orange access markings.
       for(let k=0;k<9;k++){
@@ -189,6 +212,21 @@
           box(6.92,side*.64,h+.04,.107,.115,.017,black);
         }
       }
+      // Layered docking collars, service conduits and radiator hinges.
+      for(const sign of [-1,1]){
+        const z=sign*.43;
+        tube([6.14,w+.012,z],[6.83,w+.012,z],.042,steel,.042,8);
+        tube([6.14,w+.012,z],[5.94,w-.15,z],.042,steel,.042,8);
+        for(const y of [sign*1.31,sign*1.61]){
+          tube([6.94,y-.026,0],[6.94,y+.026,0],.368,grey,.368,12);
+        }
+        if(kind!==1){
+          for(const x of [7.13,8.33,tip-.21]){
+            box(x,sign*(w-.13),h+.06,.095,.115,.055,dark);
+            box(x,sign*(w-.13),h+.093,.063,.085,.019,pale);
+          }
+        }
+      }
       const capZ=kind===1?-.29:0;
       plate(tip+(kind===2?.126:.012),0,capZ,h-.19,w-.17,kind===2?steel:grey,kind===2?5:7);
       for(const side of [-1,1]){
@@ -281,7 +319,7 @@
     // Ranger. Local +Y is the flight deck and +Z is the forward axis.
     const rangerStart=data.length;
     // Compensate for the fixed view's blue shadow on the ceramic upper hull.
-    const shell=flat?[1.278,1.1303,.918]:[.90,.89,.85];
+    const shell=flat?[1.34,1.23,1.08]:[.64,.665,.67];
     const carbon=[.095,.105,.128];
     const deck=(z,w,y,b)=>[
       [-w*.76,y,z],[w*.76,y,z],[w,y-.17,z],[w-.04,b+.13,z],
@@ -290,7 +328,7 @@
     const cabin=[0,0,2.5];
     const fuselage=[deck(.94,1.23,.53,-.56),deck(1.4,1.62,.76,-.58),
       deck(2.14,1.56,.84,-.55),deck(3.12,1.32,.69,-.49),
-      deck(5.17,.68,.085,-.34),deck(5.31,.56,.018,-.27)];
+      deck(5.17,.68,.085,-.34),deck(5.38,.49,.022,-.23)];
     // Carry the heat shield up the flanks, with a narrow flush ceramic chine.
     face(fuselage[0],cabin,carbon);
     face(fuselage.at(-1),cabin,carbon);
@@ -323,7 +361,13 @@
       box(sign*1.32,-.24,1.09,.98,.28,.32,black);
       for(let k=0;k<7;k++)box(sign*(.92+k*.126),-.24,.92,.041,.23,.044,grey);
       for(let k=0;k<4;k++)box(sign*(.38+.21*k),-.581,1.77,.15,.047,.58,steel);
-      tube([sign*.49,-.145,5.30],[sign*.49,-.145,5.34],.032,[1.3,1.46,1.6]);
+      // Recessed lights and the chamfered nose bumper.
+      tube([sign*.32,-.115,5.375],[sign*.32,-.115,5.402],.066,steel,.053,10);
+      tube([sign*.32,-.115,5.403],[sign*.32,-.115,5.41],.029,[1.3,1.46,1.6]);
+      for(const z of [1.62,1.83,2.04]){
+        const x=sign*(1.62-(z-1.4)*.06/.74);
+        box(x,.28,z,.045,.21,.122,black);
+      }
     }
     // Project each bevelled cockpit pane onto the actual slope of its hull panel.
     const roof=z=>z<2.14?.76+(z-1.4)*.08/.74:
@@ -343,9 +387,16 @@
         [.213,3.38,.138,.186,.29],[.62,3.32,.068,.108,.39]
       ]){
         const skew=-sign*rake;
-        inset(sign*x,z,w+.016,h+.016,skew,steel,.009);
-        inset(sign*x,z,w,h,skew,[.043,.082,.105],.018);
-        inset(sign*x-skew*h*.66,z-h*.66,w*.79,.009,skew,[.23,.31,.35],.023);
+        // A sloped metallic reveal surrounds each recessed, smoked pane.
+        const frame=(extra,lift)=>bevel(w+extra,h+extra,.035).map(([u,v])=>
+          [sign*x+u+skew*v,roof(z+v)+lift,z+v]);
+        const outer=frame(.024,.008),inner=frame(.001,.026);
+        for(let k=0;k<8;k++){
+          const next=(k+1)%8;
+          face([outer[k],outer[next],inner[next],inner[k]],cabin,k<4?steel:grey);
+        }
+        inset(sign*x,z,w+.005,h+.005,skew,[.052,.092,.115],.019);
+        inset(sign*x+skew*h*.66,z+h*.66,w*.79,.009,skew,[.23,.31,.35],.023);
       }
       inset(sign*.87,1.69,.181,.093,.06*sign,carbon,.012);
       for(let k=0;k<4;k++)inset(sign*(.745+.082*k),1.69,.009,.082,0,grey,.019);
@@ -355,6 +406,11 @@
       }
       inset(sign*.31,4.12,.055,.096,0,grey,.009);
       inset(sign*.31,4.12,.042,.08,0,shell,.014);
+      for(const z of [3.78,4.45,4.91]){
+        const x=sign*(.82-(z-3.12)*.235);
+        inset(x,z,.041,.065,-sign*.23,steel,.012);
+        inset(x,z,.028,.051,-sign*.23,grey,.016);
+      }
       for(const z of [3.16,3.69,4.43,5.02]){
         const w=(1.32-(z-3.12)*.64/2.05)*.76;
         tube([sign*.004,roof(z)+.004,z],[sign*w,roof(z)+.004,z],.009,steel,.009,5);
@@ -430,9 +486,9 @@
     if(depthPass){color=vec4(1.);return;}
     vec3 paint=base;
     if(uv.x>=0.) paint*=texture(panels,uv,.45).rgb;
-    if(local.z>.93 && local.z<5.32 && abs(local.x)<2.1 && uv.x<0. && base.r>.6){
+    if(local.z>.93 && local.z<5.4 && abs(local.x)<2.1 && uv.x<0. && base.r>.55){
       vec2 panelUV=local.xz*vec2(.037,.056);
-      paint*=mix(vec3(1.),texture(panels,vec2(.24,.27)+panelUV*vec2(1.,.65),.5).rgb,.24);
+      paint*=mix(vec3(1.),texture(panels,vec2(.24,.27)+panelUV*vec2(1.,.65),.5).rgb,.34);
     }
     // Panel seams use the mipmapped atlas. Procedural subpixel lines alias as the hull turns.
     float ndl=max(0.,dot(n,light));
@@ -443,13 +499,18 @@
     float glint=max(0.,dot(n,normalize(light+vec3(0,0,1))));
     float rim=pow(1.-clamp(n.z,0.,1.),3.);
     float sky=max(0.,dot(n,vec3(.11,.83,.54)));
-    vec3 cold=vec3(.18,.211,.26)+vec3(.19,.20,.22)*sky;
-    vec3 key=vec3(1.04,.99,.925)*pow(ndl,.78)*visibility;
+    vec3 cold=vec3(.135,.158,.18)+vec3(.21,.235,.25)*sky;
+    vec3 key=vec3(1.16,1.13,1.045)*pow(ndl,.78)*visibility;
     vec3 lit=paint*(cold+key+.14*rim);
     lit+=vec3(.12,.15,.20)*pow(max(0.,dot(n,normalize(vec3(-light.xy,.55)))),10.);
     lit+=.28*pow(glint,38.)*vec3(1.,.94,.81)*visibility;
+    // Grazing reflection from the cockpit glass and reflected light from the ring.
+    if(base.b<.13 && base.g>base.r*1.45){
+      float fresnel=pow(1.-max(0.,n.z),3.);
+      lit+=vec3(.18,.28,.32)*(.14+fresnel)*sky;
+    }
     float engine=1.-smoothstep(2.2,3.7,length(local.xy));
-    lit+=engine*paint*vec3(.12,.15,.19);
+    lit+=engine*paint*vec3(.105,.122,.128);
     if(base.b>1.12)lit+=vec3(.48,.63,.86);
     vec3 excess=max(lit-.79,vec3(0.));
     color=vec4(lit-excess+.21*(1.-exp(-excess*4.76)),1.);
