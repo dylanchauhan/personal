@@ -182,7 +182,7 @@
 
   let pending, start;
   function render(now) {
-    if (document.hidden || !inBio() || !canvas.isConnected) return;
+    if (document.hidden || !canvas.isConnected) return;
     // Keep small panel text sharp on Retina screens and during pinch zoom.
     const dpr=min(12,max(7.5,1.5*(devicePixelRatio||1)*(window.visualViewport?.scale||1)));
     const w=Math.round(canvas.clientWidth*dpr), h=Math.round(canvas.clientHeight*dpr);
@@ -195,7 +195,6 @@
   }
   function restart() {
     cancelAnimationFrame(pending);
-    if(!inBio()) {start=null;return;}
     pending=requestAnimationFrame(render);
   }
   window.addEventListener('hashchange',restart);

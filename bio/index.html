@@ -9,13 +9,13 @@
   <link rel="icon" href="favicon-32.png?v=20261224ak" type="image/png" sizes="32x32">
   <link rel="icon" href="favicon.png?v=20261224ak" type="image/png" sizes="192x192">
   <link rel="preload" href="space.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261228e">
+  <link rel="stylesheet" href="style.css?v=20261228f">
   <link rel="author" href="CREDITS.md" title="Visual credits">
   <script src="endurance.js?v=20261228c" defer></script>
   <script src="orbit.js?v=20261228c" defer></script>
   <script src="site.js?v=20261228c" defer></script>
-  <script src="tars.js?v=20261227l" defer></script>
-  <style>.sections a {touch-action:manipulation}body.outside #profile-credit,body:not(.outside) #local-clock,body:not(.outside) #home-credit {display:none}</style>
+  <script src="tars.js?v=20261228f" defer></script>
+  <style>body.outside #profile-credit,body:not(.outside) #local-clock,body:not(.outside) #home-credit {display:none}</style>
   <link rel="preconnect" href="https://writings.dylanchauhan.com/">
   <link rel="preconnect" href="https://projects.dylanchauhan.com/">
   <link rel="preconnect" href="https://experiences.dylanchauhan.com/">
@@ -24,7 +24,7 @@
 </head>
 <body class="orbit booting" data-page="bio">
   <header class="sections">
-    <strong>Dylan Chauhan</strong>
+    <a class="name" href="https://bio.dylanchauhan.com/" aria-current="page">Dylan Chauhan</a>
     <nav aria-label="Portfolio">
       <a href="https://writings.dylanchauhan.com/">Writings</a>
       <a href="https://projects.dylanchauhan.com/">Projects</a>
@@ -35,7 +35,7 @@
   <script>
     // Warm only the small HTML documents, without starting GitHub or graphics work.
     if (!navigator.connection?.saveData && !/2g/.test(navigator.connection?.effectiveType || '')) {
-      const urls = Array.from(document.querySelectorAll('.sections a'), link => link.href);
+      const urls = Array.from(document.querySelectorAll('.sections nav a'), link => link.href);
       if ('prerendering' in document && HTMLScriptElement.supports?.('speculationrules')) {
         const rules = document.createElement('script');
         rules.type = 'speculationrules';
