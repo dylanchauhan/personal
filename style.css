@@ -1061,7 +1061,7 @@ html button::selection,html button *::selection,html #fall::selection,html .esca
   align-items:center;
   justify-content:space-between;
   padding:8px 3vw;
-  color:#e4caa7;
+  color:#aa9e8e;
   font-family:Space,monospace;
   font-size:clamp(16px,1.4vw,21px);
 }
@@ -1075,7 +1075,7 @@ html button::selection,html button *::selection,html #fall::selection,html .esca
   .sections #tars-model {width:38px;height:44px}
 }
 .sections a:is(:hover,:focus-visible) {color:#fff8eb;text-decoration:underline;text-underline-offset:5px}
-.sections a[aria-current="page"] {color:#98afff}
+.sections a[aria-current="page"] {color:#ffdcaa}
 @media (min-width:801px) and (aspect-ratio > 6/5) and (min-height:541px) {
   .orbit:not(.outside) main {display:flex;align-items:center;min-height:calc(100svh - 72px);padding:24px 0 48px}
   /* Let the heading set the column width as the font scales. */
