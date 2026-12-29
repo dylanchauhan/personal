@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#030303">
   <meta name="description" content="Projects by Dylan Chauhan, including Articulate, Starship and Oahu.">
   <title>Projects — Dylan Chauhan</title>
-  <link rel="icon" href="https://dylanchauhan.com/favicon-32.png?v=20261229a" sizes="32x32">
+  <link rel="icon" href="https://dylanchauhan.com/favicon-32.png?v=20261229b" sizes="32x32">
   <link rel="preload" href="https://dylanchauhan.com/space.ttf" as="font" type="font/ttf" crossorigin>
   <style>
 @font-face {font-family:Space;src:url(https://dylanchauhan.com/space.ttf) format("truetype");font-weight:500;font-display:swap}
@@ -90,6 +90,12 @@ footer .links svg {
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="queryforge" viewBox="0 0 80 80">
+      <ellipse cx="36" cy="18" rx="19" ry="6"/>
+      <path d="M17 18v19c0 8 38 8 38 0V18M17 27.5c0 8 38 8 38 0"/>
+      <path d="M8 42h9m38 0h17c-3 7-10 12-22 12h-3c0 6 4 9 10 10v4H19v-4c6-1 10-4 10-10H17l-9-8v-4"/>
+      <path d="M62 34l5-5m-7-1 1-5m6 14 6-1"/>
+    </symbol>
     <symbol id="starship" viewBox="0 0 80 80">
       <g transform="rotate(28 40 40)">
         <path d="M32 53V25Q32 13 40 4Q48 13 48 25V53Z M33 19L28 28V33L32 30 M47 19L52 28V33L48 30 M32 38L24 51V56L32 53 M48 38L56 51V56L48 53 M32 43H48M35 53V56H45V53 M37 60L40 76L43 60 M32 59L33 66 M48 59L47 66"/>
@@ -191,7 +197,7 @@ function row(repo) {
   icon.setAttribute('viewBox', '0 0 80 80');
   icon.setAttribute('aria-hidden','true');
   const use = document.createElementNS(ns, 'use');
-  use.setAttribute('href', '#' + (known.includes(id) ? id : 'repo'));
+  use.setAttribute('href', '#' + (document.getElementById(id) instanceof SVGSymbolElement ? id : 'repo'));
   icon.append(use);
   const copy = document.createElement('div');
   const name = document.createElement('h2');
