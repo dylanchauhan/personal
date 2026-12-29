@@ -1061,7 +1061,7 @@ html button::selection,html button *::selection,html #fall::selection,html .esca
   align-items:center;
   justify-content:space-between;
   padding:8px 3vw;
-  color:#aa9e8e;
+  color:#ffdcaacc;
   font-family:Space,monospace;
   font-size:clamp(16px,1.4vw,21px);
 }
