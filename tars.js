@@ -13,7 +13,7 @@
 
   function material(id) {
     const plate = document.createElement('canvas');
-    const resolution=3;
+    const resolution=6;
     plate.width = 64*resolution;
     const h=id==='cap'?64:432;
     plate.height=h*resolution;
@@ -194,11 +194,36 @@
     }
   }
 
+  const opener = canvas.closest('.tars-view');
+  const viewer = document.createElement('dialog');
+  viewer.className = 'viewer';
+  viewer.setAttribute('aria-label', 'TARS close-up');
+  viewer.innerHTML = `<button class="close-view" type="button" aria-label="Close TARS close-up">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16"/></svg>
+  </button>`;
+  if (opener) {
+    document.body.append(viewer);
+    opener.addEventListener('click', () => {
+      viewer.append(canvas);
+      viewer.showModal();
+      restart();
+    });
+    viewer.addEventListener('click', () => viewer.close());
+    viewer.addEventListener('close', () => {
+      opener.append(canvas);
+      opener.focus({preventScroll:true});
+      restart();
+    });
+  }
+
   let pending, start;
   function render(now) {
     if (document.hidden || !canvas.isConnected) return;
     // Keep small panel text sharp on Retina screens and during pinch zoom.
-    const dpr=min(12,max(7.5,1.5*(devicePixelRatio||1)*(window.visualViewport?.scale||1)));
+    const density = (devicePixelRatio || 1) * (window.visualViewport?.scale || 1);
+    const dpr = viewer.open
+      ? min(4096 / max(1,canvas.clientWidth), max(2,density))
+      : min(12,max(7.5,1.5*density));
     const w=Math.round(canvas.clientWidth*dpr), h=Math.round(canvas.clientHeight*dpr);
     if (w && h) {
       if (canvas.width!==w || canvas.height!==h) {canvas.width=w; canvas.height=h;}

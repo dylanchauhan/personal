@@ -1117,9 +1117,3 @@ html button::selection,html button *::selection,html #fall::selection,html .esca
 }
 
 .ship-view {display:grid;place-items:center;cursor:zoom-in;border:0;background:none;padding:0}
-#inspection {position:fixed;inset:0;margin:auto;border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000;color:#ffdcaa;cursor:zoom-out}
-#inspection::backdrop {background:black}
-#inspection[open] {display:grid;place-items:center}
-#inspection #portrait {width:min(100vw,100dvh);height:min(100vw,100dvh)}
-.close-view {position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));width:44px;height:44px;color:inherit;background:#0009;border:1px solid #ffdcaa66;border-radius:50%;font:26px/1 system-ui;cursor:pointer}
-body:has(#inspection[open]) {overflow:hidden}
