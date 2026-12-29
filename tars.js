@@ -242,3 +242,37 @@
   window.addEventListener('resize',restart);
   restart();
 })();
+
+
+// Warm only public, same-site documents. Native links preserve Back and new tabs.
+(() => {
+  const links = document.querySelectorAll('.sections a:not([aria-current]), .escape, footer > a');
+  function clearPending() {
+    for (const link of links) link.classList.remove('opening');
+  }
+  window.addEventListener('pageshow', clearPending);
+  for (const link of links) {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      clearPending();
+      link.classList.add('opening');
+      setTimeout(clearPending, 2500);
+    });
+  }
+  const connection = navigator.connection;
+  if (connection?.saveData || /2g/.test(connection?.effectiveType || '')) return;
+  const urls = Array.from(links, link => link.href);
+  if ('prerendering' in document && HTMLScriptElement.supports?.('speculationrules')) {
+    const rules = document.createElement('script');
+    rules.type = 'speculationrules';
+    rules.textContent = JSON.stringify({prefetch:[{source:'list', urls}]});
+    document.head.append(rules);
+  } else if (document.createElement('link').relList.supports('prefetch')) {
+    for (const href of urls) {
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = href;
+      document.head.append(link);
+    }
+  }
+})();

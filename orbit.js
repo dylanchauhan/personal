@@ -134,7 +134,7 @@ foreCanvas.id='fore';
 foreCanvas.setAttribute('aria-hidden','true');
 craft.after(foreCanvas);
 const grainSeed=new Uint8Array(512*512*2);
-for(let i=0;i<grainSeed.length;i++) grainSeed[i]=Math.random()*256;
+if (!bioHost) for(let i=0;i<grainSeed.length;i++) grainSeed[i]=Math.random()*256;
 let holeTarget=null;
 const plates={};
 for (const name of ['deepfield','lens']) {
@@ -178,11 +178,8 @@ function initGPU(canvas, diskOnly) {
     const shader=gl.createShader(type);
     gl.shaderSource(shader,source);
     gl.compileShader(shader);
-    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(shader));
-      return null;
-    }
     gl.attachShader(program,shader);
+    gl.deleteShader(shader);
   }
   gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS)) {

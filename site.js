@@ -34,6 +34,15 @@ function travel(destination) {
 }
 function enter() {
   if (inBio() || journey) return;
+  // Use the flight time to fetch the profile's unique assets before the handoff.
+  if (!reduced && !navigator.connection?.saveData && location.hostname === 'dylanchauhan.com') {
+    for (const asset of ['endurance.js?v=20261229h', 'endurance-preview.webp']) {
+      const hint = document.createElement('link');
+      hint.rel = 'prefetch';
+      hint.href = 'https://bio.dylanchauhan.com/' + asset;
+      document.head.append(hint);
+    }
+  }
   travel('#about');
 }
 function finishJourney() {
@@ -172,9 +181,14 @@ if (inspection && opener) {
     opener.focus({preventScroll:true});
   };
 }
-let portraitFrame, profileRenderer;
+let portraitFrame, profileRenderer, portraitStart;
+let preparingPortrait = Boolean(window.enduranceReady);
+window.enduranceReady?.then(() => {
+  preparingPortrait = false;
+  refreshPortrait();
+});
 function spinPortrait(now) {
-  if (!inBio() || document.hidden) return;
+  if (!inBio() || document.hidden || preparingPortrait) return;
   // Pinch zoom changes visualViewport.scale without resizing the CSS box.
   const zoom=window.visualViewport?.scale || 1;
   const density=2*Math.max(1,devicePixelRatio || 1)*zoom;
@@ -185,7 +199,9 @@ function spinPortrait(now) {
     portrait.style.background='url(endurance-flat.webp?v=6) center/contain no-repeat';
     return;
   }
-  const t=reduced?0:now/1000;
+  portrait.style.backgroundImage = 'none';
+  portraitStart ??= now;
+  const t = reduced ? 0 : (now - portraitStart) / 1000;
   profileRenderer({heading:-2.96+.13*Math.sin(.17*t),roll:t*.224-2.65,tilt:.65+.10*Math.sin(t*.24),lightAngle:-2.22});
   if (!reduced) portraitFrame=requestAnimationFrame(spinPortrait);
 }

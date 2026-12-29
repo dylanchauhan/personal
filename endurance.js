@@ -10,9 +10,12 @@
   let mesh, atlas;
 
   function buildAtlas(canvasForExport){
-    const canvas = document.createElement('canvas');
-    const scale=canvasForExport || innerWidth>=900 ? 4 : 2;
-    canvas.width=canvas.height=1024*scale;
+    const scale = canvasForExport ? 4 : 2;
+    const size = 1024 * scale;
+    const canvas = typeof document === 'undefined'
+      ? new OffscreenCanvas(size, size)
+      : document.createElement('canvas');
+    canvas.width = canvas.height = size;
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
     const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
     let seed=437;
@@ -516,6 +519,33 @@
     color=vec4(lit-excess+.21*(1.-exp(-excess*4.76)),1.);
   }`;
 
+  // Build the mesh and seeded texture away from navigation and input handling.
+  if (typeof document === 'undefined') {
+    self.onmessage = ({data:large}) => {
+      const geometry = buildMesh();
+      const texture = buildAtlas(large).transferToImageBitmap();
+      self.postMessage({geometry, texture}, [geometry.buffer, texture]);
+    };
+    return;
+  }
+
+  if (document.querySelector('#portrait') && window.Worker && window.OffscreenCanvas) {
+    window.enduranceReady = new Promise(resolve => {
+      const worker = new Worker(document.currentScript.src);
+      function finish() {
+        worker.terminate();
+        resolve();
+      }
+      worker.onmessage = ({data}) => {
+        mesh = data.geometry;
+        atlas = data.texture;
+        finish();
+      };
+      worker.onerror = worker.onmessageerror = finish;
+      worker.postMessage(innerWidth >= 900);
+    }).catch(() => {}); // The synchronous path also supports restricted browsers.
+  }
+
   window.createEndurance = (canvas,flat=false) => {
     // The live canvas supersamples at display scale. Reserve MSAA for the offline bake.
     const gl=canvas.getContext('webgl2',{alpha:true,antialias:flat,depth:true,stencil:false});
@@ -533,7 +563,7 @@
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null;
     gl.useProgram(program);
     mesh??=buildMesh(flat);
-    atlas??=buildAtlas(flat);
+    atlas??=buildAtlas(flat || innerWidth >= 900);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);
     for(let i=0;i<4;i++){

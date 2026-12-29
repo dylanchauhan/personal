@@ -7,3 +7,14 @@ body:has(.viewer[open]) {overflow:hidden}
 .close-view svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
 .tars-view {display:grid;place-items:center;cursor:zoom-in;background:none;border:0;padding:0;color:#ffdcaa}
 .tars-view:focus-visible,.close-view:focus-visible {outline:2px solid #ffdcaa;outline-offset:3px}
+
+/* Give immediate feedback while the destination document is in flight. */
+:is(.sections a, .escape, footer > a):is(:active, .opening) {
+  color:#fff5df;
+  text-shadow:0 0 12px #ffdcaa88;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .sections a, footer > a {transition:color .12s, text-shadow .12s}
+  main > h1, main > article .about {animation:page-arrival .16s ease-out}
+  @keyframes page-arrival {from {opacity:.72}}
+}

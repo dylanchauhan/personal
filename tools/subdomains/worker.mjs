@@ -31,7 +31,7 @@ export default {
     // ranges and future folders keep their existing origin behavior.
     const portfolio = ['bio','projects','writings','experiences'].includes(section)
       && url.pathname === '/' && !url.search && !request.headers.has('Range');
-    const cacheable = portfolio && !shared && section !== 'bio' && request.method === 'GET';
+    const cacheable = portfolio && request.method === 'GET';
     if (cacheable) {
       const hit = await caches.default.match(request);
       if (hit) {
