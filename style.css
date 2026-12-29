@@ -63,6 +63,16 @@ h1:focus {outline:none}
 .links a {display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:33px;color:#ffdcaa}
 .links a svg {width:33px;height:33px}
 .links a:hover {color:white}
+#email-options:not([hidden]) {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:0 1em;
+  margin-top:8px;
+  font-size:15px;
+}
+#email-options span {user-select:text;-webkit-user-select:text}
+#email-options a {color:#ffdcaa;line-height:44px;text-underline-offset:4px}
 .craft-stage .escape {
   display:inline-flex;justify-content:center;align-items:center;flex:none;
   height:44px;align-self:center;padding:0 clamp(8px,3.5cqi,19px);
@@ -1061,7 +1071,7 @@ html button::selection,html button *::selection,html #fall::selection,html .esca
   align-items:center;
   justify-content:space-between;
   padding:8px 3vw;
-  color:#ffdcaacc;
+  color:rgb(255 220 170 / 70%);
   font-family:Space,monospace;
   font-size:clamp(16px,1.4vw,21px);
 }

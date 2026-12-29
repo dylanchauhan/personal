@@ -71,6 +71,20 @@ spaceCanvas.addEventListener('pointermove', event => {
   body.classList.toggle('hole-hover', over);
 });
 spaceCanvas.addEventListener('pointerleave', () => body.classList.remove('hole-hover'));
+// Keep the native mailto action and offer webmail if the browser stays here.
+const emailLink = document.querySelector('#email');
+if (emailLink) {
+  const options = document.querySelector('#email-options');
+  const recipient = emailLink.href.slice('mailto:'.length);
+  options.querySelector('span').textContent = recipient;
+  options.querySelector('a').href =
+    'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(recipient);
+  emailLink.addEventListener('click', () => {
+    options.hidden = false;
+    emailLink.setAttribute('aria-expanded', 'true');
+    options.scrollIntoView({block:'nearest'});
+  });
+}
 const escapeLink = document.querySelector('.escape');
 if (escapeLink) escapeLink.onclick = event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey) return;
