@@ -227,42 +227,7 @@ function projectTitle(repo) {
   return parts.map(word => word[0].toUpperCase() + word.slice(1)).join(' ') || repo.name;
 }
 
-// Each repository gets a repeatable geometric mark without an image request.
-function drawMark(icon, key) {
-  let seed = 2166136261;
-  for (const c of key) seed = Math.imul(seed ^ c.charCodeAt(0), 16777619);
-  function pick(n) {
-    seed ^= seed << 13;
-    seed ^= seed >>> 17;
-    seed ^= seed << 5;
-    return (seed >>> 0) % n;
-  }
-  const count = 4 + pick(5);
-  const inner = 8 + pick(6);
-  const tip = 30 + pick(6);
-  const width = Math.round((42 + pick(30)) / count);
-  const bend = pick(9) - 4;
-  const shape = [
-    `M0 -${inner} Q${-width*2} -23 ${bend} -${tip} Q${width*2} -23 0 -${inner}Z`,
-    `M0 -${inner} L${-width} -22 ${bend} -${tip} ${width} -22Z`,
-    `M0 -${inner} L${-width} -${tip-6} ${bend} -${tip} ${width} -${tip-6}Z`,
-    `M0 -${inner} L${-width} -21 L${bend} -${tip} M0 -${inner} Q${width*2} -23 ${bend} -${tip}`
-  ][pick(4)];
-  const phase = pick(2) * 180 / count;
-  for (let i = 0; i < count; i++) {
-    const path = document.createElementNS(ns, 'path');
-    path.setAttribute('transform', `translate(40 40) rotate(${phase + 360*i/count})`);
-    path.setAttribute('d', shape);
-    icon.append(path);
-  }
-  const core = document.createElementNS(ns, 'circle');
-  core.setAttribute('cx', 40);
-  core.setAttribute('cy', 40);
-  core.setAttribute('r', inner - 3);
-  icon.append(core);
-}
-
-function row(repo, usedMarks = new Set()) {
+function row(repo) {
   const id = repo.name.toLowerCase();
   const title = projectTitle(repo);
   const li = document.createElement('li');
@@ -278,14 +243,15 @@ function row(repo, usedMarks = new Set()) {
     use.setAttribute('href', '#' + id);
     icon.append(use);
   } else {
-    const key = String(repo.id ?? repo.name);
-    let attempt = 0;
-    do {
-      icon.replaceChildren();
-      drawMark(icon, attempt ? key + ':' + attempt : key);
-      attempt++;
-    } while (usedMarks.has(icon.innerHTML));
-    usedMarks.add(icon.innerHTML);
+    const initials = document.createElementNS(ns, 'text');
+    initials.setAttribute('x', 40);
+    initials.setAttribute('y', 53);
+    initials.setAttribute('text-anchor', 'middle');
+    initials.setAttribute('font-size', 38);
+    initials.textContent = title.split(' ').map(word => word[0]).slice(0,2).join('');
+    icon.append(initials);
+    import('./logos.mjs?v=1').then(({illustrate}) => illustrate(icon, repo, title))
+      .catch(() => {}); // Initials remain available offline.
   }
   const copy = document.createElement('div');
   const name = document.createElement('h2');
@@ -329,8 +295,7 @@ function render(repos) {
     const [queryForge] = repos.splice(queryIndex, 1);
     repos.splice(lunarIndex, 0, queryForge);
   }
-  const usedMarks = new Set();
-  const rows = repos.map(repo => row(repo, usedMarks));
+  const rows = repos.map(row);
   if (rows.length === listing.children.length && rows.every((node,i) => node.isEqualNode(listing.children[i]))) return;
   listing.replaceChildren(...rows);
 }
