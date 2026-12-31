@@ -98,18 +98,17 @@ footer .links svg {
       <path d="M62 34l5-5m-7-1 1-5m6 14 6-1"/>
     </symbol>
     <symbol id="lunarlink" viewBox="0 0 80 80">
-      <circle cx="23" cy="52" r="18"/>
-      <circle cx="17" cy="47" r="4"/>
-      <circle cx="29" cy="58" r="3"/>
-      <path d="M11 55q1 6 7 8m10-22 2 1"/>
-      <path stroke-dasharray="3 4" d="M25 32Q29 28 33 27M49 22Q57 27 60 37"/>
+      <circle cx="19" cy="53" r="14"/>
+      <path d="M19 39C8 43 8 63 19 67A14 14 0 0 1 19 39Z" fill="var(--gold)" fill-opacity=".32" stroke="none"/>
+      <path stroke-width="1" d="M18 39C6 44 6 62 18 67M14 40C4 47 4 59 14 66M21 39Q13 43 13 53T21 67"/>
+      <path stroke-dasharray="3 4" d="M22 35Q26 30 33 27M49 22Q55 26 57 32"/>
       <g transform="translate(38 17) rotate(-24)">
         <rect x="-5" y="-6" width="10" height="12" rx="1"/>
         <path d="M-5 0h-4m18 0H5M-21-4h12v8h-12zM9-4h12v8H9zM-15-4v8m30-8v8"/>
         <path d="M-5 9q5 6 10 0M0 12v3"/>
       </g>
-      <circle cx="61" cy="54" r="15"/>
-      <g stroke-width="1.25">
+      <g transform="translate(58 54) scale(1.2) translate(-61 -54)" stroke-width="1.25">
+        <circle cx="61" cy="54" r="15"/>
         <path d="M47.25 48C49 51 51 51 53 53L54 52C51 48 52 48 55 48L57 45L60 44L57 42L56 39.86"/>
         <path d="M53 53Q56 51 59 54L63 56Q64 57 61 60L58 64L57.5 67Q55 65 55 60Q50 58 53 53Z"/>
         <path d="M68.5 41L66 44L64 45L63 48L67 47L70 49L66 50Q62 55 67 56C70 56 67 62 70 62L72 58L72 56L74 53L76 53"/>
@@ -141,9 +140,6 @@ footer .links svg {
         <path stroke-width="2" d="M-22.45 -5 A37 6.29 0 1 0 22.45 -5"/>
         <path d="M-32 0 A32 2.3 0 0 0 32 0"/>
       </g>
-    </symbol>
-    <symbol id="repo" viewBox="0 0 80 80">
-      <path d="M26 25L11 40L26 55M54 25L69 40L54 55M47 15L33 65"/>
     </symbol>
   </svg>
   <header class="sections">
@@ -206,21 +202,91 @@ function website(repo) {
   return null;
 }
 
-function row(repo) {
+const ns = 'http://www.w3.org/2000/svg';
+const titles = new Map([['lunarlink','Lunar Link'], ['queryforge','Query Forge'], ['demulaswap','DemulaSwap']]);
+
+function projectTitle(repo) {
+  const custom = titles.get(repo.name.toLowerCase());
+  if (custom) return custom;
+  if (known.includes(repo.name.toLowerCase())) return repo.name[0].toUpperCase() + repo.name.slice(1);
+  const split = text => text.replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .replace(/([a-z\d])([A-Z])/g, '$1 $2').match(/[a-z\d]+/gi) || [];
+  // Recover joined words when the description spells out the project name.
+  const words = new Set(('lunar link query forge space flight data base cloud lab labs code map sky moon star orbit light ' +
+    'deep model chat mail flow net tools engine studio web app tracker rocket vision signal graph search ai').split(' '));
+  for (const word of split(repo.description || '')) {
+    if (word.length >= 3) words.add(word.toLowerCase());
+  }
+  const parts = split(repo.name).flatMap(word => {
+    if (!/^[a-z]+$/.test(word) || words.has(word)) return word;
+    for (let i = 2; i <= word.length - 2; i++) {
+      if (words.has(word.slice(0,i)) && words.has(word.slice(i))) return [word.slice(0,i), word.slice(i)];
+    }
+    return word;
+  });
+  return parts.map(word => word[0].toUpperCase() + word.slice(1)).join(' ') || repo.name;
+}
+
+// Each repository gets a repeatable geometric mark without an image request.
+function drawMark(icon, key) {
+  let seed = 2166136261;
+  for (const c of key) seed = Math.imul(seed ^ c.charCodeAt(0), 16777619);
+  function pick(n) {
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    return (seed >>> 0) % n;
+  }
+  const count = 4 + pick(5);
+  const inner = 8 + pick(6);
+  const tip = 30 + pick(6);
+  const width = Math.round((42 + pick(30)) / count);
+  const bend = pick(9) - 4;
+  const shape = [
+    `M0 -${inner} Q${-width*2} -23 ${bend} -${tip} Q${width*2} -23 0 -${inner}Z`,
+    `M0 -${inner} L${-width} -22 ${bend} -${tip} ${width} -22Z`,
+    `M0 -${inner} L${-width} -${tip-6} ${bend} -${tip} ${width} -${tip-6}Z`,
+    `M0 -${inner} L${-width} -21 L${bend} -${tip} M0 -${inner} Q${width*2} -23 ${bend} -${tip}`
+  ][pick(4)];
+  const phase = pick(2) * 180 / count;
+  for (let i = 0; i < count; i++) {
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('transform', `translate(40 40) rotate(${phase + 360*i/count})`);
+    path.setAttribute('d', shape);
+    icon.append(path);
+  }
+  const core = document.createElementNS(ns, 'circle');
+  core.setAttribute('cx', 40);
+  core.setAttribute('cy', 40);
+  core.setAttribute('r', inner - 3);
+  icon.append(core);
+}
+
+function row(repo, usedMarks = new Set()) {
   const id = repo.name.toLowerCase();
-  const title = id === 'lunarlink' ? 'Lunar Link' : id === 'queryforge' ? 'Query Forge' : known.includes(id) ? repo.name[0].toUpperCase() + repo.name.slice(1) : repo.name;
+  const title = projectTitle(repo);
   const li = document.createElement('li');
   const project = document.createElement('a');
   project.className = 'project';
   project.href = 'https://github.com/' + owner + '/' + encodeURIComponent(repo.name);
   project.setAttribute('aria-label', title + ' on GitHub');
-  const ns = 'http://www.w3.org/2000/svg';
   const icon = document.createElementNS(ns, 'svg');
   icon.setAttribute('viewBox', '0 0 80 80');
   icon.setAttribute('aria-hidden','true');
-  const use = document.createElementNS(ns, 'use');
-  use.setAttribute('href', '#' + (document.getElementById(id) instanceof SVGSymbolElement ? id : 'repo'));
-  icon.append(use);
+  if (document.getElementById(id) instanceof SVGSymbolElement) {
+    const use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', '#' + id);
+    icon.append(use);
+  } else {
+    const key = String(repo.id ?? repo.name);
+    let attempt = 0;
+    do {
+      icon.replaceChildren();
+      drawMark(icon, attempt ? key + ':' + attempt : key);
+      attempt++;
+    } while (usedMarks.has(icon.innerHTML));
+    usedMarks.add(icon.innerHTML);
+  }
   const copy = document.createElement('div');
   const name = document.createElement('h2');
   name.textContent = title;
@@ -263,7 +329,8 @@ function render(repos) {
     const [queryForge] = repos.splice(queryIndex, 1);
     repos.splice(lunarIndex, 0, queryForge);
   }
-  const rows = repos.map(row);
+  const usedMarks = new Set();
+  const rows = repos.map(repo => row(repo, usedMarks));
   if (rows.length === listing.children.length && rows.every((node,i) => node.isEqualNode(listing.children[i]))) return;
   listing.replaceChildren(...rows);
 }
