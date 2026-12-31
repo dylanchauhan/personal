@@ -169,6 +169,7 @@ const listing = document.getElementById('projects');
 const queryForgeDescription = 'A small open language model that learns to answer questions about databases by self-improving. Uses Pytorch, GRPO reinforcement learning, SQL, and Docker.';
 const initial = [
   ['queryforge', queryForgeDescription],
+  ['lunarlink', 'SpaceX’s LunarLink network visualized in 4K using Blender, Three.js, C++, and NASA lunar terrain data.'],
   ['starship', "SpaceX's Starship Flight 15 rendered in 4k with Blender Cycles and custom ray-tracing engine using Metal/C++.", 'https://dylanchauhan.github.io/starship/'],
   ['articulate', 'Speak like the people who inspire you. Powered by Python, ElevenLabs Scribe v3, and Databricks Streamlit.'],
   ['oahu', "A 57-second 3D flight through O'ahu, Waikīkī, and North Shore; built with GPT-6.3 Astra."],
@@ -189,7 +190,7 @@ function website(repo) {
 
 function row(repo) {
   const id = repo.name.toLowerCase();
-  const title = id === 'queryforge' ? 'Query Forge' : known.includes(id) ? repo.name[0].toUpperCase() + repo.name.slice(1) : repo.name;
+  const title = id === 'lunarlink' ? 'Lunar Link' : id === 'queryforge' ? 'Query Forge' : known.includes(id) ? repo.name[0].toUpperCase() + repo.name.slice(1) : repo.name;
   const li = document.createElement('li');
   const project = document.createElement('a');
   project.className = 'project';
@@ -237,6 +238,13 @@ function render(repos) {
     if (!originalA) return (b.created_at || '').localeCompare(a.created_at || '');
     return rank(a.name) - rank(b.name) || a.name.localeCompare(b.name);
   });
+  // Preserve the requested pair while allowing newer projects above both.
+  const queryIndex = repos.findIndex(repo => repo.name.toLowerCase() === 'queryforge');
+  const lunarIndex = repos.findIndex(repo => repo.name.toLowerCase() === 'lunarlink');
+  if (queryIndex > lunarIndex && lunarIndex >= 0) {
+    const [queryForge] = repos.splice(queryIndex, 1);
+    repos.splice(lunarIndex, 0, queryForge);
+  }
   const rows = repos.map(row);
   if (rows.length === listing.children.length && rows.every((node,i) => node.isEqualNode(listing.children[i]))) return;
   listing.replaceChildren(...rows);
