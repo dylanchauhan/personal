@@ -179,8 +179,6 @@ footer .links svg {
 'use strict';
 
 const owner = 'dylanchauhan';
-const featured = ['queryforge', 'articulate', 'lunarlink', 'starship', 'oahu'];
-const known = [...featured, 'animator', 'demulaswap', 'personal'];
 const listing = document.getElementById('projects');
 
 // Immediate first paint and fallback for offline or rate-limited GitHub requests.
@@ -188,9 +186,9 @@ const queryForgeDescription = 'A small open language model that learns to answer
 const initial = [
   ['reviewbench', 'Benchmark for AI code reviewers: injects test-verified bugs into real merged GitHub PRs and scores CodeRabbit, Copilot, and LLM reviewers on bugs caught vs. false alarms.'],
   ['queryforge', queryForgeDescription],
+  ['articulate', 'Speak like the people who inspire you. Powered by Python, ElevenLabs Scribe v3, and Databricks Streamlit.'],
   ['lunarlink', 'SpaceX’s LunarLink network visualized in 4K using Blender, Three.js, C++, and NASA lunar terrain data.'],
   ['starship', "SpaceX's Starship Flight 15 rendered in 4k with Blender Cycles and custom ray-tracing engine using Metal/C++.", 'https://dylanchauhan.github.io/starship/'],
-  ['articulate', 'Speak like the people who inspire you. Powered by Python, ElevenLabs Scribe v3, and Databricks Streamlit.'],
   ['oahu', "A 57-second 3D flight through O'ahu, Waikīkī, and North Shore; built with GPT-6.3 Astra."],
   ['animator', 'Animator Project for CS 61A at Berkeley. Voted Outstanding Extension by classmates.', 'https://dylanchauhan.github.io/animator/'],
   ['DemulaSwap', 'Personal decentralized exchange.'],
@@ -213,7 +211,7 @@ const titles = new Map([['lunarlink','Lunar Link'], ['queryforge','Query Forge']
 function projectTitle(repo) {
   const custom = titles.get(repo.name.toLowerCase());
   if (custom) return custom;
-  if (known.includes(repo.name.toLowerCase())) return repo.name[0].toUpperCase() + repo.name.slice(1);
+  if (repo.name.toLowerCase() === 'starship') return 'Starship';
   const split = text => text.replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
     .replace(/([a-z\d])([A-Z])/g, '$1 $2').match(/[a-z\d]+/gi) || [];
   // Recover joined words when the description spells out the project name.
@@ -291,16 +289,22 @@ function row(repo) {
   return li;
 }
 
-function render(repos) {
-  const rank = name => featured.includes(name.toLowerCase()) ? featured.indexOf(name.toLowerCase()) : featured.length;
-  // New repositories precede the original hand-ordered collection.
-  repos.sort((a,b) => {
-    const originalA = known.includes(a.name.toLowerCase());
-    const originalB = known.includes(b.name.toLowerCase());
-    if (originalA !== originalB) return originalA ? 1 : -1;
-    if (!originalA) return (b.created_at || '').localeCompare(a.created_at || '');
-    return rank(a.name) - rank(b.name) || a.name.localeCompare(b.name);
-  });
+// One title or repository name per line. Unlisted projects stay newest first.
+const orderKey = name => name.trim().toLowerCase().replace(/\s+/g, '');
+let repos = initial;
+let order = new Map(initial.map((repo, i) => [orderKey(repo.name), i]));
+
+async function loadOrder() {
+  const response = await fetch('./order.txt', {cache:'no-cache'});
+  if (!response.ok) return;
+  const names = (await response.text()).split(/\r?\n/).map(orderKey).filter(Boolean);
+  order = new Map([...new Set(names)].map((name, i) => [name, i]));
+  render();
+}
+
+function render() {
+  const rank = repo => order.get(orderKey(repo.name)) ?? order.get(orderKey(projectTitle(repo))) ?? -1;
+  repos.sort((a,b) => rank(a) - rank(b) || (b.created_at || '').localeCompare(a.created_at || ''));
   const rows = repos.map(row);
   if (rows.length === listing.children.length && rows.every((node,i) => node.isEqualNode(listing.children[i]))) return;
   listing.replaceChildren(...rows);
@@ -320,10 +324,12 @@ async function sync() {
     }
     if (data.length < 100) break;
   }
-  render(projects);
+  repos = projects;
+  render();
 }
 
-render(initial);
+render();
+loadOrder().catch(() => {}); // Use the built-in order offline.
 sync().catch(() => {}); // Keep the built-in list when GitHub is unreachable.
 
 // Static, high-DPI star field with a warm atmospheric rim at the top of the page.
