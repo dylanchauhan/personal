@@ -179,7 +179,7 @@ footer .links svg {
 'use strict';
 
 const owner = 'dylanchauhan';
-const featured = ['articulate', 'starship', 'oahu'];
+const featured = ['queryforge', 'articulate', 'lunarlink', 'starship', 'oahu'];
 const known = [...featured, 'animator', 'demulaswap', 'personal'];
 const listing = document.getElementById('projects');
 
@@ -301,13 +301,6 @@ function render(repos) {
     if (!originalA) return (b.created_at || '').localeCompare(a.created_at || '');
     return rank(a.name) - rank(b.name) || a.name.localeCompare(b.name);
   });
-  // Preserve the requested pair while allowing newer projects above both.
-  const queryIndex = repos.findIndex(repo => repo.name.toLowerCase() === 'queryforge');
-  const lunarIndex = repos.findIndex(repo => repo.name.toLowerCase() === 'lunarlink');
-  if (queryIndex > lunarIndex && lunarIndex >= 0) {
-    const [queryForge] = repos.splice(queryIndex, 1);
-    repos.splice(lunarIndex, 0, queryForge);
-  }
   const rows = repos.map(row);
   if (rows.length === listing.children.length && rows.every((node,i) => node.isEqualNode(listing.children[i]))) return;
   listing.replaceChildren(...rows);
